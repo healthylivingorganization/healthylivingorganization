@@ -1,0 +1,289 @@
+/* Healthy Living Organization — shared script
+   Plain vanilla JavaScript, no libraries, no build step. */
+
+// ---------------------------------------------------------------------------
+// FORMS: there is no backend yet.
+// Set FORM_ENDPOINT to the URL of a form service (for example a Cloudflare
+// Pages Function, Formspree, or another free form endpoint) when one is
+// ready. While it is empty, forms show an honest message and send nothing.
+// ---------------------------------------------------------------------------
+const FORM_ENDPOINT = "";
+
+document.addEventListener("DOMContentLoaded", function () {
+  // ---- Mobile navigation toggle ----
+  var navToggle = document.querySelector(".nav-toggle");
+  var nav = document.querySelector(".site-nav");
+  if (navToggle && nav) {
+    navToggle.addEventListener("click", function () {
+      nav.classList.toggle("open");
+    });
+  }
+
+  // ---- Forms with no backend yet ----
+  document.querySelectorAll("form[data-form]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var msg = form.querySelector(".form-msg") || form.parentElement.querySelector(".form-msg");
+      // Register form: the two passwords must match before anything else.
+      if (form.id === "register-form") {
+        var pw = form.querySelector("#reg-password");
+        var pw2 = form.querySelector("#reg-password-confirm");
+        if (pw && pw2 && pw.value !== pw2.value) {
+          if (msg) {
+            msg.textContent = "The two passwords do not match. Please type them again.";
+            msg.style.display = "block";
+          }
+          return;
+        }
+      }
+      if (!FORM_ENDPOINT) {
+        if (msg) {
+          msg.textContent =
+            "Thank you — this form will go live with the new site launch, and your message was not sent yet.";
+          msg.style.display = "block";
+        }
+        return;
+      }
+      var data = new FormData(form);
+      fetch(FORM_ENDPOINT, { method: "POST", body: data })
+        .then(function () {
+          if (msg) {
+            msg.textContent = "Thank you! Your message was sent.";
+            msg.style.display = "block";
+          }
+          form.reset();
+        })
+        .catch(function () {
+          if (msg) {
+            msg.textContent = "Sorry — something went wrong sending your message. Please try again or email us directly.";
+            msg.style.display = "block";
+          }
+        });
+    });
+  });
+
+  // ---- Donate page: frequency toggle + amount picker ----
+  var freqButtons = document.querySelectorAll("[data-frequency]");
+  var frequency = "one-time";
+  freqButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      freqButtons.forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      frequency = btn.getAttribute("data-frequency");
+      updateDonateSummary();
+    });
+  });
+
+  var amountButtons = document.querySelectorAll("[data-amount]");
+  var customAmount = document.getElementById("custom-amount");
+  var amount = 25;
+  amountButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      amountButtons.forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      amount = parseInt(btn.getAttribute("data-amount"), 10);
+      if (customAmount) customAmount.value = "";
+      updateDonateSummary();
+    });
+  });
+  if (customAmount) {
+    customAmount.addEventListener("input", function () {
+      amountButtons.forEach(function (b) { b.classList.remove("selected"); });
+      amount = parseInt(customAmount.value, 10) || 0;
+      updateDonateSummary();
+    });
+  }
+
+  function updateDonateSummary() {
+    var summary = document.getElementById("donate-summary");
+    var designation = document.getElementById("designation");
+    if (!summary) return;
+    var where = designation ? designation.options[designation.selectedIndex].text : "HLO generally";
+    var amountText = amount > 0 ? "$" + amount : "an amount you choose";
+    summary.textContent =
+      "You have chosen: " + amountText + " " + (frequency === "monthly" ? "every month" : "one time") +
+      " for " + where + ".";
+  }
+  var designation = document.getElementById("designation");
+  if (designation) designation.addEventListener("change", updateDonateSummary);
+  // Preselect the project from ?project= links on project detail pages.
+  var projectParam = new URLSearchParams(window.location.search).get("project");
+  var projectMap = {
+    "mobile-sauna": "sauna",
+    "health-teachings": "teachings",
+    "law-clinic": "law",
+    "scholarships": "scholarships",
+    "rural-housing": "housing",
+    "hud-housing": "hud"
+  };
+  if (designation && projectParam && projectMap[projectParam]) {
+    designation.value = projectMap[projectParam];
+  }
+  updateDonateSummary();
+
+  // ---- Donate page: card button (no checkout exists yet) ----
+  var cardBtn = document.getElementById("card-donate-btn");
+  var cardMsg = document.getElementById("card-donate-msg");
+  if (cardBtn && cardMsg) {
+    cardBtn.addEventListener("click", function () {
+      cardMsg.textContent =
+        "Card payments are being set up — our Stripe account is in progress. No real payment is taken yet. " +
+        "In the meantime, the fee-free ways to give below work right now.";
+      cardMsg.style.display = "block";
+    });
+  }
+
+  // ---- Game 1: Memory Match ----
+  var memoryGrid = document.getElementById("memory-grid");
+  if (memoryGrid) {
+    var symbols = ["🌿", "☀️", "❤️", "🏠", "📚", "⚖️", "🎓", "🧘"];
+    var deck = symbols.concat(symbols);
+    var firstCard = null;
+    var lockBoard = false;
+    var matchedPairs = 0;
+    var moves = 0;
+    var memoryStatus = document.getElementById("memory-status");
+
+    function shuffle(array) {
+      for (var i = array.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = array[i]; array[i] = array[j]; array[j] = tmp;
+      }
+      return array;
+    }
+
+    function buildBoard() {
+      memoryGrid.innerHTML = "";
+      firstCard = null;
+      lockBoard = false;
+      matchedPairs = 0;
+      moves = 0;
+      shuffle(deck);
+      deck.forEach(function (symbol) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "memory-card";
+        card.textContent = "?";
+        card.setAttribute("data-symbol", symbol);
+        card.setAttribute("aria-label", "Hidden card");
+        card.addEventListener("click", function () { flipCard(card); });
+        memoryGrid.appendChild(card);
+      });
+      if (memoryStatus) memoryStatus.textContent = "Pairs found: 0 of 8 · Moves: 0";
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+      card.classList.add("flipped");
+      card.textContent = card.getAttribute("data-symbol");
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+      moves++;
+      if (firstCard.getAttribute("data-symbol") === card.getAttribute("data-symbol")) {
+        firstCard.classList.add("matched");
+        card.classList.add("matched");
+        firstCard = null;
+        matchedPairs++;
+        if (memoryStatus) memoryStatus.textContent = "Pairs found: " + matchedPairs + " of 8 · Moves: " + moves;
+        if (matchedPairs === 8 && memoryStatus) {
+          memoryStatus.textContent = "Well done! You matched all 8 pairs in " + moves + " moves.";
+        }
+      } else {
+        lockBoard = true;
+        var first = firstCard;
+        firstCard = null;
+        if (memoryStatus) memoryStatus.textContent = "Pairs found: " + matchedPairs + " of 8 · Moves: " + moves;
+        setTimeout(function () {
+          first.classList.remove("flipped");
+          first.textContent = "?";
+          card.classList.remove("flipped");
+          card.textContent = "?";
+          lockBoard = false;
+        }, 800);
+      }
+    }
+
+    document.getElementById("memory-restart").addEventListener("click", buildBoard);
+    buildBoard();
+  }
+
+  // ---- Game 2: ESP Trainer ----
+  var espArea = document.getElementById("esp-game");
+  if (espArea) {
+    var espSymbols = [
+      { name: "star", glyph: "★" },
+      { name: "circle", glyph: "●" },
+      { name: "square", glyph: "■" },
+      { name: "waves", glyph: "≈" },
+      { name: "cross", glyph: "✚" }
+    ];
+    var round = 0;
+    var score = 0;
+    var hidden = null;
+    var espResult = document.getElementById("esp-result");
+    var espStatus = document.getElementById("esp-status");
+    var espButtons = document.querySelectorAll(".esp-btn");
+    var espNext = document.getElementById("esp-next");
+
+    function startRound() {
+      if (round >= 25) {
+        if (espResult) espResult.textContent = "Finished! You guessed " + score + " out of 25 correctly.";
+        if (espStatus) espStatus.textContent = "Round 25 of 25 · Score: " + score;
+        espButtons.forEach(function (b) { b.disabled = true; });
+        if (espNext) espNext.textContent = "Play again";
+        return;
+      }
+      hidden = espSymbols[Math.floor(Math.random() * espSymbols.length)];
+      round++;
+      if (espStatus) espStatus.textContent = "Round " + round + " of 25 · Score: " + score;
+      if (espResult) espResult.textContent = "Which symbol is hidden? Take your best guess.";
+      espButtons.forEach(function (b) { b.disabled = false; });
+      if (espNext) espNext.style.display = "none";
+    }
+
+    espButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!hidden) return;
+        espButtons.forEach(function (b) { b.disabled = true; });
+        var guess = btn.getAttribute("data-symbol");
+        if (guess === hidden.name) {
+          score++;
+          if (espResult) espResult.textContent = "Correct! It was the " + hidden.name + " " + hidden.glyph + ".";
+        } else {
+          if (espResult) espResult.textContent = "Not this time — it was the " + hidden.name + " " + hidden.glyph + ".";
+        }
+        if (espStatus) espStatus.textContent = "Round " + round + " of 25 · Score: " + score;
+        if (round >= 25) {
+          if (espNext) { espNext.style.display = "inline-block"; espNext.textContent = "Play again"; }
+        } else if (espNext) {
+          espNext.style.display = "inline-block";
+          espNext.textContent = "Next round";
+        }
+      });
+    });
+
+    if (espNext) {
+      espNext.addEventListener("click", function () {
+        if (round >= 25) {
+          round = 0;
+          score = 0;
+        }
+        startRound();
+      });
+    }
+    startRound();
+  }
+
+  // ---- Sign-in page: "Forgot password?" ----
+  var forgotLink = document.getElementById("forgot-password-link");
+  var forgotMsg = document.getElementById("forgot-msg");
+  if (forgotLink && forgotMsg) {
+    forgotLink.addEventListener("click", function (event) {
+      event.preventDefault();
+      forgotMsg.textContent = "Password reset will be available when accounts launch.";
+      forgotMsg.style.display = "block";
+    });
+  }
+});

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donate — Healthy Living Organization (HLO), Quincy, MA</title>
+  <meta name="description" content="Donate to Healthy Living Organization (HLO), a 501(c)(3) nonprofit in Quincy, MA — by card, check, cash, or bank transfer. Your donation is tax-deductible.">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun">
+        <span>
+          <span class="brand-name">Healthy Living Organization</span><br>
+          <span class="brand-tag">Smile for the best today is the good day!</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="our-mission.html">Our Mission</a>
+        <a href="projects.html">Explore Projects</a>
+        <a href="blog.html">Blog</a>
+        <a href="donate.html" class="donate-btn active">Donate</a>
+        <a href="games.html">Brain Games</a>
+        <a href="register.html">Register</a>
+        <a href="signin.html">Sign In</a>
+        <a href="projects.html#propose" class="launch-btn">Launch Health Initiative</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Ways to give</p>
+        <h1>Donate to Healthy Living Organization</h1>
+        <p class="lead">Every gift — large or small, one-time or monthly — helps our projects reach more people. Choose the way to give that suits you best.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="give-box">
+          <h2>Donate by card</h2>
+          <p class="notice">Card payments are being set up — our Stripe account is in progress. No real payment is taken yet.</p>
+          <div class="toggle-row" role="group" aria-label="Donation frequency">
+            <button type="button" data-frequency="one-time" class="selected">One-time</button>
+            <button type="button" data-frequency="monthly">Monthly</button>
+          </div>
+          <div class="amount-row" role="group" aria-label="Donation amount">
+            <button type="button" class="amount-btn" data-amount="10">$10</button>
+            <button type="button" class="amount-btn selected" data-amount="25">$25</button>
+            <button type="button" class="amount-btn" data-amount="50">$50</button>
+          </div>
+          <div class="field">
+            <label for="custom-amount">Or enter a custom amount (USD)</label>
+            <input type="number" id="custom-amount" name="custom-amount" min="1" placeholder="e.g. 75">
+          </div>
+          <div class="field">
+            <label for="designation">Where should your gift go?</label>
+            <select id="designation" name="designation">
+              <option value="general">HLO generally</option>
+              <option value="sauna">Mobile Sauna Community Hydrotherapy</option>
+              <option value="teachings">Authentic Alternative Health Teachings</option>
+              <option value="law">Pro-Bono Law Clinic &amp; CNAP Program</option>
+              <option value="scholarships">Yanik Memorial Day Student Scholarships</option>
+              <option value="housing">Rural Housing &amp; Home Health Agency Care</option>
+              <option value="hud">HUD Housing Agency &amp; Homeless Prevention</option>
+            </select>
+          </div>
+          <p id="donate-summary" class="small" role="status"></p>
+          <button class="btn" type="button" id="card-donate-btn">Donate by Card</button>
+          <p class="form-msg" id="card-donate-msg" role="status"></p>
+          <p class="small">Card payments carry a small processing fee charged by the card networks — that is the price of taking cards. If you would like 100% of your gift to reach the cause, use one of the fee-free ways below.</p>
+        </div>
+
+        <div class="give-box">
+          <h2>Fee-free ways to give</h2>
+          <p>These routes cost nothing in fees — your whole gift reaches HLO.</p>
+          <h3>Check by mail</h3>
+          <p>Make your check payable to <strong>HEALTHY LIVING ORGANIZATION, INC.</strong> and mail it to:</p>
+          <p>HEALTHY LIVING ORGANIZATION, INC.<br>24 Beach St, Unit 3<br>Quincy, MA 02170</p>
+          <h3>Cash in person</h3>
+          <p>Cash gifts can be handed over in person. <a href="mailto:nikitaallhlo@gmail.com">Contact us</a> to arrange a handover.</p>
+          <h3>Bank transfer</h3>
+          <p>Contact us for bank transfer details: <a href="mailto:nikitaallhlo@gmail.com">nikitaallhlo@gmail.com</a></p>
+        </div>
+
+        <div class="give-box">
+          <h2>Other ways to give</h2>
+          <h3>In-kind gifts</h3>
+          <p>Devices, services, and items — <a href="mailto:nikitaallhlo@gmail.com">contact us to arrange</a>. HLO will give you a written acknowledgment describing the gift.</p>
+          <h3>Large gifts — land, cars, boats</h3>
+          <p>We accept large gifts such as land, cars, and boats. <a href="mailto:nikitaallhlo@gmail.com">Contact us to arrange</a> — you will receive the proper tax paperwork.</p>
+        </div>
+
+        <div class="give-box">
+          <h2>Your gift is tax-deductible</h2>
+          <p>HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. Your donation is tax-deductible and you will receive a written receipt. Please check with your tax adviser about your own situation.</p>
+          <p class="small">Mailing address: 24 Beach St, Unit 3, Quincy, MA 02170 · Phone: (781) 654-5522 · Email: <a href="mailto:nikitaallhlo@gmail.com">nikitaallhlo@gmail.com</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About HLO</h3>
+        <ul>
+          <li><a href="our-mission.html">Our Mission</a></li>
+          <li><a href="patents.html">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="leadership.html">Leadership &amp; Team</a></li>
+          <li><a href="giving-guarantee.html">Giving Guarantee</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Services &amp; Programs</h3>
+        <ul>
+          <li><a href="services/alternative-health.html">Alternative Health Teachings</a></li>
+          <li><a href="services/law-clinic.html">Pro-Bono Law Clinic</a></li>
+          <li><a href="services/law-clinic.html#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="services/senior-care.html">Senior Long-Term Care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Franchise &amp; Partners</h3>
+        <ul>
+          <li><a href="franchise.html">Mobile Sauna Franchise</a></li>
+          <li><a href="vendors.html">Vendor Support</a></li>
+          <li><a href="corporate-wellness.html">Corporate Wellness</a></li>
+          <li><a href="partners.html">Community Partnerships</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>120 North St, Newtonville, MA 02460</p>
+        <p>Phone: (781) 654-5522</p>
+        <p>Email: <a href="mailto:nikitaallhlo@gmail.com">nikitaallhlo@gmail.com</a></p>
+        <p><a href="contact.html">Contact us</a> &middot; <a href="sauna.html">Mobile Sauna Shop</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Blog &middot; <a href="blog.html">Blog</a> &middot; <a href="donate.html">Donate</a> &middot; <a href="register.html">Register</a> &middot; <a href="signin.html">Sign In</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a> &middot; <a href="legal.html">Legal Notice</a></p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>
+      <p>Smile for the best today is the good day!</p>
+    </div>
+  </footer>
+
+  <script src="assets/main.js"></script>
+</body>
+</html>
