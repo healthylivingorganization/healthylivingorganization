@@ -1,0 +1,255 @@
+{
+  "about": "HLO's central calendar: every dated item on the public site, in one place. Pages render from this file (assets/calendar.js) — never hand-edit a date into an HTML page when it belongs here. Status values: planned (target date, not yet done), done (verified real — see 'check'), check-needed (date passed or reality unknown — the freshness bot must verify, never guess), watch (no firm date; check the source), deferred (decided not now). A target date is never a completed fact: nothing is marked done until the bot has verified it on the live site, in D1, or with Nikita.",
+  "items": [
+    {
+      "bullets": [
+        "the first President's monthly note is sent",
+        "the first survey and the Finance Tracker go live as their checks finish",
+        "the first fundraiser host is recruited",
+        "the board ad closes and every applicant is invited into the circle"
+      ],
+      "check": "Was the note sent (blog post or email)? Is the surveys branch merged? Is the Finance Tracker live? Was a fundraiser host recruited? Did the board ad close on Jan 4?",
+      "date": "2027-01-04",
+      "id": "lc-m1",
+      "kind": "milestone",
+      "page": "loyal-circle",
+      "status": "planned",
+      "title": "Loyal Circle milestone 1: first monthly note, survey + Finance Tracker live, first fundraiser host, board ad closes"
+    },
+    {
+      "bullets": [
+        "the second monthly note is sent",
+        "the first survey results are read and a one-paragraph summary is published (counts only, never who-said-what)",
+        "the first fundraiser is completed and reported"
+      ],
+      "check": "Was the second note sent? Is the survey summary on the blog? Is there a completed fundraiser in D1 with a report?",
+      "date": "2027-02-03",
+      "id": "lc-m2",
+      "kind": "milestone",
+      "page": "loyal-circle",
+      "status": "planned",
+      "title": "Loyal Circle milestone 2: second monthly note, first survey results published, first fundraiser completed"
+    },
+    {
+      "bullets": [
+        "the third monthly note is sent — three in a row, one gate target met",
+        "the gate is checked in the open: how many opted-in members, how many hands raised, is there a coordinator, how many companions checked",
+        "if the gate is met, companionship planning starts; if it is not, the note says so honestly and the circle keeps growing"
+      ],
+      "check": "Was the third note sent? Was the gate count published? Did companionship planning start or was the miss reported honestly?",
+      "date": "2027-03-05",
+      "id": "lc-m3",
+      "kind": "milestone",
+      "page": "loyal-circle",
+      "status": "planned",
+      "title": "Loyal Circle milestone 3: third monthly note, gate checked in the open"
+    },
+    {
+      "check": "Is the Handshake ad closed? Were applicants emailed? Only mark done when both are verified.",
+      "date": "2027-01-04",
+      "id": "board-ad",
+      "kind": "deadline",
+      "liveCopy": "Real responsibility across six projects. Our board ad closed January 4, 2027, and every applicant was invited into the circle. New board roles open to circle members first.",
+      "page": "loyal-circle",
+      "pillLive": "Live",
+      "pillSoon": "Live",
+      "soonCopy": "Real responsibility across six projects. Our board ad is open now and closes January 4, 2027.",
+      "status": "planned",
+      "title": "Board ad closes (Handshake)"
+    },
+    {
+      "check": "Are Videos 2 and 3 actually on ai-literacy.html with players? Mark done only when both are live; if only one is live, edit soonCopy to say so instead.",
+      "date": "2026-12-31",
+      "id": "ai-videos",
+      "kind": "launch",
+      "liveCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. All three videos are live now.",
+      "page": "loyal-circle",
+      "soonCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Video 1 is live now; Videos 2 and 3 follow in December.",
+      "status": "planned",
+      "title": "AI literacy videos 2 and 3 live (Loyal Circle door card)"
+    },
+    {
+      "check": "Is the Finance Tracker merged to main and loading on the live site? Only then mark done — and add its link to liveCopy.",
+      "date": "2027-01-04",
+      "id": "finance-tracker",
+      "kind": "launch",
+      "liveCopy": "Photograph receipts, track income and expenses, download your records. Open now — free for circle members.",
+      "page": "loyal-circle",
+      "pillLive": "Live",
+      "pillSoon": "Coming soon",
+      "soonCopy": "Photograph receipts, track income and expenses, download your records. Built and being checked now — coming soon.",
+      "status": "planned",
+      "title": "Finance Tracker goes live"
+    },
+    {
+      "check": "Is the surveys branch merged and the first survey actually answerable on the live site? Also remove the 'checkbox coming with our surveys update' sentence from 'How to join' when it ships.",
+      "date": "2027-01-04",
+      "id": "surveys",
+      "kind": "launch",
+      "liveCopy": "Short surveys on this site, anonymous by default. First up: &ldquo;What should HLO do next?&rdquo; — answer it now.",
+      "page": "loyal-circle",
+      "pillLive": "Live",
+      "pillSoon": "Coming soon",
+      "soonCopy": "Short surveys on this site, anonymous by default. First up: &ldquo;What should HLO do next?&rdquo; Coming soon.",
+      "status": "planned",
+      "title": "First on-site survey goes live"
+    },
+    {
+      "check": "Is the recorded video file committed and playing on ai-literacy.html? Mark done ONLY with videoSrc set to the real file. If Dec 12 passes unrecorded, status becomes check-needed — never pretend it is live.",
+      "date": "2026-12-12",
+      "dateNote": "Target date from the internal schedule (~Dec 12); the site only promises 'December 2026'.",
+      "id": "ai-video-2",
+      "kind": "launch",
+      "page": "ai-literacy",
+      "pillLive": "Video 2 · December 2026",
+      "pillSoon": "Video 2 · December 2026 · Coming soon",
+      "status": "planned",
+      "title": "AI literacy Video 2: Spotting AI Scams & Deepfakes",
+      "videoSrc": null
+    },
+    {
+      "check": "Is the recorded video file committed and playing on ai-literacy.html? Mark done ONLY with videoSrc set to the real file.",
+      "date": "2026-12-31",
+      "dateNote": "Target date from the internal schedule (by end of December); the site only promises 'December 2026'.",
+      "id": "ai-video-3",
+      "kind": "launch",
+      "page": "ai-literacy",
+      "pillLive": "Video 3 · December 2026",
+      "pillSoon": "Video 3 · December 2026 · Coming soon",
+      "status": "planned",
+      "title": "AI literacy Video 3: Using AI for Resumes & Job Search",
+      "videoSrc": null
+    },
+    {
+      "check": "Is blog/winter-connection-and-wellbeing.html live, linked from blog.html, and in sitemap.xml? Draft: files/Blog-Post-5-January-Draft.md. If Jan 7 passes unpublished, report the slip to Nikita — do not backdate the post.",
+      "date": "2027-01-07",
+      "id": "blog-post-5",
+      "kind": "launch",
+      "page": "blog",
+      "status": "planned",
+      "title": "Blog post 5 published: 'After the holidays, the quiet sets in'"
+    },
+    {
+      "check": "Check the December IRS posting. Report the answer to Nikita either way. This decides whether the org has a filing gap to fix.",
+      "date": "2026-12-10",
+      "id": "irs-status-check-dec10",
+      "kind": "check",
+      "page": "internal",
+      "status": "planned",
+      "title": "IRS posting check: was the 990-N for the year ending June 30, 2026 filed by Nov 15, 2026?"
+    },
+    {
+      "check": "Is the application in files/Rockland-Trust-Application-Draft.md actually submitted? A prepared draft is not a submission.",
+      "date": "2027-01-05",
+      "dateNote": "Target: 'early January 2027' — no exact funder deadline published; the 2026 deadline (Oct 16, 2026) has passed and applications are now reviewed for 2027 funding.",
+      "id": "grant-rockland",
+      "kind": "deadline",
+      "page": "internal",
+      "status": "planned",
+      "title": "Rockland Trust application submitted (2027 cycle)"
+    },
+    {
+      "check": "Check the Eastern Bank Foundation grants page from Jan 5. When the real reopening date is published, update this item and report it to Nikita.",
+      "date": "2027-01-05",
+      "dateNote": "Watch date, not a deadline: the Foundation only says 'mid-January 2027'. No exact date has been published.",
+      "id": "grant-eastern-bank",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Eastern Bank Foundation portal reopens — watch from Jan 5, apply when open"
+    },
+    {
+      "check": "Draft: files/Harold-Brooks-Application-Draft.md. Decisions by June 30, 2027.",
+      "date": "2027-04-01",
+      "id": "grant-harold-brooks",
+      "kind": "deadline",
+      "page": "internal",
+      "status": "planned",
+      "title": "Harold Brooks Foundation application due"
+    },
+    {
+      "check": "Verify the exact LOI opening date on the Cummings Foundation site before July.",
+      "date": "2027-07-15",
+      "dateNote": "Mid-July 2027 per the foundation timeline — verify the exact date before treating it as firm.",
+      "id": "grant-cummings-loi",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Cummings Foundation LOI opens (2028 cycle)"
+    },
+    {
+      "check": "FY27 fall round closed Oct 30, 2026. Next round dates not yet published — check tbf.org monthly.",
+      "date": null,
+      "id": "grant-boston-foundation",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Boston Foundation Safety Net next round — watch tbf.org"
+    },
+    {
+      "check": "DEFERRED by Nikita, Dec 5, 2026: no custom domain, keep the free address. Do not apply. Revisit only if a domain is ever bought.",
+      "date": null,
+      "id": "grant-google-ad-grants",
+      "kind": "deferred",
+      "page": "internal",
+      "status": "deferred",
+      "title": "Google Ad Grants / Google Workspace"
+    },
+    {
+      "check": "Form 990-N cannot be extended. File early; the Treasurer re-checks the $50,000 receipts threshold from the ledger first.",
+      "date": "2027-11-15",
+      "id": "filing-990n-2027",
+      "kind": "compliance",
+      "page": "internal",
+      "status": "planned",
+      "title": "IRS Form 990-N due (year ending June 30, 2027)"
+    },
+    {
+      "check": "AG grants a six-month extension automatically, but file on time.",
+      "date": "2027-11-15",
+      "id": "filing-form-pc-2027",
+      "kind": "compliance",
+      "page": "internal",
+      "status": "planned",
+      "title": "Massachusetts Form PC due (year ending June 30, 2027)"
+    },
+    {
+      "check": "Due Nov 1, 2027 — two weeks before the 990-N / Form PC.",
+      "date": "2027-11-01",
+      "id": "filing-ma-annual-report-2027",
+      "kind": "compliance",
+      "page": "internal",
+      "status": "planned",
+      "title": "MA Secretary of the Commonwealth annual report due"
+    },
+    {
+      "check": "No date and no owner yet. The Loyal Circle guardrails and the health-teachings pages promise this list for medical questions, but it does not exist. Ask Nikita for a date and an owner — do not invent one.",
+      "date": null,
+      "id": "doctors-referral-list",
+      "kind": "launch",
+      "page": "internal",
+      "status": "check-needed",
+      "title": "Doctors' referral list published"
+    },
+    {
+      "check": "MONEY DECISION: the Donate page still says 'our Stripe account is in progress', but Zeffy was chosen instead. Do not edit donation copy on the bot's own authority — report the mismatch to Nikita and update only after he confirms which provider is live.",
+      "date": null,
+      "id": "donate-card-live",
+      "kind": "launch",
+      "page": "donate",
+      "status": "check-needed",
+      "title": "Card payments go live (Zeffy chosen over Stripe, Dec 5, 2026 — account not yet created)"
+    },
+    {
+      "check": "Gate: preparers + coordinator named. Nothing to do until 2027.",
+      "date": "2028-01-01",
+      "dateNote": "Season January–April 2028; needs IRS-certified preparers and a coordinator first.",
+      "id": "tax-prep-season",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Free tax-prep site — first HLO season"
+    }
+  ],
+  "updated": "2026-12-05"
+}

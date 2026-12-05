@@ -84,7 +84,7 @@
           <article class="card">
             <span class="pill">Live</span>
             <h3>Watch the AI literacy videos</h3>
-            <p>&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Video 1 is live now; Videos 2 and 3 follow in December.</p>
+            <p data-cal-copy="ai-videos">&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Video 1 is live now; Videos 2 and 3 follow in December.</p>
             <p><a href="ai-literacy">Watch Video 1 →</a></p>
           </article>
           <article class="card">
@@ -96,18 +96,18 @@
           <article class="card">
             <span class="pill">Live</span>
             <h3>Apply for the board / volunteer</h3>
-            <p>Real responsibility across six projects. Our board ad is open now and closes January 4, 2027.</p>
+            <p data-cal-copy="board-ad">Real responsibility across six projects. Our board ad is open now and closes January 4, 2027.</p>
             <p><a href="volunteer">Volunteer or join the board →</a></p>
           </article>
           <article class="card">
-            <span class="pill">Coming soon</span>
+            <span class="pill" data-cal-pill="finance-tracker">Coming soon</span>
             <h3>Use the free Finance Tracker</h3>
-            <p>Photograph receipts, track income and expenses, download your records. Built and being checked now — coming soon.</p>
+            <p data-cal-copy="finance-tracker">Photograph receipts, track income and expenses, download your records. Built and being checked now — coming soon.</p>
           </article>
           <article class="card">
-            <span class="pill">Coming soon</span>
+            <span class="pill" data-cal-pill="surveys">Coming soon</span>
             <h3>Answer a survey</h3>
-            <p>Short surveys on this site, anonymous by default. First up: &ldquo;What should HLO do next?&rdquo; Coming soon.</p>
+            <p data-cal-copy="surveys">Short surveys on this site, anonymous by default. First up: &ldquo;What should HLO do next?&rdquo; Coming soon.</p>
           </article>
         </div>
         <h2 style="margin-top: 40px;">What the circle is not</h2>
@@ -170,9 +170,17 @@
     <section class="block">
       <div class="wrap">
         <h2>What happens next</h2>
+        <!-- Rendered from assets/site-calendar.json by assets/calendar.js.
+             The paragraphs below are the no-JavaScript fallback only: they
+             are replaced by the calendar when it loads. To change what
+             happens next, edit the calendar — never these paragraphs. -->
+        <div id="what-next-list">
         <p><strong>By January 4, 2027:</strong> the first President's monthly note is sent; the first survey and the Finance Tracker go live as their checks finish; the first fundraiser host is recruited; the board ad closes and every applicant is invited into the circle.</p>
         <p><strong>By February 3, 2027:</strong> the second monthly note is sent; the first survey results are read and a one-paragraph summary is published (counts only, never who-said-what); the first fundraiser is completed and reported.</p>
         <p><strong>By March 5, 2027:</strong> the third monthly note is sent — three in a row, one gate target met. The gate is checked in the open: how many opted-in members, how many hands raised, is there a coordinator, how many companions checked. If the gate is met, companionship planning starts. If it is not, the note says so honestly and the circle keeps growing — no launch on a feeling.</p>
+        </div>
+        <div id="what-next-done"></div>
+        <p class="small" data-cal-updated></p>
       </div>
     </section>
 
@@ -239,6 +247,7 @@
     </div>
   </footer>
 
+  <script src="assets/calendar.js"></script>
   <script src="assets/main.js"></script>
 </body>
 </html>

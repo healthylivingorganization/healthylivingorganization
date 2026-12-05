@@ -763,3 +763,18 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   // (Without IntersectionObserver the numbers simply keep their values.)
 });
+
+// ---- Footer copyright year (freshness bot, 2026-12-05) ----------------------
+// Every page hard-codes "&copy; 2026 ..." in its footer, which goes stale on
+// Jan 1, 2027 on all 31 pages at once. Rewrite the year at load instead of
+// editing every footer every January. Runs immediately: this script loads at
+// the end of <body>, so the footer already exists.
+(function () {
+  var year = String(new Date().getFullYear());
+  var ps = document.querySelectorAll(".footer-bottom p");
+  for (var i = 0; i < ps.length; i++) {
+    if (ps[i].textContent.indexOf("\u00a9 20") === 0) {
+      ps[i].textContent = ps[i].textContent.replace(/^\u00a9 20\d\d/, "\u00a9 " + year);
+    }
+  }
+})();
