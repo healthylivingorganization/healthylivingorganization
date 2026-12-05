@@ -113,6 +113,16 @@ document.addEventListener("DOMContentLoaded", function () {
       var h = a.getAttribute("data-signin-href") || a.getAttribute("href") || "";
       if (/(^|\/)signin(\.html)?$/.test(h)) a.style.display = signedIn ? "none" : "";
     });
+    // Every other "Register" link on the page (e.g. the footer one) is
+    // hidden while signed in too — the nav one is handled above, this
+    // loop covers the rest, the same way the "Sign In" links are.
+    // The footer is per-page markup, but this script is shared
+    // site-wide, so the fix applies on every page at once.
+    Array.prototype.forEach.call(document.querySelectorAll("a"), function (a) {
+      if (a === registerLink) return; // the nav one, handled above
+      var h = a.getAttribute("data-register-href") || a.getAttribute("href") || "";
+      if (/(^|\/)register(\.html)?$/.test(h)) a.style.display = signedIn ? "none" : "";
+    });
     // Sign-in page: say who is signed in, when someone is.
     var signedInNote = document.getElementById("signed-in-note");
     if (signedInNote) {
