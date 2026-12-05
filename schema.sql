@@ -161,3 +161,29 @@ CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
 CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_created ON ledger(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);
+
+-- Peer-to-peer fundraisers. One row per supporter-hosted campaign
+-- (birthday, gathering, challenge). Like blog submissions and community
+-- ads, a campaign starts as status 'pending' and is only published after
+-- a human moderator approves it. goal_cents is NULL when the host sets
+-- no goal. image is a preset key (birthday|gathering|challenge) — hosts
+-- pick one of HLO's own images; no user uploads in v1. created_by holds
+-- the host's email (never shown publicly). raised_cents is NOT stored:
+-- HLO has no per-campaign donation tracking yet, so every campaign page
+-- honestly shows $0 raised until a real donation is recorded.
+CREATE TABLE IF NOT EXISTS fundraisers (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug       TEXT NOT NULL UNIQUE,
+  title      TEXT NOT NULL,
+  host_name  TEXT NOT NULL,
+  type       TEXT NOT NULL,
+  story      TEXT NOT NULL,
+  goal_cents INTEGER,
+  image      TEXT NOT NULL DEFAULT 'birthday',
+  status     TEXT NOT NULL DEFAULT 'pending',
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_fundraisers_slug ON fundraisers(slug);
+CREATE INDEX IF NOT EXISTS idx_fundraisers_status ON fundraisers(status);

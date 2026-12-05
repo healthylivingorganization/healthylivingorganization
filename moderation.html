@@ -75,6 +75,9 @@
           <div id="pending-blog" style="margin-bottom: 32px;"></div>
           <h2>Pending community ads</h2>
           <div id="pending-ads" style="margin-bottom: 32px;"></div>
+          <h2>Pending fundraisers</h2>
+          <p class="small">Approving a fundraiser publishes its campaign page at /fundraise/&lt;slug&gt; right away. The campaign page shows $0 raised until a real donation is recorded.</p>
+          <div id="pending-fundraisers" style="margin-bottom: 32px;"></div>
           <h2>Supporters</h2>
           <div id="users-list" style="margin-bottom: 32px;"></div>
           <h2>Accounting</h2>
@@ -239,9 +242,16 @@
         box.style.marginBottom = "16px";
         box.appendChild(el("h3", item.title));
         box.appendChild(el("p", item.body));
-        var meta = kind === "blog"
-          ? "By " + item.name + " · " + item.created_at
-          : "From " + item.contact_name + " (" + item.contact_email + ") · " + item.created_at;
+        var meta;
+        if (kind === "blog") {
+          meta = "By " + item.name + " · " + item.created_at;
+        } else if (kind === "fundraiser") {
+          meta = "By " + item.name + " · " + item.type +
+            (item.goal_cents ? " · goal $" + (item.goal_cents / 100) : " · no goal") +
+            " · " + item.created_at;
+        } else {
+          meta = "From " + item.contact_name + " (" + item.contact_email + ") · " + item.created_at;
+        }
         box.appendChild(el("p", meta, "small"));
         var approveBtn = el("button", "Approve", "btn");
         approveBtn.type = "button";
@@ -309,6 +319,7 @@
         if (result.body && result.body.ok) {
           renderList(document.getElementById("pending-blog"), result.body.blog || [], "blog", "No blog posts waiting for review.");
           renderList(document.getElementById("pending-ads"), result.body.ads || [], "ad", "No community ads waiting for review.");
+          renderList(document.getElementById("pending-fundraisers"), result.body.fundraisers || [], "fundraiser", "No fundraisers waiting for review.");
         } else {
           showStatus((result.body && result.body.error) || "Could not load pending items.");
         }
