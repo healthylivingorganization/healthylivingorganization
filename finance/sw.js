@@ -4,7 +4,13 @@
 // Strategy: cache-first for finance pages and static assets, network-first
 // for /api/ calls (data must always be fresh). No image uploads exist, so
 // nothing sensitive is ever cached here.
-var CACHE = "hlo-finance-v1";
+// Cache version: bump this string EVERY time any finance page or asset
+// changes. The activate handler deletes every cache with a different
+// name, so a bump is what guarantees visitors stop being served the
+// previous version. (A stale v1 cache is why the Transactions page kept
+// showing the pre-fix Dashboard link after the link fix — the cache name
+// had not changed, so the old cached HTML was never purged.)
+var CACHE = "hlo-finance-v2";
 var PRECACHE = [
   "/finance/",
   "/finance/add",

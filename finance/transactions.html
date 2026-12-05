@@ -175,6 +175,9 @@
           }).join("");
         } catch (e) {
           F.setMsg(msg, e.message, true);
+          // Never leave the list silently stuck on "Loading…": show the
+          // failure visibly, with a retry.
+          F.showLoadError(listEl, e.message, load);
         }
       }
 
@@ -210,7 +213,7 @@
 
       [monthEl, catEl, kindEl].forEach(function (el) { el.addEventListener("change", load); });
 
-      (async function init() {
+      async function init() {
         try {
           var cats = await F.loadCategories();
           if (!cats.length) { window.location.href = "setup"; return; }
@@ -219,8 +222,12 @@
               return '<option value="' + c.id + '">' + esc(c.name) + " (" + c.kind + ")</option>";
             }).join("");
           load();
-        } catch (e) { F.setMsg(msg, e.message, true); }
-      })();
+        } catch (e) {
+          F.setMsg(msg, e.message, true);
+          F.showLoadError(listEl, e.message, init);
+        }
+      }
+      init();
     })();
   </script>
 </body>

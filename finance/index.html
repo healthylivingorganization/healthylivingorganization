@@ -182,6 +182,12 @@
           }
         } catch (e) {
           F.setMsg(msg, e.message, true);
+          // Never leave a section silently stuck on "Loading…": a failed
+          // fetch (transient network/edge error, stale cached assets)
+          // must show visibly, with a retry. Only sections that never
+          // rendered get the error — already-rendered content is kept.
+          F.showLoadError(document.getElementById("recent"), e.message, load);
+          F.showLoadError(document.getElementById("by-category"), e.message, load);
         }
       }
       monthInput.addEventListener("change", load);
