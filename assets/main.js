@@ -443,13 +443,25 @@ document.addEventListener("DOMContentLoaded", function () {
     // first game box on games.html, inside one very tall section whose
     // 12% visibility threshold is not met on first paint) blank until
     // the visitor scrolled (audit 2026-12-05).
+    // NOTE (2026-12-05, donate.html white-page bug): `section.block` is
+    // deliberately NOT a reveal target. A section is a container, and a
+    // very tall one can never reach the observer's 12% visibility
+    // threshold — on a phone, donate.html's single section holding all
+    // eleven give-boxes is ~8,000px tall against a ~700px viewport, so
+    // it could never become 12% visible; once its top scrolled below
+    // the fold it was given .reveal and stayed at opacity 0 forever,
+    // hiding the whole page body while header and footer (not reveal
+    // targets) still showed. The boxes inside still reveal individually.
+    // The height guard below is the same protection for any other
+    // element too tall to ever meet the threshold.
     var revealEls = document.querySelectorAll(
-      "section.block, .card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
+      ".card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
     );
     var toReveal = [];
     revealEls.forEach(function (el) {
       var rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight && rect.bottom > 0) return; // in view on load: keep visible
+      if (rect.height > window.innerHeight / 0.12) return; // too tall to ever reach the 12% threshold: keep visible
       el.classList.add("reveal");
       toReveal.push(el);
     });
