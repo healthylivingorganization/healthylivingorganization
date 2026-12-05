@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance Tracker — Healthy Living Organization (HLO), Quincy, MA</title>
+  <meta name="description" content="Free finance tracker from HLO — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Finance Tracker — Healthy Living Organization (HLO)">
+  <meta property="og:description" content="Free finance tracker — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/finance/">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Finance Tracker — Healthy Living Organization (HLO)">
+  <meta name="twitter:description" content="Free finance tracker — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="theme-color" content="#062e22">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logo.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun">
+        <span>
+          <span class="brand-name">Healthy Living Organization</span><br>
+          <span class="brand-tag">Smile for the best today is the good day!</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../our-mission.html">Our Mission</a>
+        <a href="../projects.html">Explore Projects</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../donate.html" class="donate-btn">Donate</a>
+        <a href="../games.html">Brain Games</a>
+        <a href="index.html" class="active">Finance Tracker</a>
+        <a href="../register.html">Register</a>
+        <a href="../signin.html">Sign In</a>
+        <a href="../projects.html#propose" class="launch-btn">Launch Health Initiative</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">HLO Finance Tracker — free for everyone</p>
+        <h1>Your money, organized</h1>
+        <p class="lead">Photograph receipts, record income and expenses, and keep tidy records for taxes. Your photos never leave your device.</p>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <div class="fin-toolbar">
+          <label for="month">Month
+            <input type="month" id="month">
+          </label>
+          <div class="btn-row">
+            <a class="btn green" href="add.html">+ Add expense / income</a>
+            <a class="btn ghost" href="transactions.html">All transactions</a>
+            <a class="btn ghost" href="reports.html">Reports</a>
+            <a class="btn ghost" href="settings.html">Settings</a>
+          </div>
+        </div>
+        <p class="form-msg" id="dash-msg" role="status"></p>
+        <div class="fin-totals">
+          <div class="fin-total in"><span>Money in</span><strong id="total-in">—</strong></div>
+          <div class="fin-total out"><span>Money out</span><strong id="total-out">—</strong></div>
+          <div class="fin-total balance"><span>Balance</span><strong id="total-balance">—</strong></div>
+        </div>
+        <h2>Spending by category</h2>
+        <div id="by-category"><p class="small">Loading…</p></div>
+        <h2>Recent transactions</h2>
+        <div id="recent"><p class="small">Loading…</p></div>
+        <p class="small" style="margin-top: 24px;">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About HLO</h3>
+        <ul>
+          <li><a href="../our-mission.html">Our Mission</a></li>
+          <li><a href="../patents.html">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="../leadership.html">Leadership &amp; Team</a></li>
+          <li><a href="../giving-guarantee.html">Giving Guarantee</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Services &amp; Programs</h3>
+        <ul>
+          <li><a href="../services/alternative-health.html">Alternative Health Teachings</a></li>
+          <li><a href="../services/law-clinic.html">Pro-Bono Law Clinic</a></li>
+          <li><a href="../services/law-clinic.html#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="../services/senior-care.html">Senior Long-Term Care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Franchise &amp; Partners</h3>
+        <ul>
+          <li><a href="../franchise.html">Mobile Sauna Franchise</a></li>
+          <li><a href="../vendors.html">Vendor Support</a></li>
+          <li><a href="../corporate-wellness.html">Corporate Wellness</a></li>
+          <li><a href="../partners.html">Community Partnerships</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>
+        <p>Phone: (781) 654-5522</p>
+        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>
+        <p><a href="../contact.html">Contact us</a> &middot; <a href="../sauna.html">Mobile Sauna Shop</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p><a href="../blog.html">Blog</a> &middot; <a href="../press.html">Press</a> &middot; <a href="../volunteer.html">Volunteer</a> &middot; <a href="../donate.html">Donate</a> &middot; <a href="index.html">Finance Tracker</a> &middot; <a href="../register.html">Register</a> &middot; <a href="../signin.html">Sign In</a> &middot; <a href="../privacy.html">Privacy Policy</a> &middot; <a href="../terms.html">Terms &amp; Conditions</a> &middot; <a href="../legal.html">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>
+      <p>Smile for the best today is the good day!</p>
+    </div>
+  </footer>
+
+  <script src="../assets/main.js"></script>
+  <script src="../assets/finance.js"></script>
+  <script>
+    (function () {
+      var F = window.HLOFinance;
+      if (!F.requireAuth()) return;
+      var monthInput = document.getElementById("month");
+      var msg = document.getElementById("dash-msg");
+      monthInput.value = F.currentMonth();
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      async function load() {
+        F.setMsg(msg, "");
+        var range = F.monthRange(monthInput.value || F.currentMonth());
+        try {
+          var cats = await F.loadCategories();
+          if (!cats.length) { window.location.href = "setup.html"; return; }
+          var summary = await F.api("/api/finance/summary?from=" + range.from + "&to=" + range.to);
+          document.getElementById("total-in").textContent = F.fmtCents(summary.income_cents);
+          document.getElementById("total-out").textContent = F.fmtCents(summary.expense_cents);
+          document.getElementById("total-balance").textContent = F.fmtCents(summary.balance_cents);
+          var byCat = document.getElementById("by-category");
+          var expenses = (summary.by_category || []).filter(function (c) { return c.kind === "expense"; });
+          if (!expenses.length) {
+            byCat.innerHTML = "<p class=\"small\">No spending in this month yet. <a href=\"add.html\">Add an expense</a>.</p>";
+          } else {
+            var max = Math.max.apply(null, expenses.map(function (c) { return c.total_cents; }));
+            byCat.innerHTML = expenses.map(function (c) {
+              var pct = max ? Math.round(c.total_cents / max * 100) : 0;
+              return "<div class=\"fin-bar-row\"><span class=\"fin-bar-label\">" + esc(c.category_name) +
+                "</span><span class=\"fin-bar-track\"><span class=\"fin-bar-fill\" style=\"width:" + pct + "%\"></span></span>" +
+                "<strong>" + esc(F.fmtCents(c.total_cents)) + "</strong></div>";
+            }).join("");
+          }
+          var data = await F.api("/api/finance/transactions?from=" + range.from + "&to=" + range.to);
+          var txns = (data.transactions || []).slice(0, 10);
+          var recent = document.getElementById("recent");
+          if (!txns.length) {
+            recent.innerHTML = "<p class=\"small\">No transactions in this month yet.</p>";
+          } else {
+            recent.innerHTML = txns.map(function (t) {
+              var sign = t.kind === "income" ? "+" : "−";
+              return "<div class=\"txn-row\"><span class=\"txn-date\">" + esc(t.txn_date) + "</span>" +
+                "<span class=\"txn-name\">" + esc(t.vendor || t.category_name || "Uncategorized") + "</span>" +
+                "<span class=\"txn-cat\">" + esc(t.category_name || "Uncategorized") + "</span>" +
+                "<strong class=\"txn-amount " + t.kind + "\">" + sign + esc(F.fmtCents(t.amount_cents)) + "</strong></div>";
+            }).join("") + "<p style=\"margin-top:12px\"><a href=\"transactions.html\">See all transactions →</a></p>";
+          }
+        } catch (e) {
+          F.setMsg(msg, e.message, true);
+        }
+      }
+      monthInput.addEventListener("change", load);
+      load();
+    })();
+  </script>
+</body>
+</html>
