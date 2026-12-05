@@ -1055,6 +1055,27 @@ body.fin-page .field textarea:focus {
 }
 body.fin-page .field input[type="file"] { min-height: 0; padding: 10px 0; }
 
+/* Toolbar controls (dashboard month picker, reports/transactions
+   selects) live in .fin-toolbar, not .field, so they missed the modern
+   input treatment above and rendered as small plain native controls.
+   Same height, padding, radius and font as the other finance inputs —
+   look only, no behaviour change (the month filtering is untouched). */
+body.fin-page .fin-toolbar input[type="month"],
+body.fin-page .fin-toolbar select {
+  min-height: 54px;
+  padding: 14px 16px;
+  font-size: 1.05rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+}
+body.fin-page .fin-toolbar input[type="month"]:focus,
+body.fin-page .fin-toolbar select:focus {
+  box-shadow: 0 0 0 4px rgba(20, 104, 74, 0.16);
+}
+
 /* Segmented Expense / Income toggle (add page): two big pills, one tap. */
 .fin-kind { display: flex; flex-wrap: wrap; gap: 10px; }
 .fin-kind > label:first-child { flex: 1 1 100%; margin-bottom: 0; }
