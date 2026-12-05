@@ -438,11 +438,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!reduceMotion) {
     // -- Scroll reveal: sections and cards fade + rise as they enter view.
+    // Elements already inside the initial viewport are left visible:
+    // hiding them behind the reveal kept above-the-fold content (e.g. the
+    // first game box on games.html, inside one very tall section whose
+    // 12% visibility threshold is not met on first paint) blank until
+    // the visitor scrolled (audit 2026-12-05).
     var revealEls = document.querySelectorAll(
       "section.block, .card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
     );
+    var toReveal = [];
     revealEls.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) return; // in view on load: keep visible
       el.classList.add("reveal");
+      toReveal.push(el);
     });
     // Stagger cards inside the same grid so they rise one after another.
     document.querySelectorAll(".cards, .pillars, .picker-grid, .timeline-track").forEach(function (grid) {
@@ -469,9 +478,9 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         });
       }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
-      revealEls.forEach(function (el) { revealObserver.observe(el); });
+      toReveal.forEach(function (el) { revealObserver.observe(el); });
     } else {
-      revealEls.forEach(function (el) { showEl(el); });
+      toReveal.forEach(function (el) { showEl(el); });
     }
 
     // -- Goal amounts: count up from $0 when they scroll into view.

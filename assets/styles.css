@@ -66,22 +66,11 @@ img { max-width: 100%; height: auto; }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
-/* ---------- Entrance animation (pure CSS) ---------- */
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.hero .eyebrow, .hero h1, .hero p.lead, .hero .tagline, .hero .btn-row {
-  animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.hero h1 { animation-delay: 0.08s; }
-.hero p.lead { animation-delay: 0.16s; }
-.hero .tagline { animation-delay: 0.24s; }
-.hero .btn-row { animation-delay: 0.32s; }
+/* ---------- Entrance animation (pure CSS) ----------
+   NOTE (audit 2026-12-05): the hero used to fade in over ~1s, which on
+   first load left the headline and buttons nearly invisible for seconds
+   while the tall hero box sat empty. Hero content is therefore NOT
+   animated at all — it is fully readable on first paint. */
 /* ---------- Scroll reveal (driven by JS in main.js) ----------
    JS adds .reveal to sections and cards, then .is-visible when they
    scroll into view. The hidden state exists ONLY when JS added .reveal,
@@ -319,6 +308,10 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .card .goal { font-weight: 700; color: var(--green-800); font-size: 1.05rem; }
 .card .goal-note { color: var(--orange-dark); font-weight: 700; }
 .card .btn { margin-top: auto; align-self: flex-start; }
+/* A card that should fit its own content instead of stretching to the
+   height of the tallest card in its grid row (e.g. the logo card on
+   the Press page, next to the taller media-contact card). */
+.card-fit { align-self: start; }
 
 /* ---------- Featured ---------- */
 .featured {
@@ -376,6 +369,9 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 
 /* ---------- Forms ---------- */
 form.site-form { max-width: 640px; }
+/* A wider form where the page gives it room (e.g. the project-proposal
+   form on projects.html, which sat at ~55% of the page width). */
+form.site-form.wide { max-width: 880px; }
 .field { margin-bottom: 18px; }
 .field label { display: block; font-weight: 700; margin-bottom: 7px; color: var(--green-800); }
 .field input[type="text"],
@@ -493,6 +489,7 @@ form.site-form { max-width: 640px; }
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   max-width: 520px;
+  margin: 0 auto;
 }
 .memory-card {
   aspect-ratio: 1;
@@ -509,7 +506,7 @@ form.site-form { max-width: 640px; }
 .memory-card:hover:not(.matched) { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 14px rgba(6, 46, 34, 0.3); }
 .memory-card.flipped { background: var(--white); border: 2px solid var(--green-600); color: var(--ink); }
 .memory-card.matched { background: var(--green-100); border: 2px solid var(--green-600); cursor: default; box-shadow: none; }
-.esp-symbols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 520px; margin: 12px 0; }
+.esp-symbols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 520px; margin: 12px auto; }
 .esp-btn {
   width: 100%;
   aspect-ratio: 1;
@@ -518,7 +515,9 @@ form.site-form { max-width: 640px; }
   border: 2px solid var(--green-600);
   border-radius: 12px;
   cursor: pointer;
-  font-family: inherit;
+  /* Symbol fonts first: in the body font (Inter) U+271A falls back to a
+     plain "+" — this stack renders it as a proper heavy cross (✚). */
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
   color: var(--green-800);
   transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
