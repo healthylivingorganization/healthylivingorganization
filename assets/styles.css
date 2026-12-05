@@ -1005,3 +1005,149 @@ details.step p { margin: 8px 0; }
   .fin-bar-label { flex-basis: 130px; }
   .txn-cat { display: none; }
 }
+
+/* ---------- Finance Tracker — modern polish (Dec 2026) ----------
+   Scoped to finance pages only (body.fin-page) and the finance-only
+   .fin-* / .txn-* classes. Nothing here touches the rest of the site.
+   Goal, per Nikita: VERY simple to use, extra modern, still clearly HLO
+   (emerald + Fraunces + leaf-sun logo, warm neutrals, orange accent). */
+
+/* Compact, app-like hero on finance pages; pill eyebrow. */
+body.fin-page .hero { padding: 52px 0 44px; }
+body.fin-page .hero .eyebrow {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 7px 16px;
+  border-radius: 999px;
+}
+body.fin-page .hero h1 { font-size: clamp(2rem, 6vw, 2.6rem); }
+[data-theme="light"] body.fin-page .hero .eyebrow {
+  background: rgba(6, 46, 34, 0.08);
+  border-color: rgba(6, 46, 34, 0.15);
+}
+
+/* Big, thumb-friendly buttons and inputs on finance pages. */
+body.fin-page .btn {
+  min-height: 52px;
+  padding: 14px 26px;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.fin-page .field input[type="text"],
+body.fin-page .field input[type="email"],
+body.fin-page .field input[type="number"],
+body.fin-page .field input[type="date"],
+body.fin-page .field input[type="month"],
+body.fin-page .field select,
+body.fin-page .field textarea {
+  min-height: 54px;
+  padding: 14px 16px;
+  font-size: 1.05rem;
+  border-radius: 14px;
+}
+body.fin-page .field input:focus,
+body.fin-page .field select:focus,
+body.fin-page .field textarea:focus {
+  box-shadow: 0 0 0 4px rgba(20, 104, 74, 0.16);
+}
+body.fin-page .field input[type="file"] { min-height: 0; padding: 10px 0; }
+
+/* Segmented Expense / Income toggle (add page): two big pills, one tap. */
+.fin-kind { display: flex; flex-wrap: wrap; gap: 10px; }
+.fin-kind > label:first-child { flex: 1 1 100%; margin-bottom: 0; }
+.fin-kind > label:not(:first-child) {
+  flex: 1 1 0;
+  margin: 0;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--green-800);
+  cursor: pointer;
+  padding: 12px 16px;
+}
+.fin-kind > label:not(:first-child) input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fin-kind > label:not(:first-child).fin-kind-on {
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  color: #fff;
+  border-color: var(--green-700);
+  box-shadow: 0 4px 14px rgba(20, 104, 74, 0.3);
+}
+.fin-kind > label:not(:first-child):has(> input:focus-visible) {
+  outline: 3px solid rgba(20, 104, 74, 0.4);
+  outline-offset: 2px;
+}
+
+/* Dashboard totals: softer, rounder cards; balance stands out in emerald. */
+.fin-total { border-radius: 20px; padding: 22px; box-shadow: var(--shadow-md); }
+.fin-total strong { font-size: 1.9rem; }
+.fin-total.balance {
+  background: linear-gradient(135deg, var(--green-600), var(--green-900));
+  border-color: var(--green-800);
+}
+.fin-total.balance span, .fin-total.balance strong { color: #fff; }
+
+/* Clear card hierarchy on the dashboard: totals, then categories, then recent. */
+body.fin-page .block h2 { margin: 30px 0 14px; font-size: 1.45rem; }
+body.fin-page .block h2:first-child { margin-top: 0; }
+.fin-bar-row { padding: 10px 0; }
+.fin-bar-track { height: 14px; border-radius: 999px; }
+.fin-bar-fill { transition: width 0.4s ease; }
+
+/* Transactions as soft cards instead of plain ruled lines. */
+body.fin-page .txn-row {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+}
+
+/* Floating "+ Add" button (phones only): one tap to add from anywhere
+   in the tracker. Injected by assets/finance.js; hidden on the add and
+   setup pages, where the form is already in front of you. */
+.fin-fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  color: #fff;
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(6, 46, 34, 0.45);
+}
+.fin-fab:active { transform: scale(0.94); }
+
+@media (max-width: 720px) {
+  body.fin-page { padding-bottom: 96px; } /* room for the floating Add button */
+  body.fin-page .fin-toolbar { flex-direction: column; align-items: stretch; }
+  body.fin-page .fin-toolbar .btn-row { width: 100%; }
+  body.fin-page .fin-toolbar .btn-row .btn.green { flex: 1 1 100%; }
+  body.fin-page .fin-toolbar .btn-row .btn.ghost { flex: 1 1 30%; padding: 14px 10px; }
+  body.fin-page .hero { padding: 44px 0 36px; }
+  .fin-fab.show { display: inline-flex; }
+  .fin-total strong { font-size: 1.7rem; }
+}

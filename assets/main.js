@@ -63,16 +63,21 @@ document.addEventListener("DOMContentLoaded", function () {
     // so the header never showed the signed-in state there. Match by the
     // href's ending instead, and remember the link's original href so the
     // signed-out state restores exactly what was there.
+    var signedIn = !!(user && token);
+    // Match by the stored original href as well as the live one: once
+    // signed in, the nav link's href becomes "#", so matching only the
+    // live href would lose the link on every later call (and it would
+    // never flip back to "Sign In" after signing out without a reload).
     var signinLink = null;
     Array.prototype.forEach.call(document.querySelectorAll(".site-nav a"), function (a) {
-      var h = a.getAttribute("href") || "";
+      var h = a.getAttribute("data-signin-href") || a.getAttribute("href") || "";
       if (/(^|\/)signin(\.html)?$/.test(h)) signinLink = a;
     });
     if (signinLink) {
       if (!signinLink.getAttribute("data-signin-href")) {
         signinLink.setAttribute("data-signin-href", signinLink.getAttribute("href"));
       }
-      if (user && token) {
+      if (signedIn) {
         signinLink.textContent = "Sign out (" + user.name.split(" ")[0] + ")";
         signinLink.href = "#";
         if (!signinLink.getAttribute("data-signout-bound")) {
@@ -87,6 +92,28 @@ document.addEventListener("DOMContentLoaded", function () {
         signinLink.href = signinLink.getAttribute("data-signin-href");
       }
     }
+    // While signed in, the header "Register" link and every other
+    // "Sign In" link on the page (e.g. the footer one) are hidden, so
+    // the only account action showing is "Sign out (Name)". The
+    // register link's original href is remembered the same way as the
+    // sign-in link's (data-register-href), even though hiding it never
+    // changes the href — so a later change of behaviour cannot lose it.
+    var registerLink = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".site-nav a"), function (a) {
+      var h = a.getAttribute("data-register-href") || a.getAttribute("href") || "";
+      if (/(^|\/)register(\.html)?$/.test(h)) registerLink = a;
+    });
+    if (registerLink) {
+      if (!registerLink.getAttribute("data-register-href")) {
+        registerLink.setAttribute("data-register-href", registerLink.getAttribute("href"));
+      }
+      registerLink.style.display = signedIn ? "none" : "";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("a"), function (a) {
+      if (a === signinLink) return; // the nav one became "Sign out", above
+      var h = a.getAttribute("data-signin-href") || a.getAttribute("href") || "";
+      if (/(^|\/)signin(\.html)?$/.test(h)) a.style.display = signedIn ? "none" : "";
+    });
     // Sign-in page: say who is signed in, when someone is.
     var signedInNote = document.getElementById("signed-in-note");
     if (signedInNote) {
