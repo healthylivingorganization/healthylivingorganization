@@ -441,18 +441,15 @@ document.addEventListener("DOMContentLoaded", function () {
   // prefers reduced motion.
   var rootEl = document.documentElement;
 
-  // -- Theme: dark emerald is the default; a stored choice wins, otherwise
-  // the operating system's preference. A tiny inline script in <head>
-  // already applied the same choice before first paint; this re-applies
-  // it (harmless if already set), keeps the toggle button in sync, and
-  // handles clicks.
+  // -- Theme: dark emerald is always the default; only an explicit stored
+  // choice of light switches to the light theme. A tiny inline script in
+  // <head> already applied the same choice before first paint; this
+  // re-applies it (harmless if already set), keeps the toggle button in
+  // sync, and handles clicks.
   try {
     var storedTheme = localStorage.getItem("hlo-theme");
     if (storedTheme === "light") rootEl.setAttribute("data-theme", "light");
-    else if (storedTheme === "dark") rootEl.removeAttribute("data-theme");
-    else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      rootEl.setAttribute("data-theme", "light");
-    }
+    else rootEl.removeAttribute("data-theme");
   } catch (e) { /* private mode: the default dark theme simply stays */ }
   function currentTheme() {
     return rootEl.getAttribute("data-theme") === "light" ? "light" : "dark";
