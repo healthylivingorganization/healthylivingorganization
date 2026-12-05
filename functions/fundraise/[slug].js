@@ -70,7 +70,7 @@ export async function onRequestGet(context) {
   const slug = str(context.params.slug, 80);
   const row = await db
     .prepare(
-      "SELECT slug, title, host_name, type, story, goal_cents, image, created_at " +
+      "SELECT slug, title, host_name, type, story, goal_cents, image, image_key, created_at " +
         "FROM fundraisers WHERE slug = ? AND status = 'approved'"
     )
     .bind(slug)
@@ -96,7 +96,16 @@ export async function onRequestGet(context) {
   const image = IMAGES[row.image] || IMAGES.birthday;
   const typeLabel = TYPE_LABELS[row.type] || "Fundraiser";
   const pageUrl = SITE + "/fundraise/" + row.slug;
-  const imageUrl = SITE + "/assets/" + image.file;
+  // An uploaded picture is the hero and the shared-link thumbnail;
+  // otherwise the preset picture. The uploaded file is only reachable
+  // here because the campaign is approved — pending campaigns 404 above.
+  const imageUrl = row.image_key
+    ? SITE + "/api/fundraisers/" + row.slug + "/image"
+    : SITE + "/assets/" + image.file;
+  const imageSrc = row.image_key
+    ? "/api/fundraisers/" + row.slug + "/image"
+    : "/assets/" + image.file;
+  const imageAlt = row.image_key ? row.title + " — campaign picture" : image.alt;
   // Short description for the preview card: first 160 characters of the story.
   const desc = String(row.story).replace(/\s+/g, " ").trim().slice(0, 160);
   const shareText = row.title + " — a fundraiser for Healthy Living Organization, a small nonprofit in Quincy, MA.";
@@ -116,7 +125,7 @@ export async function onRequestGet(context) {
     '  <meta property="og:image" content="' + imageUrl + '">\n' +
     '  <meta property="og:image:width" content="1200">\n' +
     '  <meta property="og:image:height" content="630">\n' +
-    '  <meta property="og:image:alt" content="' + esc(image.alt) + '">\n' +
+    '  <meta property="og:image:alt" content="' + esc(imageAlt) + '">\n' +
     '  <meta name="twitter:card" content="summary_large_image">\n' +
     '  <meta name="twitter:title" content="' + esc(row.title) + " — Healthy Living Organization" + '">\n' +
     '  <meta name="twitter:description" content="' + esc(desc) + '">\n' +
@@ -160,7 +169,7 @@ export async function onRequestGet(context) {
     '        <p class="lead">Hosted by ' + esc(row.host_name) + " — for Healthy Living Organization, a small nonprofit in Quincy, MA.</p>\n" +
     "      </div>\n    </section>\n" +
     '    <section class="block">\n      <div class="wrap">\n' +
-    '        <div class="campaign-hero"><img src="/assets/' + image.file + '" alt="' + esc(image.alt) + '"></div>\n' +
+    '        <div class="campaign-hero"><img src="' + imageSrc + '" alt="' + esc(imageAlt) + '"></div>\n' +
     '        <div class="give-box campaign-money">\n' +
     "          <p class=\"campaign-raised\">" + goalLine + "</p>\n" +
     '          <div class="campaign-bar" role="img" aria-label="' + pct + '% of the goal raised"><span style="width: ' + pct + '%"></span></div>\n' +

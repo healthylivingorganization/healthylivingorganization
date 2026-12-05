@@ -934,8 +934,10 @@ details.step p { margin: 8px 0; }
 .campaign-card h3 { margin-bottom: 4px; }
 .campaign-card .campaign-byline { margin-bottom: 10px; }
 /* Preset image picker on the fundraiser creation form: three small
-   thumbnails the host picks from (no uploads in v1). */
+   thumbnails the host picks from, or their own uploaded picture. */
 .preset-picks { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .preset-picks label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; cursor: pointer; }
 .preset-picks img { width: 140px; border-radius: var(--radius-sm); display: block; border: 2px solid transparent; }
 .preset-picks input:checked + img { border-color: var(--green-600); }
+/* Uploaded-picture preview on the fundraiser creation form. */
+.upload-preview img { max-width: 280px; width: 100%; border-radius: var(--radius-sm); display: block; margin: 8px 0; border: 2px solid var(--green-600); }

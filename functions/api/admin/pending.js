@@ -26,7 +26,7 @@ export async function onRequestGet(context) {
     .all();
   const fundraisers = await db
     .prepare(
-      "SELECT id, host_name AS name, title, story AS body, type, goal_cents, image, created_at FROM fundraisers " +
+      "SELECT id, slug, host_name AS name, title, story AS body, type, goal_cents, image, image_key, created_at FROM fundraisers " +
         "WHERE status = 'pending' ORDER BY created_at DESC"
     )
     .all();

@@ -14,6 +14,8 @@ const IMAGES = {
 };
 
 // Public shape: never includes created_by (the host's email).
+// `image` is the full <img src> path: the uploaded picture when the host
+// uploaded one (served by /api/fundraisers/:slug/image), else the preset.
 function publicRow(r) {
   return {
     slug: r.slug,
@@ -23,8 +25,11 @@ function publicRow(r) {
     story: r.story,
     goal_cents: r.goal_cents,
     raised_cents: 0,
-    image: IMAGES[r.image] || IMAGES.birthday,
+    image: r.image_key
+      ? "/api/fundraisers/" + r.slug + "/image"
+      : "/assets/" + (IMAGES[r.image] || IMAGES.birthday),
     image_key: r.image,
+    has_upload: !!r.image_key,
     url: "/fundraise/" + r.slug,
     created_at: r.created_at,
   };
@@ -36,7 +41,7 @@ export async function onRequestGet(context) {
   const db = context.env.DB;
   const rows = await db
     .prepare(
-      "SELECT slug, title, host_name, type, story, goal_cents, image, created_at " +
+      "SELECT slug, title, host_name, type, story, goal_cents, image, image_key, created_at " +
         "FROM fundraisers WHERE status = 'approved' ORDER BY created_at DESC LIMIT 50"
     )
     .all();

@@ -167,7 +167,9 @@ CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);
 -- ads, a campaign starts as status 'pending' and is only published after
 -- a human moderator approves it. goal_cents is NULL when the host sets
 -- no goal. image is a preset key (birthday|gathering|challenge) — hosts
--- pick one of HLO's own images; no user uploads in v1. created_by holds
+-- pick one of HLO's own images, or upload their own. An uploaded picture
+-- is stored in the R2 bucket (binding R2, key fundraisers/<slug>.jpg) and
+-- image_key holds that key; NULL means "use the preset". created_by holds
 -- the host's email (never shown publicly). raised_cents is NOT stored:
 -- HLO has no per-campaign donation tracking yet, so every campaign page
 -- honestly shows $0 raised until a real donation is recorded.
@@ -180,6 +182,7 @@ CREATE TABLE IF NOT EXISTS fundraisers (
   story      TEXT NOT NULL,
   goal_cents INTEGER,
   image      TEXT NOT NULL DEFAULT 'birthday',
+  image_key  TEXT,
   status     TEXT NOT NULL DEFAULT 'pending',
   created_by TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))

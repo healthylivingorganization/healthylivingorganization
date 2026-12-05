@@ -253,6 +253,22 @@
           meta = "From " + item.contact_name + " (" + item.contact_email + ") · " + item.created_at;
         }
         box.appendChild(el("p", meta, "small"));
+        if (kind === "fundraiser") {
+          // Show the campaign picture the admin is approving: the host's
+          // upload when one exists, else the preset picture.
+          var imgSrc = item.image_key
+            ? "/api/fundraisers/" + encodeURIComponent(item.slug) + "/image"
+            : "/assets/fundraiser-" + (item.image || "birthday") + ".jpg";
+          var img = document.createElement("img");
+          img.src = imgSrc;
+          img.alt = item.image_key ? "Picture uploaded by the host" : "Preset picture: " + (item.image || "birthday");
+          img.style.maxWidth = "280px";
+          img.style.display = "block";
+          img.style.marginBottom = "8px";
+          img.style.borderRadius = "8px";
+          box.appendChild(img);
+          box.appendChild(el("p", item.image_key ? "Picture: uploaded by the host — check it before approving." : "Picture: preset (" + (item.image || "birthday") + ").", "small"));
+        }
         var approveBtn = el("button", "Approve", "btn");
         approveBtn.type = "button";
         approveBtn.style.marginRight = "8px";

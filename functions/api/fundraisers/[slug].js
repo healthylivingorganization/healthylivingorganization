@@ -16,7 +16,7 @@ export async function onRequestGet(context) {
   const slug = str(context.params.slug, 80);
   const row = await db
     .prepare(
-      "SELECT slug, title, host_name, type, story, goal_cents, image, created_at " +
+      "SELECT slug, title, host_name, type, story, goal_cents, image, image_key, created_at " +
         "FROM fundraisers WHERE slug = ? AND status = 'approved'"
     )
     .bind(slug)
@@ -31,8 +31,11 @@ export async function onRequestGet(context) {
       story: row.story,
       goal_cents: row.goal_cents,
       raised_cents: 0,
-      image: IMAGES[row.image] || IMAGES.birthday,
+      image: row.image_key
+        ? "/api/fundraisers/" + row.slug + "/image"
+        : "/assets/" + (IMAGES[row.image] || IMAGES.birthday),
       image_key: row.image,
+      has_upload: !!row.image_key,
       url: "/fundraise/" + row.slug,
       created_at: row.created_at,
     },
