@@ -33,6 +33,91 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // ---- Signed-in state -----------------------------------------------------
+  // A session token from POST /api/signin lives in localStorage ("hlo-token").
+  // On every page load we check it against GET /api/session; a dead token
+  // is dropped. The "Sign In" nav link becomes "Sign out (Firstname)".
+  var HLO_TOKEN_KEY = "hlo-token";
+  var HLO_USER_KEY = "hlo-user";
+  function hloToken() {
+    try { return localStorage.getItem(HLO_TOKEN_KEY); } catch (e) { return null; }
+  }
+  function hloUser() {
+    try {
+      var raw = localStorage.getItem(HLO_USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function hloAuthHeaders() {
+    var t = hloToken();
+    return t ? { "Authorization": "Bearer " + t } : {};
+  }
+  function updateSignedInUI() {
+    var user = hloUser();
+    var token = hloToken();
+    var signinLink = document.querySelector('.site-nav a[href="signin.html"]');
+    if (signinLink) {
+      if (user && token) {
+        signinLink.textContent = "Sign out (" + user.name.split(" ")[0] + ")";
+        signinLink.href = "#";
+        if (!signinLink.getAttribute("data-signout-bound")) {
+          signinLink.setAttribute("data-signout-bound", "1");
+          signinLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            hloSignOut();
+          });
+        }
+      } else {
+        signinLink.textContent = "Sign In";
+        signinLink.href = "signin.html";
+      }
+    }
+    // Sign-in page: say who is signed in, when someone is.
+    var signedInNote = document.getElementById("signed-in-note");
+    if (signedInNote) {
+      if (user && token) {
+        signedInNote.textContent = "You are signed in as " + user.name + " (" + user.email + ").";
+        signedInNote.style.display = "block";
+      } else {
+        signedInNote.textContent = "";
+        signedInNote.style.display = "none";
+      }
+    }
+  }
+  function hloSignOut() {
+    fetch("/api/signout", { method: "POST", headers: hloAuthHeaders() }).catch(function () {});
+    try {
+      localStorage.removeItem(HLO_TOKEN_KEY);
+      localStorage.removeItem(HLO_USER_KEY);
+    } catch (e) {}
+    updateSignedInUI();
+    if (/signin\.html|moderation\.html/.test(window.location.pathname)) window.location.reload();
+  }
+  updateSignedInUI();
+  (function checkSession() {
+    if (!hloToken()) return;
+    fetch("/api/session", { headers: hloAuthHeaders() })
+      .then(function (response) {
+        return response.json().then(function (body) {
+          return { status: response.status, body: body };
+        }).catch(function () {
+          return { status: response.status, body: {} };
+        });
+      })
+      .then(function (result) {
+        if (result.status === 200 && result.body && result.body.user) {
+          try { localStorage.setItem(HLO_USER_KEY, JSON.stringify(result.body.user)); } catch (e) {}
+        } else {
+          try {
+            localStorage.removeItem(HLO_TOKEN_KEY);
+            localStorage.removeItem(HLO_USER_KEY);
+          } catch (e) {}
+        }
+        updateSignedInUI();
+      })
+      .catch(function () { /* offline: keep the stored state, do not sign out */ });
+  })();
+
   // ---- Forms: POST JSON to the matching /api/... endpoint ----
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
@@ -98,6 +183,15 @@ document.addEventListener("DOMContentLoaded", function () {
           if (msg) {
             msg.textContent = result.body.message || "Thank you! Your message was sent.";
             msg.style.display = "block";
+          }
+          // Sign-in success: keep the session token so the site knows the
+          // visitor is signed in on later pages.
+          if (form.getAttribute("data-form") === "signin" && result.body.token) {
+            try {
+              localStorage.setItem(HLO_TOKEN_KEY, result.body.token);
+              if (result.body.user) localStorage.setItem(HLO_USER_KEY, JSON.stringify(result.body.user));
+            } catch (e) { /* private mode: the session simply does not persist */ }
+            updateSignedInUI();
           }
           form.reset();
         })
@@ -330,7 +424,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (forgotLink && forgotMsg) {
     forgotLink.addEventListener("click", function (event) {
       event.preventDefault();
-      forgotMsg.textContent = "Password reset will be available when accounts launch.";
+      forgotMsg.textContent = "The site cannot email you a reset link — HLO has no custom domain for sending mail. If you forgot your password, email healthylivingorganization@outlook.com and the site owner can set a new temporary password for you.";
       forgotMsg.style.display = "block";
     });
   }

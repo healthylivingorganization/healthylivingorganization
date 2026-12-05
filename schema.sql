@@ -25,6 +25,18 @@ CREATE TABLE IF NOT EXISTS supporters (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS sessions (
+  token      TEXT PRIMARY KEY,
+  user_id    INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES supporters(id)
+);
+-- A session token is a random 64-hex-character string, issued by
+-- POST /api/signin, valid for 30 days (expires_at is epoch seconds).
+-- Tokens are checked by GET /api/session and the /api/admin/* endpoints;
+-- POST /api/signout deletes the token. No cookies are used.
+
 CREATE TABLE IF NOT EXISTS donation_intents (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   amount_cents INTEGER NOT NULL,
@@ -125,6 +137,8 @@ CREATE TABLE IF NOT EXISTS partnership_inquiries (
 
 -- Helpful indexes (lookups moderators/admins will actually run).
 CREATE INDEX IF NOT EXISTS idx_supporters_email ON supporters(email);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_blog_submissions_status ON blog_submissions(status);
 CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
 CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);

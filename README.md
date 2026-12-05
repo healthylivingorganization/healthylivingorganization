@@ -132,12 +132,23 @@ hashed **server-side** with SHA-256 + a per-user random 16-byte salt
 `supporters.password_hash`. Plain passwords are never stored.
 `POST /api/signin` verifies against the hash and always answers
 "Invalid email or password" on failure — it never says whether the
-email exists. **No sessions yet:** sign-in returns a JSON success
-only, with no token or cookie. Sessions and password reset are the
-next step (see below). Note: SHA-256 is a fast hash, not a
-purpose-built password hash like bcrypt/argon2 (unavailable in
-Workers without a dependency); the stored `salt:hash` format can be
-upgraded later, e.g. by re-hashing on the next sign-in.
+email exists. **Sessions — DONE (2026-12-05).** A successful sign-in
+returns a random session token (30-day expiry) stored in the
+`sessions` table (`token, user_id, expires_at, created_at`); the
+browser keeps it in localStorage and sends it as
+`Authorization: Bearer <token>`. `GET /api/session` returns the
+current user (or 401); `POST /api/signout` deletes the token. The
+site header shows "Sign out (Firstname)" while signed in.
+**Password reset — admin-only, no email flow:** there is no
+self-service reset by email, because HLO has no custom domain for
+sending mail. Instead, the site owner (signed in as
+healthylivingorganization@outlook.com) can set a new temporary
+password for any supporter from the moderation page
+(`POST /api/admin/reset-password`), and give it to them directly.
+Note: SHA-256 is a fast hash, not a purpose-built password hash like
+bcrypt/argon2 (unavailable in Workers without a dependency); the
+stored `salt:hash` format can be upgraded later, e.g. by re-hashing
+on the next sign-in.
 
 ### Donations
 
@@ -185,23 +196,23 @@ moderation.
 
 ### Still a next step (not built yet)
 
-- **Sessions + password reset:** sign-in has no token/cookie, so a
-  signed-in state does not persist across pages, and "Forgot
-  password?" still says reset will be available when accounts
-  launch. Next: issue a session (e.g. a signed cookie + a sessions
-  table in D1) and a reset flow that emails a one-time link to the
-  org inbox.
+- **Moderation view — DONE (2026-12-05).** `moderation.html`
+  lists pending blog submissions and community ads with
+  Approve/Reject buttons, plus the supporters list with an
+  admin-only password reset per user. It calls
+  `GET /api/admin/pending`, `POST /api/admin/moderate`,
+  `GET /api/admin/users`, and `POST /api/admin/reset-password` —
+  all of them require a valid session AND the admin email
+  (healthylivingorganization@outlook.com); anyone else gets 403.
+  Approving only flips the status in D1 — approved posts/ads are
+  then published on the site by the owner (blog/ files, community
+  board), not by the endpoint.
 - **Stripe Payment Links:** once HLO has its own Stripe account,
   create one-time and monthly Payment Links and paste them into
   `donate.html` (replacing the "being set up" button). Keep the USD
   currency. Do not go live with card payments before then.
   `/api/donate-intent` can then record the donor's intent alongside
   checkout if wanted — it must never handle card data.
-- **Moderation view:** blog submissions and community ads sit at
-  `status = 'pending'` in D1. There is no admin page yet to read or
-  approve them — for now, approve by querying D1 directly
-  (`UPDATE blog_submissions SET status='approved' WHERE id=…;`) and
-  publishing approved posts as files under `blog/`.
 - **Doctors' referral list** and the **on-site AI assistant**
   (locked-in rule: it must never give medical advice).
 

@@ -1,0 +1,26 @@
+// GET /api/admin/pending — list pending blog submissions and community ads
+// for the moderation page. Admin only (signed-in user whose email is the
+// org contact address).
+import { ok, dbOrFail, requireAdmin } from "../_lib.js";
+
+export async function onRequestGet(context) {
+  const dbMissing = dbOrFail(context);
+  if (dbMissing) return dbMissing;
+  const db = context.env.DB;
+  const { error } = await requireAdmin(context.request, db);
+  if (error) return error;
+
+  const blog = await db
+    .prepare(
+      "SELECT id, name, title, body, created_at FROM blog_submissions " +
+        "WHERE status = 'pending' ORDER BY created_at DESC"
+    )
+    .all();
+  const ads = await db
+    .prepare(
+      "SELECT id, title, body, contact_name, contact_email, created_at FROM community_ads " +
+        "WHERE status = 'pending' ORDER BY created_at DESC"
+    )
+    .all();
+  return ok({ blog: blog.results || [], ads: ads.results || [] });
+}

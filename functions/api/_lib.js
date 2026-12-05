@@ -165,3 +165,59 @@ export function dbOrFail(context) {
   }
   return null;
 }
+
+// --- Sessions + admin -------------------------------------------------------
+// Sessions are opaque random tokens stored in the `sessions` table
+// (token, user_id, expires_at, created_at; times are epoch seconds).
+// Tokens live 30 days. There are no cookies and no separate roles table:
+// the admin is the signed-in user whose email is the org contact address.
+export const ADMIN_EMAIL = "healthylivingorganization@outlook.com";
+export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+
+export function newSessionToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function createSession(db, userId) {
+  const token = newSessionToken();
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + SESSION_TTL_SECONDS;
+  await db
+    .prepare("INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+    .bind(token, userId, expiresAt, now)
+    .run();
+  return { token, expiresAt };
+}
+
+// Reads "Authorization: Bearer <token>" and returns the signed-in user
+// ({ id, name, email, is_admin }) or null. Expired tokens are deleted.
+export async function getSessionUser(request, db) {
+  const header = request.headers.get("authorization") || "";
+  const match = header.match(/^Bearer\s+(\S+)$/i);
+  if (!match) return null;
+  const token = match[1];
+  const row = await db
+    .prepare(
+      "SELECT s.user_id AS id, u.name AS name, u.email AS email " +
+        "FROM sessions s JOIN supporters u ON u.id = s.user_id " +
+        "WHERE s.token = ? AND s.expires_at > ?"
+    )
+    .bind(token, Math.floor(Date.now() / 1000))
+    .first();
+  if (!row) {
+    // Tidy up: drop the token if it exists but has expired.
+    await db.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    return null;
+  }
+  return { id: row.id, name: row.name, email: row.email, is_admin: row.email === ADMIN_EMAIL };
+}
+
+// Returns { user } for the signed-in admin, or { error } with a 401/403
+// Response otherwise. Use at the top of every /api/admin/* endpoint.
+export async function requireAdmin(request, db) {
+  const user = await getSessionUser(request, db);
+  if (!user) return { error: fail("Please sign in to use the moderation page.", 401) };
+  if (!user.is_admin) return { error: fail("Only the site owner can use this.", 403) };
+  return { user };
+}

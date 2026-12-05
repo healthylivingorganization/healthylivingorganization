@@ -2,10 +2,10 @@
 // Body (JSON or form): { email, password }
 // On failure the message is always the generic "Invalid email or password"
 // — it never reveals whether the email exists or the password was wrong.
-// On success this returns a simple JSON success only. There are NO session
-// tokens / cookies yet: sessions are a documented next step (see README).
-// Do NOT treat this success response as a logged-in session.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, verifyPassword } from "./_lib.js";
+// On success returns { ok, token, user } — the token is a random session
+// token (30-day expiry, stored in the `sessions` table). The browser
+// stores it in localStorage and sends it as "Authorization: Bearer <token>".
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, verifyPassword, createSession, ADMIN_EMAIL } from "./_lib.js";
 
 const GENERIC_FAILURE = "Invalid email or password.";
 
@@ -25,7 +25,7 @@ export async function onRequestPost(context) {
   if (!isEmail(email) || password.length === 0) return fail(GENERIC_FAILURE, 401);
 
   const row = await db
-    .prepare("SELECT password_hash FROM supporters WHERE email = ?")
+    .prepare("SELECT id, name, email, password_hash FROM supporters WHERE email = ?")
     .bind(email)
     .first();
 
@@ -35,5 +35,16 @@ export async function onRequestPost(context) {
   const valid = row ? await verifyPassword(password, stored) : false;
   if (!valid) return fail(GENERIC_FAILURE, 401);
 
-  return ok({ message: "Welcome back! You are signed in. (Sessions are not stored yet — see the README.)" });
+  const session = await createSession(db, row.id);
+  const user = {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    is_admin: row.email === ADMIN_EMAIL,
+  };
+  return ok({
+    token: session.token,
+    user,
+    message: "Welcome back, " + row.name.split(" ")[0] + "! You are signed in.",
+  });
 }
