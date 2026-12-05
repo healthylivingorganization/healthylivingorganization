@@ -306,6 +306,24 @@
     if (btn && retryFn) btn.addEventListener("click", retryFn);
   }
 
+  // Floating "+ Add" button (phones only): one tap to add an expense or
+  // income from anywhere in the tracker. Shown on the dashboard,
+  // transactions, reports, and settings pages — not on the add or setup
+  // pages, where the form is already in front of you. CSS gates it to
+  // phone widths; the link is extensionless, like every finance link.
+  function initFab() {
+    var path = window.location.pathname || "";
+    if (path.indexOf("/finance/") !== 0) return;
+    if (/\/finance\/(add|setup)(\.html)?$/.test(path)) return;
+    var fab = document.createElement("a");
+    fab.className = "fin-fab";
+    fab.href = "add";
+    fab.setAttribute("aria-label", "Add expense or income");
+    fab.textContent = "+";
+    document.body.appendChild(fab);
+    fab.classList.add("show");
+  }
+
   // Expose the shared API to finance pages.
   window.HLOFinance = {
     requireAuth: requireAuth,
@@ -332,4 +350,5 @@
   };
 
   registerServiceWorker();
+  initFab();
 })();

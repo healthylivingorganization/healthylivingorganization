@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="../assets/styles.css">
   <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
-<body>
+<body class="fin-page">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="../">
@@ -54,7 +54,7 @@
     <section class="block">
       <div class="wrap">
         <form class="site-form" id="txn-form">
-          <div class="field">
+          <div class="field fin-kind">
             <label>Type</label>
             <label><input type="radio" name="kind" value="expense" checked> Expense</label>
             <label><input type="radio" name="kind" value="income"> Income</label>
@@ -182,8 +182,17 @@
       }
 
       form.querySelectorAll('input[name="kind"]').forEach(function (r) {
-        r.addEventListener("change", function () { fillCategories(); });
+        r.addEventListener("change", function () { fillCategories(); syncKindPills(); });
       });
+
+      // Segmented Expense/Income toggle: highlight the chosen pill.
+      function syncKindPills() {
+        form.querySelectorAll('input[name="kind"]').forEach(function (r) {
+          var lab = r.closest("label");
+          if (lab) lab.classList.toggle("fin-kind-on", r.checked);
+        });
+      }
+      syncKindPills();
 
       photoInput.addEventListener("change", function () {
         photoFile = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
