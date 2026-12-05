@@ -33,6 +33,9 @@ export async function onRequestPost(context) {
     ? interestsRaw.map((v) => str(v, 50)).filter(Boolean).join(",")
     : str(interestsRaw, 200);
   const consent = body.consent === true || body.consent === "on" || body.consent === "true" ? 1 : 0;
+  // Survey opt-in: unchecked by default on the form, and never back-filled
+  // for existing users. Only an explicit tick opts someone in.
+  const surveyOptIn = body.survey_opt_in === true || body.survey_opt_in === "on" || body.survey_opt_in === "true" ? 1 : 0;
 
   const existing = await db
     .prepare("SELECT id FROM supporters WHERE email = ?")
@@ -45,8 +48,8 @@ export async function onRequestPost(context) {
   const passwordHash = await hashPassword(password);
   try {
     await db
-      .prepare("INSERT INTO supporters (name, email, password_hash, interests, consent) VALUES (?, ?, ?, ?, ?)")
-      .bind(name, email, passwordHash, interests || null, consent)
+      .prepare("INSERT INTO supporters (name, email, password_hash, interests, consent, survey_opt_in) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(name, email, passwordHash, interests || null, consent, surveyOptIn)
       .run();
   } catch (e) {
     // A race between the check above and the insert hits the UNIQUE constraint.
