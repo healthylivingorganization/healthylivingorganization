@@ -70,7 +70,8 @@ export async function onRequestGet(context) {
   const slug = str(context.params.slug, 80);
   const row = await db
     .prepare(
-      "SELECT slug, title, host_name, type, story, goal_cents, image, image_key, created_at " +
+      "SELECT slug, title, host_name, type, story, goal_cents, image, " +
+        "(EXISTS (SELECT 1 FROM fundraiser_images fi WHERE fi.slug = fundraisers.slug)) AS has_upload, created_at " +
         "FROM fundraisers WHERE slug = ? AND status = 'approved'"
     )
     .bind(slug)
@@ -99,13 +100,13 @@ export async function onRequestGet(context) {
   // An uploaded picture is the hero and the shared-link thumbnail;
   // otherwise the preset picture. The uploaded file is only reachable
   // here because the campaign is approved — pending campaigns 404 above.
-  const imageUrl = row.image_key
+  const imageUrl = row.has_upload
     ? SITE + "/api/fundraisers/" + row.slug + "/image"
     : SITE + "/assets/" + image.file;
-  const imageSrc = row.image_key
+  const imageSrc = row.has_upload
     ? "/api/fundraisers/" + row.slug + "/image"
     : "/assets/" + image.file;
-  const imageAlt = row.image_key ? row.title + " — campaign picture" : image.alt;
+  const imageAlt = row.has_upload ? row.title + " — campaign picture" : image.alt;
   // Short description for the preview card: first 160 characters of the story.
   const desc = String(row.story).replace(/\s+/g, " ").trim().slice(0, 160);
   const shareText = row.title + " — a fundraiser for Healthy Living Organization, a small nonprofit in Quincy, MA.";

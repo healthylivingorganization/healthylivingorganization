@@ -168,11 +168,14 @@ CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);
 -- a human moderator approves it. goal_cents is NULL when the host sets
 -- no goal. image is a preset key (birthday|gathering|challenge) — hosts
 -- pick one of HLO's own images, or upload their own. An uploaded picture
--- is stored in the R2 bucket (binding R2, key fundraisers/<slug>.jpg) and
--- image_key holds that key; NULL means "use the preset". created_by holds
--- the host's email (never shown publicly). raised_cents is NOT stored:
--- HLO has no per-campaign donation tracking yet, so every campaign page
--- honestly shows $0 raised until a real donation is recorded.
+-- is stored in D1 itself, in the fundraiser_images table below (base64,
+-- about 400 KB per picture); no R2, no extra binding, no card on file.
+-- created_by holds the host's email (never shown publicly). raised_cents
+-- is NOT stored: HLO has no per-campaign donation tracking yet, so every
+-- campaign page honestly shows $0 raised until a real donation is
+-- recorded. NOTE: production D1 still carries an unused image_key column
+-- on this table, left over from an earlier R2 plan — it is always NULL
+-- and nothing reads it; fresh databases do not get it.
 CREATE TABLE IF NOT EXISTS fundraisers (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   slug       TEXT NOT NULL UNIQUE,
@@ -182,10 +185,22 @@ CREATE TABLE IF NOT EXISTS fundraisers (
   story      TEXT NOT NULL,
   goal_cents INTEGER,
   image      TEXT NOT NULL DEFAULT 'birthday',
-  image_key  TEXT,
   status     TEXT NOT NULL DEFAULT 'pending',
   created_by TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Host-uploaded campaign pictures, stored in D1 as base64 (see the note
+-- in functions/api/fundraisers/[slug]/image.js for why D1 and not R2,
+-- and for the size limits that were tested). One row per campaign; the
+-- row only goes live with its campaign, and the moderation page previews
+-- it while the campaign is still pending. Backups export this table like
+-- any other, so each stored picture adds ~400 KB to a snapshot.
+CREATE TABLE IF NOT EXISTS fundraiser_images (
+  slug         TEXT PRIMARY KEY,
+  image_base64 TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_fundraisers_slug ON fundraisers(slug);

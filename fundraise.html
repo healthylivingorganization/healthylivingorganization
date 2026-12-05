@@ -619,9 +619,9 @@
                 if (imgResult.body && imgResult.body.ok) {
                   showMsg("Thank you! Your fundraiser was submitted and your picture was uploaded — it goes live after review, and we will email you when it is approved.");
                 } else if (imgResult.status === 503) {
-                  // Image uploads not set up yet: the campaign still exists
-                  // and falls back to the preset picture. Say so plainly.
-                  showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded yet, because image uploads are still being set up. Your campaign will use the preset picture for now.");
+                  // The picture store was unavailable: the campaign still
+                  // exists and falls back to the preset picture. Say so plainly.
+                  showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded right now. Your campaign will use the preset picture for now.");
                 } else {
                   showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded (" + ((imgResult.body && imgResult.body.error) || "unknown error") + "). Your campaign will use the preset picture for now.");
                 }

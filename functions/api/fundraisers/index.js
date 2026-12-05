@@ -25,11 +25,11 @@ function publicRow(r) {
     story: r.story,
     goal_cents: r.goal_cents,
     raised_cents: 0,
-    image: r.image_key
+    image: r.has_upload
       ? "/api/fundraisers/" + r.slug + "/image"
       : "/assets/" + (IMAGES[r.image] || IMAGES.birthday),
     image_key: r.image,
-    has_upload: !!r.image_key,
+    has_upload: !!r.has_upload,
     url: "/fundraise/" + r.slug,
     created_at: r.created_at,
   };
@@ -41,7 +41,8 @@ export async function onRequestGet(context) {
   const db = context.env.DB;
   const rows = await db
     .prepare(
-      "SELECT slug, title, host_name, type, story, goal_cents, image, image_key, created_at " +
+      "SELECT slug, title, host_name, type, story, goal_cents, image, " +
+        "(EXISTS (SELECT 1 FROM fundraiser_images fi WHERE fi.slug = fundraisers.slug)) AS has_upload, created_at " +
         "FROM fundraisers WHERE status = 'approved' ORDER BY created_at DESC LIMIT 50"
     )
     .all();

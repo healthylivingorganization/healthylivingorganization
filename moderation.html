@@ -255,19 +255,31 @@
         box.appendChild(el("p", meta, "small"));
         if (kind === "fundraiser") {
           // Show the campaign picture the admin is approving: the host's
-          // upload when one exists, else the preset picture.
-          var imgSrc = item.image_key
-            ? "/api/fundraisers/" + encodeURIComponent(item.slug) + "/image"
-            : "/assets/fundraiser-" + (item.image || "birthday") + ".jpg";
+          // upload when one exists, else the preset picture. A pending
+          // upload is served only to the signed-in admin, and an <img>
+          // tag cannot send the Authorization header, so fetch it as a
+          // blob with the token and show it from an object URL.
           var img = document.createElement("img");
-          img.src = imgSrc;
-          img.alt = item.image_key ? "Picture uploaded by the host" : "Preset picture: " + (item.image || "birthday");
           img.style.maxWidth = "280px";
           img.style.display = "block";
           img.style.marginBottom = "8px";
           img.style.borderRadius = "8px";
-          box.appendChild(img);
-          box.appendChild(el("p", item.image_key ? "Picture: uploaded by the host — check it before approving." : "Picture: preset (" + (item.image || "birthday") + ").", "small"));
+          if (item.has_upload) {
+            img.alt = "Picture uploaded by the host";
+            (function (imgEl, slug) {
+              fetch("/api/fundraisers/" + encodeURIComponent(slug) + "/image", { headers: apiHeaders() })
+                .then(function (r) { if (!r.ok) throw new Error("no image"); return r.blob(); })
+                .then(function (blob) { imgEl.src = URL.createObjectURL(blob); })
+                .catch(function () { imgEl.alt = "Uploaded picture could not be loaded."; });
+            })(img, item.slug);
+            box.appendChild(img);
+            box.appendChild(el("p", "Picture: uploaded by the host — check it before approving.", "small"));
+          } else {
+            img.src = "/assets/fundraiser-" + (item.image || "birthday") + ".jpg";
+            img.alt = "Preset picture: " + (item.image || "birthday");
+            box.appendChild(img);
+            box.appendChild(el("p", "Picture: preset (" + (item.image || "birthday") + ").", "small"));
+          }
         }
         var approveBtn = el("button", "Approve", "btn");
         approveBtn.type = "button";
