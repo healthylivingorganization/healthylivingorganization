@@ -7,12 +7,11 @@
 var CACHE = "hlo-finance-v1";
 var PRECACHE = [
   "/finance/",
-  "/finance/index.html",
-  "/finance/add.html",
-  "/finance/transactions.html",
-  "/finance/reports.html",
-  "/finance/setup.html",
-  "/finance/settings.html",
+  "/finance/add",
+  "/finance/transactions",
+  "/finance/reports",
+  "/finance/setup",
+  "/finance/settings",
   "/finance/manifest.webmanifest",
   "/assets/styles.css",
   "/assets/main.js",
