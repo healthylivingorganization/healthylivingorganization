@@ -3,7 +3,7 @@
 // default set (only when the user has none yet).
 // DELETE /api/finance/categories?id= — delete one, only when no transaction
 // uses it.
-import { ok, fail, dbOrFail, readBody, rateLimited, str } from "../_lib.js";
+import { ok, fail, json, dbOrFail, readBody, rateLimited, str } from "../_lib.js";
 import {
   requireFinanceUser,
   isValidKind,
@@ -87,7 +87,7 @@ export async function onRequestPost(context) {
     .prepare("SELECT id, name, kind, color FROM finance_categories WHERE id = ?")
     .bind(inserted.meta.last_row_id)
     .first();
-  return ok({ category: categoryRow(row) }, 201);
+  return json({ ok: true, category: categoryRow(row) }, 201);
 }
 
 export async function onRequestDelete(context) {

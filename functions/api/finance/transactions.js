@@ -5,7 +5,7 @@
 // leave the device — photo_id is only the local IndexedDB key).
 // PUT /api/finance/transactions?id= — update your own row only.
 // DELETE /api/finance/transactions?id= — delete your own row only.
-import { ok, fail, dbOrFail, readBody, rateLimited, str } from "../_lib.js";
+import { ok, fail, json, dbOrFail, readBody, rateLimited, str } from "../_lib.js";
 import {
   requireFinanceUser,
   isValidKind,
@@ -107,7 +107,7 @@ export async function onRequestPost(context) {
     .prepare(SELECT + "WHERE t.id = ?")
     .bind(inserted.meta.last_row_id)
     .first();
-  return ok({ transaction: transactionRow(row) }, 201);
+  return json({ ok: true, transaction: transactionRow(row) }, 201);
 }
 
 async function ownRow(context, db, user) {
