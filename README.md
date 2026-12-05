@@ -212,7 +212,7 @@ moderation.
   "Be a founding donor / Help us get started" wording.
 - No Toronto contact anywhere. Every footer shows the
   Massachusetts contact: 120 North St, Newtonville, MA 02460,
-  (781) 654-5522, nikitaallhlo@gmail.com.
+  (781) 654-5522, healthylivingorganization@outlook.com.
 - No claims about what any dollar amount buys.
 - No medical advice anywhere. There is no fake AI chat widget;
   the on-site AI assistant is a future item, not a fake feature.
