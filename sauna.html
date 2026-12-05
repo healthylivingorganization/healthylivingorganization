@@ -69,8 +69,81 @@
           </div>
         </div>
 
-        <h2 style="margin-top: 40px;">Sauna accessories — pre-orders</h2>
-        <p>Sauna accessories are available as pre-orders and shipped from elsewhere. Tell us what you are interested in and we will contact you when pre-orders open. <strong>No payment is taken now.</strong></p>
+        <h2 style="margin-top: 40px;">Sauna accessories — pre-order</h2>
+        <div class="give-box">
+          <p>Good sauna gear makes a good sauna better. While we raise funds to build a new mobile sauna or repair the existing one, you can pre-order the accessories below. Every item is shipped from our supplier — the sauna itself is not running right now, and these orders do not book a sauna session.</p>
+          <p><strong>How pre-orders work:</strong> reserve an item with your name and email — <strong>no payment today</strong>. When card payments are live and our supplier confirms stock, we will email you the price, the shipping cost, and the ship date, and ask you to confirm. You pay only then, by card, and we ship. Changed your mind? Just say so — nothing is charged. And if an item never ships, anyone who paid is refunded in full.</p>
+          <p><strong>Please note:</strong> we do not promise a delivery date yet. We will give you one in the confirmation email, once the supplier confirms it.</p>
+        </div>
+
+        <h3 style="margin-top: 32px;">Reserve now — light items, easy to ship</h3>
+        <div class="cards">
+          <div class="give-box">
+            <p><strong>Wool sauna hat — $25</strong></p>
+            <p>100% wool, classic Finnish style. Protects your head and hair from the peak heat so you can stay in longer, comfortably.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Wool sauna hat">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Sauna essence / essential oil — $20</strong></p>
+            <p>Finnish sauna scent (eucalyptus, 400 ml) or pure oil (10 ml). A few drops diluted into the bucket water — never poured neat on the stones.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Sauna essence / essential oil">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Linen bench towel — $35</strong></p>
+            <p>Pure linen bench towel. Dries in 20–30 minutes and is safe at 200°F.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Linen bench towel">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Sand timer, 15-minute — $20</strong></p>
+            <p>Hardwood-frame hourglass. Times a round without taking a phone into the heat.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Sand timer, 15-minute">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Thermometer &amp; hygrometer (2-in-1) — $45</strong></p>
+            <p>Wood-frame wall gauges for temperature and humidity.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Thermometer &amp; hygrometer (2-in-1)">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Aroma oil set — $65</strong></p>
+            <p>One-scent set: oil, ceramic bowl, and dropper for sauna aromatherapy.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Aroma oil set">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Starter kit — $110</strong></p>
+            <p>Hat + sauna essence + thermometer/hygrometer + linen towel — everything a first sauna owner needs.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Starter kit">Reserve this item</a></p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 32px;">Reserve now — bulkier, ships in a bigger box</h3>
+        <div class="cards">
+          <div class="give-box">
+            <p><strong>Bucket &amp; ladle set — $95</strong></p>
+            <p>Wood or aluminum bucket with a ladle, for water on the stones.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Bucket &amp; ladle set">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Wooden headrest / backrest — $45</strong></p>
+            <p>Curved wooden rest for head or back (bamboo, pine, or cedar).</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Wooden headrest / backrest">Reserve this item</a></p>
+          </div>
+          <div class="give-box">
+            <p><strong>Complete set — $195</strong></p>
+            <p>Bucket &amp; ladle + thermometer/hygrometer + sand timer + wool hat.</p>
+            <p><a class="btn" href="#preorder-form" data-reserve="Complete set">Reserve this item</a></p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 32px;">Coming later — local pickup in Quincy only</h3>
+        <div class="cards">
+          <div class="give-box">
+            <p><strong>Heater stones, 44 lb box — $75</strong></p>
+            <p>Olivine diabase stones; one box fills a standard 4.5–8 kW heater. A 44 lb box is heavy to ship, so stones will be offered for local pickup in Quincy only, once shipping is priced. Not available to reserve yet.</p>
+          </div>
+        </div>
+
+        <h3 id="preorder-form" style="margin-top: 32px;">Reserve your item — no payment today</h3>
+        <p>Pick an item, leave your name and email, and we will email you when it is ready to confirm and pay. No card details are asked for here.</p>
         <form class="site-form" data-form="accessory-interest" method="post">
           <div class="field">
             <label for="ac-name">Your name</label>
@@ -81,12 +154,36 @@
             <input type="email" id="ac-email" name="email" required>
           </div>
           <div class="field">
-            <label for="ac-item">Which accessory are you interested in?</label>
-            <input type="text" id="ac-item" name="accessory" required>
+            <label for="ac-item">Which item would you like to reserve?</label>
+            <select id="ac-item" name="accessory" required>
+              <option value="" selected>Choose an item…</option>
+              <option>Wool sauna hat</option>
+              <option>Sauna essence / essential oil</option>
+              <option>Linen bench towel</option>
+              <option>Sand timer, 15-minute</option>
+              <option>Thermometer &amp; hygrometer (2-in-1)</option>
+              <option>Aroma oil set</option>
+              <option>Starter kit</option>
+              <option>Bucket &amp; ladle set</option>
+              <option>Wooden headrest / backrest</option>
+              <option>Complete set</option>
+            </select>
           </div>
-          <button class="btn" type="submit">Tell us what you&rsquo;d like</button>
+          <button class="btn" type="submit">Reserve this item — no payment today</button>
           <p class="form-msg" role="status"></p>
         </form>
+        <p>Every accessory you pre-order also supports the Mobile Sauna fundraiser — and, as always, it buys a smile and a good thought from us.</p>
+        <p><strong>Our promise:</strong> full refund if your item never ships. Damaged or wrong item? Exchange or refund within 30 days — tell us and we will make it right.</p>
+        <p><small>Prices are in US dollars, plus shipping at cost (confirmed in your email before you pay). Healthy Living Organization, Inc. is a 501(c)(3) nonprofit organization, EIN 84-3754216.</small></p>
+        <script>
+          // "Reserve this item" buttons pre-select the item in the form below.
+          document.querySelectorAll("[data-reserve]").forEach(function (link) {
+            link.addEventListener("click", function () {
+              var select = document.getElementById("ac-item");
+              if (select) select.value = link.getAttribute("data-reserve");
+            });
+          });
+        </script>
 
         <h2 style="margin-top: 40px;">Book a session — join the waiting list</h2>
         <p>Bookings open when the sauna is running again. Join the waiting list and we will email you as soon as sessions are available.</p>
