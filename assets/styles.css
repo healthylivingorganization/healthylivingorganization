@@ -396,6 +396,13 @@ form.site-form.wide { max-width: 880px; }
   box-shadow: 0 0 0 3px rgba(20, 104, 74, 0.18);
 }
 .field textarea { min-height: 140px; resize: vertical; }
+
+/* ---------- Ledger table (moderation page) ---------- */
+#ledger-list { overflow-x: auto; }
+#ledger-list table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+#ledger-list th, #ledger-list td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dfe8e0; vertical-align: top; }
+#ledger-list th { color: var(--green-800); font-weight: 700; }
+#ledger-list td:last-child, #ledger-list th:last-child { text-align: right; white-space: nowrap; }
 .checks label { display: block; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
 .checks input { accent-color: var(--green-600); }
 .form-msg {

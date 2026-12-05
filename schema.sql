@@ -135,6 +135,23 @@ CREATE TABLE IF NOT EXISTS partnership_inquiries (
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Accounting ledger (the CFO's books). Every real dollar in or out is one
+-- row. Amounts are stored in CENTS (integers) — never floats. type is
+-- 'donation' (money in) or 'expense' (money out). project is one of the
+-- six project slugs or 'general'. The ledger starts EMPTY: HLO has no
+-- recorded donations or expenses yet — never seed invented rows.
+CREATE TABLE IF NOT EXISTS ledger (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  type         TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  currency     TEXT NOT NULL DEFAULT 'USD',
+  category     TEXT,
+  project      TEXT,
+  note         TEXT,
+  created_by   TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- Helpful indexes (lookups moderators/admins will actually run).
 CREATE INDEX IF NOT EXISTS idx_supporters_email ON supporters(email);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
@@ -142,3 +159,5 @@ CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_blog_submissions_status ON blog_submissions(status);
 CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
 CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);
+CREATE INDEX IF NOT EXISTS idx_ledger_created ON ledger(created_at);
+CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);

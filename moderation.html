@@ -50,7 +50,7 @@
       <div class="wrap">
         <p class="eyebrow">Site owner</p>
         <h1>Moderation</h1>
-        <p class="lead">Approve blog posts and community ads, and manage supporter accounts.</p>
+        <p class="lead">Approve blog posts and community ads, manage supporter accounts, and keep the books.</p>
       </div>
     </section>
     <section class="block">
@@ -64,6 +64,10 @@
           no custom domain for sending mail. If a supporter forgets their password, set a new
           temporary password for them below and give it to them directly (for example by email
           from the org inbox).
+          <br><br>
+          <strong>About the accounting ledger:</strong> every real dollar in or out is one row
+          in the ledger below, stored in cents. The ledger starts empty — HLO has no recorded
+          donations or expenses yet — and nothing is ever invented here.
         </div>
         <p class="form-msg" id="mod-status" role="status">Checking your session…</p>
         <div id="mod-content" style="display: none;">
@@ -72,7 +76,45 @@
           <h2>Pending community ads</h2>
           <div id="pending-ads" style="margin-bottom: 32px;"></div>
           <h2>Supporters</h2>
-          <div id="users-list"></div>
+          <div id="users-list" style="margin-bottom: 32px;"></div>
+          <h2>Accounting</h2>
+          <p class="small">Every real dollar in or out is one row in the ledger. Amounts are stored in cents; the ledger starts empty.</p>
+          <div id="ledger-totals" style="margin-bottom: 16px;"></div>
+          <form class="site-form" id="ledger-add-form" method="post" style="margin-bottom: 24px;">
+            <div class="field">
+              <label for="ledger-type">Type</label>
+              <select id="ledger-type" name="type" required>
+                <option value="donation">Donation (money in)</option>
+                <option value="expense">Expense (money out)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ledger-amount">Amount (dollars)</label>
+              <input id="ledger-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 25.00" required>
+            </div>
+            <div class="field">
+              <label for="ledger-category">Category</label>
+              <input id="ledger-category" name="category" type="text" maxlength="100" placeholder="e.g. Cash donation, Bank fees">
+            </div>
+            <div class="field">
+              <label for="ledger-project">Project</label>
+              <select id="ledger-project" name="project">
+                <option value="general">General (whole organization)</option>
+                <option value="mobile-sauna">Mobile Sauna Community Hydrotherapy</option>
+                <option value="health-teachings">Authentic Alternative Health Teachings</option>
+                <option value="law-clinic">Pro-Bono Law Clinic &amp; CNAP Program</option>
+                <option value="scholarships">Yanik Memorial Day Student Scholarships</option>
+                <option value="rural-housing">Rural Housing &amp; Home Health Agency Care</option>
+                <option value="hud-housing">HUD Housing Agency &amp; Homeless Prevention</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ledger-note">Note</label>
+              <input id="ledger-note" name="note" type="text" maxlength="1000" placeholder="What was this for?">
+            </div>
+            <button class="btn green" type="submit">Add entry</button>
+          </form>
+          <div id="ledger-list"></div>
         </div>
       </div>
     </section>
@@ -276,7 +318,114 @@
       api("/api/admin/users").then(function (result) {
         if (result.body && result.body.ok) renderUsers(result.body.users || []);
       }).catch(function () { /* users list is secondary; pending items matter most */ });
+      loadLedger();
     }
+
+    // --- Accounting ledger -------------------------------------------------
+    // Amounts are stored in cents; the form takes dollars and converts.
+    // All entry text is rendered with textContent, never innerHTML.
+    var PROJECT_LABELS = {
+      "general": "General",
+      "mobile-sauna": "Mobile Sauna",
+      "health-teachings": "Health Teachings",
+      "law-clinic": "Law Clinic",
+      "scholarships": "Scholarships",
+      "rural-housing": "Rural Housing",
+      "hud-housing": "HUD Housing"
+    };
+
+    function money(cents) {
+      var n = Number(cents) || 0;
+      var sign = n < 0 ? "-" : "";
+      return sign + "$" + (Math.abs(n) / 100).toFixed(2);
+    }
+
+    function renderLedger(entries, totals) {
+      var totalsEl = document.getElementById("ledger-totals");
+      totalsEl.innerHTML = "";
+      var box = el("div", null, "give-box");
+      box.appendChild(el("p", "Donations in: " + money(totals.donations_cents)));
+      box.appendChild(el("p", "Expenses out: " + money(totals.expenses_cents)));
+      box.appendChild(el("p", "Current balance: " + money(totals.balance_cents)));
+      totalsEl.appendChild(box);
+
+      var container = document.getElementById("ledger-list");
+      container.innerHTML = "";
+      if (!entries.length) {
+        container.appendChild(el("p", "The ledger is empty — no donations or expenses recorded yet.", "small"));
+        return;
+      }
+      var table = document.createElement("table");
+      var head = document.createElement("thead");
+      var headRow = document.createElement("tr");
+      ["Date", "Type", "Category", "Project", "Note", "Amount"].forEach(function (h) {
+        headRow.appendChild(el("th", h));
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      var body = document.createElement("tbody");
+      entries.forEach(function (entry) {
+        var row = document.createElement("tr");
+        row.appendChild(el("td", entry.created_at));
+        row.appendChild(el("td", entry.type === "donation" ? "Donation" : "Expense"));
+        row.appendChild(el("td", entry.category || "—"));
+        row.appendChild(el("td", PROJECT_LABELS[entry.project] || entry.project || "—"));
+        row.appendChild(el("td", entry.note || "—"));
+        var amount = entry.type === "donation" ? money(entry.amount_cents) : "-" + money(entry.amount_cents);
+        row.appendChild(el("td", amount));
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      container.appendChild(table);
+    }
+
+    function loadLedger() {
+      api("/api/admin/ledger").then(function (result) {
+        if (result.body && result.body.ok) {
+          renderLedger(result.body.entries || [], result.body.totals || { donations_cents: 0, expenses_cents: 0, balance_cents: 0 });
+        }
+      }).catch(function () { /* ledger is secondary; pending items matter most */ });
+    }
+
+    document.getElementById("ledger-add-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var type = document.getElementById("ledger-type").value;
+      var dollars = parseFloat(document.getElementById("ledger-amount").value);
+      if (!isFinite(dollars) || dollars <= 0) {
+        showStatus("Please enter an amount greater than $0.");
+        return;
+      }
+      var amountCents = Math.round(dollars * 100);
+      if (!Number.isInteger(amountCents) || amountCents <= 0) {
+        showStatus("Please enter a valid amount.");
+        return;
+      }
+      var btn = this.querySelector("button[type=submit]");
+      btn.disabled = true;
+      showStatus("Working…");
+      api("/api/admin/ledger", {
+        method: "POST",
+        body: JSON.stringify({
+          type: type,
+          amount_cents: amountCents,
+          category: document.getElementById("ledger-category").value,
+          project: document.getElementById("ledger-project").value,
+          note: document.getElementById("ledger-note").value
+        })
+      }).then(function (result) {
+        if (result.body && result.body.ok) {
+          showStatus(result.body.message || "Entry added.");
+          document.getElementById("ledger-add-form").reset();
+          loadLedger();
+        } else {
+          showStatus((result.body && result.body.error) || "Something went wrong.");
+        }
+        btn.disabled = false;
+      }).catch(function () {
+        showStatus("Something went wrong. Please try again.");
+        btn.disabled = false;
+      });
+    });
 
     // Gate: only a signed-in admin sees the content.
     if (!token()) {
