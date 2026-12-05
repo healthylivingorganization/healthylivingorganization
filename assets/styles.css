@@ -903,3 +903,13 @@ blockquote.quote {
   .card.filter-pop { animation: none !important; }
   .hero::before, .hero::after { animation: none !important; }
 }
+
+/* ---------- Fundraise page: share rows + host steps ---------- */
+.share-row { margin-top: 16px; }
+.hero .share-note { color: rgba(255, 255, 255, 0.85); font-size: 0.92rem; margin: 12px 0 0; }
+details.step { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+details.step summary { cursor: pointer; font-weight: 700; color: var(--green-800); }
+details.step summary:hover { color: var(--green-600); }
+details.step summary::marker { color: var(--green-600); }
+details.step[open] summary { margin-bottom: 8px; }
+details.step p { margin: 8px 0; }
