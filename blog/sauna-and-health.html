@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What science actually says about sauna bathing — and what it doesn't — HLO Blog</title>
   <meta name="description" content="What the Finnish research on sauna bathing actually found — heart, brain, and blood pressure — what it does not prove, and how to use a sauna safely. General information, not medical advice.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/blog/sauna-and-health.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What science actually says about sauna bathing — and what it doesn't — HLO Blog">
+  <meta property="og:description" content="What the Finnish research on sauna bathing actually found — heart, brain, and blood pressure — what it does not prove, and how to use a sauna safely. General information, not medical advice.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/blog/sauna-and-health.html">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="What science actually says about sauna bathing — and what it doesn't — HLO Blog">
+  <meta name="twitter:description" content="What the Finnish research on sauna bathing actually found — heart, brain, and blood pressure — what it does not prove, and how to use a sauna safely. General information, not medical advice.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="../assets/styles.css">
 </head>
 <body>
@@ -69,6 +80,37 @@
             <a class="btn" href="../sauna.html">Mobile Sauna Shop</a>
             <a class="btn" href="../donate.html">Donate</a>
           </div>
+
+          <div class="btn-row" style="margin-top: 16px;">
+            <span>Share this post:</span>
+            <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fhealthylivingorganization.pages.dev%2Fblog%2Fsauna-and-health.html" target="_blank" rel="noopener">Facebook</a>
+            <a class="btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fhealthylivingorganization.pages.dev%2Fblog%2Fsauna-and-health.html&amp;text=What%20science%20actually%20says%20about%20sauna%20bathing%20%E2%80%94%20and%20what%20it%20doesn%27t" target="_blank" rel="noopener">X</a>
+            <a class="btn" href="mailto:?subject=What%20science%20actually%20says%20about%20sauna%20bathing%20%E2%80%94%20and%20what%20it%20doesn%27t&amp;body=https%3A%2F%2Fhealthylivingorganization.pages.dev%2Fblog%2Fsauna-and-health.html">Email</a>
+            <button class="btn" type="button" onclick="copyPostLink(this)">Copy link</button>
+          </div>
+          <script>
+          function copyPostLink(btn) {
+            var url = window.location.href;
+            function done() {
+              btn.textContent = "Link copied!";
+              setTimeout(function () { btn.textContent = "Copy link"; }, 2000);
+            }
+            function fallback() {
+              var t = document.createElement("textarea");
+              t.value = url;
+              document.body.appendChild(t);
+              t.select();
+              try { document.execCommand("copy"); done(); }
+              catch (e) { window.prompt("Copy this link:", url); }
+              document.body.removeChild(t);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(done).catch(fallback);
+            } else {
+              fallback();
+            }
+          }
+          </script>
         </article>
       </div>
     </section>

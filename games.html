@@ -4,8 +4,83 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brain Games — Healthy Living Organization (HLO)</title>
-  <meta name="description" content="Free brain-training games from Healthy Living Organization: Memory Match and the ESP Trainer. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta name="description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/games.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brain Games — Healthy Living Organization (HLO)">
+  <meta property="og:description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/games.html">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Brain Games — Healthy Living Organization (HLO)">
+  <meta name="twitter:description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    /* Brain Games, part 2 — game-specific styles live here (styles.css is owned elsewhere). */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .rt-pad {
+      display: block;
+      width: 100%;
+      min-height: 120px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      background: #5b7a6a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 20px;
+    }
+    .rt-pad.rt-wait { background: #b03a2e; }
+    .rt-pad.rt-go { background: #1e8449; }
+    .rt-pad.rt-idle { background: #5b7a6a; }
+    .stroop-word {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0 20px;
+      letter-spacing: 0.05em;
+    }
+    .stroop-choices { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .stroop-btn {
+      flex: 1 1 100px;
+      padding: 12px 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 2px solid #2e7d5b;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .stroop-btn:hover:not(:disabled) { background: #e8f5ee; }
+    .stroop-btn:disabled { opacity: 0.55; cursor: default; }
+    .stroop-feedback { font-weight: 700; color: #2e7d5b; margin: 8px 0 0; }
+    .digit-display {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      text-align: center;
+      margin: 12px 0 20px;
+      min-height: 3rem;
+    }
+    .digit-answer-row { display: none; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .digit-answer-row input {
+      flex: 1 1 180px;
+      font-size: 1.2rem;
+      padding: 10px 12px;
+      border: 2px solid #2e7d5b;
+      border-radius: 8px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +112,7 @@
       <div class="wrap">
         <p class="eyebrow">Free to play</p>
         <h1>Brain Games</h1>
-        <p class="lead">Two small games to keep your mind active — Memory Match and the ESP Trainer. They are here for fun and practice; they make no medical claims and they never give medical advice.</p>
+        <p class="lead">Five small games to keep your mind active — Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. They are here for fun and practice; they make no medical claims and they never give medical advice. Your results stay on this page only — nothing is saved or shared.</p>
       </div>
     </section>
 
@@ -66,6 +141,49 @@
           </div>
           <p class="esp-result" id="esp-result" role="status">Which symbol is hidden? Take your best guess.</p>
           <button class="btn green" type="button" id="esp-next" style="display: none;">Next round</button>
+        </div>
+
+        <div class="game-box" id="rt-game">
+          <h2>Reaction Time</h2>
+          <p>Click Start, wait for the pad to turn green, then click it as fast as you can. Five tries — your best and average times are shown at the end. Clicking too early does not count.</p>
+          <p class="score-line" id="rt-status" role="status">Click Start when you are ready — best of 5 tries.</p>
+          <button class="rt-pad rt-idle" type="button" id="rt-pad">Click Start below to begin</button>
+          <div class="btn-row" style="margin-top: 20px;">
+            <button class="btn green" type="button" id="rt-start">Start</button>
+          </div>
+        </div>
+
+        <div class="game-box" id="stroop-game">
+          <h2>Stroop Color-Word Test</h2>
+          <p>A color word appears printed in a different color — for example, the word RED printed in blue ink. Your job is to pick the color of the <strong>ink</strong>, not the word. 20 rounds; score and accuracy are shown as you go.</p>
+          <p class="score-line" id="stroop-status" role="status">Round 1 of 20 · Score: 0 · Accuracy: 100%</p>
+          <p class="stroop-word" id="stroop-word" aria-live="polite">READY?</p>
+          <div class="stroop-choices">
+            <button class="stroop-btn" type="button" data-color="Red">Red</button>
+            <button class="stroop-btn" type="button" data-color="Green">Green</button>
+            <button class="stroop-btn" type="button" data-color="Blue">Blue</button>
+            <button class="stroop-btn" type="button" data-color="Yellow">Yellow</button>
+          </div>
+          <p class="stroop-feedback" id="stroop-feedback" role="status">Pick the INK color — not the word itself.</p>
+          <div class="btn-row" style="margin-top: 20px;">
+            <button class="btn green" type="button" id="stroop-restart">Play Again</button>
+          </div>
+        </div>
+
+        <div class="game-box" id="digit-game">
+          <h2>Number Memory</h2>
+          <p>A number flashes on screen for a few seconds — memorize it, then type it back. Each correct answer adds another digit. Your score is the longest sequence you remember correctly.</p>
+          <p class="score-line" id="digit-status" role="status">Longest sequence: 0 digits · Starting at 3 digits.</p>
+          <p class="digit-display" id="digit-display" aria-live="polite">Press Start to see your first number.</p>
+          <div class="digit-answer-row" id="digit-answer-row">
+            <label for="digit-input" class="visually-hidden">Type the number you saw</label>
+            <input type="text" id="digit-input" inputmode="numeric" autocomplete="off" placeholder="Type the number here">
+            <button class="btn green" type="button" id="digit-check">Check</button>
+          </div>
+          <div class="btn-row" style="margin-top: 20px;">
+            <button class="btn green" type="button" id="digit-start">Start</button>
+            <button class="btn ghost" type="button" id="digit-restart">Play Again</button>
+          </div>
         </div>
       </div>
     </section>
@@ -116,5 +234,6 @@
   </footer>
 
   <script src="assets/main.js"></script>
+  <script src="assets/games.js"></script>
 </body>
 </html>

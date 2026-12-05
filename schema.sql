@@ -1,0 +1,130 @@
+-- Healthy Living Organization — D1 database schema (Cloudflare D1 / SQLite)
+--
+-- Apply with:
+--   wrangler d1 execute hlo-db --file=schema.sql
+-- or paste into the Cloudflare dashboard: Workers & Pages -> D1 -> hlo-db -> Console.
+--
+-- Rules baked into this schema:
+--   * Passwords are NEVER stored here in plain text. supporters.password_hash
+--     holds "salt:hash" (SHA-256 + per-user random salt, made server-side in
+--     functions/api/register.js). Never put a plain password in this table.
+--   * NEVER store card numbers or any payment data. donation_intents records
+--     only the donor's *intent* (amount, frequency, designation, optional
+--     name/email) — no payment is taken by this site.
+--   * created_at is TEXT in UTC, set by SQLite with datetime('now').
+--   * Blog submissions and community ads start as status 'pending' and are
+--     only published after a human moderator approves them.
+
+CREATE TABLE IF NOT EXISTS supporters (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  interests     TEXT,
+  consent       INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS donation_intents (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  amount_cents INTEGER NOT NULL,
+  frequency   TEXT NOT NULL,
+  designation TEXT NOT NULL,
+  name        TEXT,
+  email       TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS blog_submissions (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  title      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  subject    TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sauna_preorders (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  accessory  TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sauna_waiting_list (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  town       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS community_ads (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  title         TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  contact_name  TEXT NOT NULL,
+  contact_email TEXT NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'pending',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS project_proposals (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  idea       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS vendor_inquiries (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  company    TEXT,
+  offer      TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS franchise_inquiries (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  town       TEXT NOT NULL,
+  message    TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS corporate_inquiries (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  company    TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS partnership_inquiries (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  name         TEXT NOT NULL,
+  email        TEXT NOT NULL,
+  organization TEXT NOT NULL,
+  message      TEXT NOT NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Helpful indexes (lookups moderators/admins will actually run).
+CREATE INDEX IF NOT EXISTS idx_supporters_email ON supporters(email);
+CREATE INDEX IF NOT EXISTS idx_blog_submissions_status ON blog_submissions(status);
+CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
+CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);

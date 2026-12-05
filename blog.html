@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blog — Healthy Living Organization (HLO), Quincy, MA</title>
   <meta name="description" content="The HLO blog and community board: news from Healthy Living Organization, useful health information, and posts from our community.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/blog.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blog — Healthy Living Organization (HLO), Quincy, MA">
+  <meta property="og:description" content="The HLO blog and community board: news from Healthy Living Organization, useful health information, and posts from our community.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/blog.html">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Blog — Healthy Living Organization (HLO), Quincy, MA">
+  <meta name="twitter:description" content="The HLO blog and community board: news from Healthy Living Organization, useful health information, and posts from our community.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -79,6 +90,38 @@
             <textarea id="blog-text" name="body" required></textarea>
           </div>
           <button class="btn" type="submit">Submit post</button>
+          <p class="form-msg" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2>Community Ads</h2>
+        <p class="section-intro">Community Ads — posts from our community. These ads are submitted by community members, not by Healthy Living Organization. Every ad is held for review by our team before it appears, and ads are clearly labeled as community ads. A community ad is not an endorsement by Healthy Living Organization.</p>
+        <ul class="post-list" id="community-ads-list">
+        </ul>
+        <p id="community-ads-empty">No community ads yet — be the first to share yours below.</p>
+        <h3>Submit a community ad</h3>
+        <p class="section-intro">Ads are reviewed by our team before they appear.</p>
+        <form class="site-form" data-form="ad-submit" method="post">
+          <div class="field">
+            <label for="ad-title">Ad title</label>
+            <input type="text" id="ad-title" name="title" required>
+          </div>
+          <div class="field">
+            <label for="ad-text">Ad text</label>
+            <textarea id="ad-text" name="body" required></textarea>
+          </div>
+          <div class="field">
+            <label for="ad-name">Your name</label>
+            <input type="text" id="ad-name" name="name" required>
+          </div>
+          <div class="field">
+            <label for="ad-email">Contact email</label>
+            <input type="email" id="ad-email" name="email" required>
+          </div>
+          <button class="btn" type="submit">Submit ad</button>
           <p class="form-msg" role="status"></p>
         </form>
       </div>

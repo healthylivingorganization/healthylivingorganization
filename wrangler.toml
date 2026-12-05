@@ -1,0 +1,17 @@
+# HLO — local development / documentation only
+#
+# This file documents the Cloudflare D1 binding used by the Pages Functions
+# in functions/api/. It is for LOCAL development (`wrangler pages dev`) and
+# for documentation — a deployed Cloudflare Pages project IGNORES wrangler.toml
+# for bindings. The live binding must be set in the Cloudflare dashboard:
+#   Workers & Pages -> healthylivingorganization -> Settings -> Functions
+#   -> D1 database bindings -> add binding variable "DB" -> database "hlo-db".
+#
+# database_id is the real ID of the created database (free tier, no payment):
+#   D1 database "hlo-db", ID e8082702-f259-4db4-908c-2ddd5e7f7956,
+#   bound to Pages project "healthylivingorganization" (Production) as DB.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hlo-db"
+database_id = "e8082702-f259-4db4-908c-2ddd5e7f7956"

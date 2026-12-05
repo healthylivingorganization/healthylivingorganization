@@ -2,12 +2,26 @@
    Plain vanilla JavaScript, no libraries, no build step. */
 
 // ---------------------------------------------------------------------------
-// FORMS: there is no backend yet.
-// Set FORM_ENDPOINT to the URL of a form service (for example a Cloudflare
-// Pages Function, Formspree, or another free form endpoint) when one is
-// ready. While it is empty, forms show an honest message and send nothing.
+// FORMS: every form[data-form] POSTs JSON to its matching Cloudflare Pages
+// Function under /api/... (functions/api/*.js), backed by the D1 database
+// bound as DB. The "not sent yet" placeholder is gone: forms really send.
+// The card-donate button on donate.html is NOT a form — it still honestly
+// says card payments are being set up (see below); no payment is taken.
 // ---------------------------------------------------------------------------
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINTS = {
+  "registration": "/api/register",
+  "signin": "/api/signin",
+  "blog-submission": "/api/blog-submit",
+  "contact": "/api/contact",
+  "project-proposal": "/api/proposal",
+  "accessory-interest": "/api/sauna-preorder",
+  "sauna-waiting-list": "/api/sauna-waitlist",
+  "corporate": "/api/corporate",
+  "franchise": "/api/franchise",
+  "partnership": "/api/partnership",
+  "vendor": "/api/vendor",
+  "ad-submit": "/api/ad-submit"
+};
 
 document.addEventListener("DOMContentLoaded", function () {
   // ---- Mobile navigation toggle ----
@@ -19,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ---- Forms with no backend yet ----
+  // ---- Forms: POST JSON to the matching /api/... endpoint ----
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -36,19 +50,53 @@ document.addEventListener("DOMContentLoaded", function () {
           return;
         }
       }
-      if (!FORM_ENDPOINT) {
+      var endpoint = FORM_ENDPOINTS[form.getAttribute("data-form")];
+      if (!endpoint) {
         if (msg) {
-          msg.textContent =
-            "Thank you — this form will go live with the new site launch, and your message was not sent yet.";
+          msg.textContent = "Sorry — this form is not connected yet. Please email us directly.";
           msg.style.display = "block";
         }
         return;
       }
-      var data = new FormData(form);
-      fetch(FORM_ENDPOINT, { method: "POST", body: data })
-        .then(function () {
+      // Build a plain JSON object from the form. Multi-value fields
+      // (e.g. the "interests" checkboxes) become arrays.
+      var formData = new FormData(form);
+      var data = {};
+      formData.forEach(function (value, key) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+          if (Array.isArray(data[key])) data[key].push(value);
+          else data[key] = [data[key], value];
+        } else {
+          data[key] = value;
+        }
+      });
+      if (msg) {
+        msg.textContent = "Sending…";
+        msg.style.display = "block";
+      }
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (response) {
+          return response.json().then(function (body) {
+            return { status: response.status, body: body };
+          }).catch(function () {
+            return { status: response.status, body: {} };
+          });
+        })
+        .then(function (result) {
+          if (!result.body || result.body.ok !== true) {
+            if (msg) {
+              msg.textContent = (result.body && result.body.error) ||
+                "Sorry — something went wrong sending your message. Please try again or email us directly.";
+              msg.style.display = "block";
+            }
+            return;
+          }
           if (msg) {
-            msg.textContent = "Thank you! Your message was sent.";
+            msg.textContent = result.body.message || "Thank you! Your message was sent.";
             msg.style.display = "block";
           }
           form.reset();
