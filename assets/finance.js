@@ -24,7 +24,7 @@
   function requireAuth() {
     var token = getToken();
     if (!token) {
-      window.location.href = "../signin.html";
+      window.location.href = "../signin";
       return null;
     }
     return token;
@@ -45,7 +45,7 @@
     try { data = await res.json(); } catch (e) { /* non-JSON (e.g. export) */ }
     if (res.status === 401) {
       try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-      window.location.href = "../signin.html";
+      window.location.href = "../signin";
       throw new Error("Signed out — please sign in again.");
     }
     if (!res.ok || (data && data.ok === false)) {
@@ -60,7 +60,7 @@
     var token = getToken();
     var res = await fetch(path, { headers: { "Authorization": "Bearer " + token } });
     if (res.status === 401) {
-      window.location.href = "../signin.html";
+      window.location.href = "../signin";
       throw new Error("Signed out — please sign in again.");
     }
     if (!res.ok) throw new Error("Download failed (" + res.status + ")");
