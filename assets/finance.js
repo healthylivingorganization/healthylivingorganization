@@ -290,6 +290,22 @@
     el.classList.toggle("error", !!isError);
   }
 
+  // Replaces a "Loading…" placeholder with a visible error + a "Try again"
+  // button. Use this whenever a list fails to load: without it a failed
+  // fetch leaves the page looking silently stuck on "Loading…" with only
+  // a small status line as a clue. Does nothing when the element no
+  // longer shows a loading placeholder (content already rendered).
+  function showLoadError(el, message, retryFn) {
+    if (!el || !/Loading/.test(el.textContent)) return;
+    var safe = String(message == null ? "" : message).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+    el.innerHTML = "<p class=\"small\">Could not load: " + safe + "</p>" +
+      "<p><button type=\"button\" class=\"btn ghost\" data-retry>Try again</button></p>";
+    var btn = el.querySelector("[data-retry]");
+    if (btn && retryFn) btn.addEventListener("click", retryFn);
+  }
+
   // Expose the shared API to finance pages.
   window.HLOFinance = {
     requireAuth: requireAuth,
@@ -311,6 +327,7 @@
     loadCategories: loadCategories,
     registerServiceWorker: registerServiceWorker,
     setMsg: setMsg,
+    showLoadError: showLoadError,
     NO_TAX_ADVICE: "This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.",
   };
 
