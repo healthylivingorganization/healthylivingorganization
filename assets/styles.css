@@ -82,18 +82,31 @@ img { max-width: 100%; height: auto; }
 .hero p.lead { animation-delay: 0.16s; }
 .hero .tagline { animation-delay: 0.24s; }
 .hero .btn-row { animation-delay: 0.32s; }
-.card, .pillar, .post-card, .game-box, .give-box {
-  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ---------- Scroll reveal (driven by JS in main.js) ----------
+   JS adds .reveal to sections and cards, then .is-visible when they
+   scroll into view. The hidden state exists ONLY when JS added .reveal,
+   so content is fully visible if JS is off or fails. JS removes .reveal
+   after the transition, so each element's own hover transition applies. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.cards .card:nth-child(2), .pillars .pillar:nth-child(2) { animation-delay: 0.06s; }
-.cards .card:nth-child(3), .pillars .pillar:nth-child(3) { animation-delay: 0.12s; }
-.cards .card:nth-child(4) { animation-delay: 0.18s; }
-.cards .card:nth-child(5) { animation-delay: 0.24s; }
-.cards .card:nth-child(6) { animation-delay: 0.3s; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+/* Higher specificity so the reveal transition wins over each element's
+   own hover transition while it is revealing; JS removes .reveal
+   afterwards, restoring the normal hover timing. */
+section.block.reveal, .card.reveal, .pillar.reveal, .post-card.reveal,
+.game-box.reveal, .give-box.reveal {
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
+  /* Motion package off: reveals show immediately, glows hold still. */
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .hero::before, .hero::after { animation: none !important; }
 }
 
 /* ---------- Header ---------- */
@@ -178,6 +191,29 @@ img { max-width: 100%; height: auto; }
   position: relative;
   overflow: hidden;
 }
+/* Drifting glow shapes behind the hero text — slow, subtle, and purely
+   decorative; the text sits above them (z-index) and stays readable. */
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero::before {
+  width: 420px; height: 420px;
+  top: -150px; right: -70px;
+  background: radial-gradient(circle, rgba(255, 170, 60, 0.32), transparent 65%);
+  animation: drift-a 16s ease-in-out infinite alternate;
+}
+.hero::after {
+  width: 380px; height: 380px;
+  bottom: -170px; left: -90px;
+  background: radial-gradient(circle, rgba(64, 205, 145, 0.28), transparent 65%);
+  animation: drift-b 20s ease-in-out infinite alternate;
+}
+.hero .wrap { position: relative; z-index: 1; }
+@keyframes drift-a { from { transform: translate(0, 0); } to { transform: translate(-48px, 36px); } }
+@keyframes drift-b { from { transform: translate(0, 0); } to { transform: translate(42px, -32px); } }
 .hero .eyebrow {
   color: #ffc27a;
   letter-spacing: 0.2em;
@@ -227,7 +263,7 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, filter 0.18s ease;
 }
 .btn:hover { background: linear-gradient(135deg, #ff9a3d, #e07a10); color: var(--white); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.4); }
-.btn:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.35); }
+.btn:active { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.3); }
 .btn.ghost {
   background: transparent;
   color: var(--white);
@@ -266,7 +302,7 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #c4d8c8; }
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: #c4d8c8; }
 .card .pill {
   display: inline-block;
   align-self: flex-start;
@@ -435,7 +471,7 @@ form.site-form { max-width: 640px; }
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.post-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.post-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 .post-meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 8px; }
 .post-card h3 { font-size: 1.4rem; font-family: var(--font-display); }
 .post-body { max-width: 720px; }
@@ -500,7 +536,7 @@ form.site-form { max-width: 640px; }
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.pillar:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 blockquote.quote {
   border-left: 4px solid var(--orange);
   margin: 24px 0;

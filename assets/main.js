@@ -334,4 +334,104 @@ document.addEventListener("DOMContentLoaded", function () {
       forgotMsg.style.display = "block";
     });
   }
+
+  // ---- Motion package (interactive preview): scroll reveal, hero
+  // parallax, goal count-up. Plain JS, no libraries. Everything here
+  // is skipped when the user prefers reduced motion, and content stays
+  // fully visible if IntersectionObserver is unavailable.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canObserve = typeof IntersectionObserver !== "undefined";
+
+  if (!reduceMotion) {
+    // -- Scroll reveal: sections and cards fade + rise as they enter view.
+    var revealEls = document.querySelectorAll(
+      "section.block, .card, .pillar, .post-card, .game-box, .give-box"
+    );
+    revealEls.forEach(function (el) {
+      el.classList.add("reveal");
+    });
+    // Stagger cards inside the same grid so they rise one after another.
+    document.querySelectorAll(".cards, .pillars").forEach(function (grid) {
+      Array.prototype.forEach.call(grid.children, function (child, i) {
+        child.style.transitionDelay = (i * 70) + "ms";
+      });
+    });
+    function showEl(el) {
+      el.classList.add("is-visible");
+      // Once revealed, drop the .reveal class (and the stagger delay)
+      // so the element's own hover transition applies from then on.
+      var delay = parseInt(el.style.transitionDelay, 10) || 0;
+      setTimeout(function () {
+        el.classList.remove("reveal");
+        el.style.transitionDelay = "";
+      }, 700 + delay);
+    }
+    if (canObserve) {
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            showEl(entry.target);
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+      revealEls.forEach(function (el) { revealObserver.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { showEl(el); });
+    }
+
+    // -- Goal amounts: count up from $0 when they scroll into view.
+    // The original text is restored exactly at the end, so nothing
+    // about the goal ever changes — only how it appears.
+    var goalEls = document.querySelectorAll(".goal");
+    function animateGoal(el) {
+      var match = el.textContent.match(/\$([0-9,]+)/);
+      if (!match) return;
+      var target = parseInt(match[1].replace(/,/g, ""), 10);
+      var original = el.textContent;
+      var start = null;
+      var duration = 1200;
+      function frame(now) {
+        if (start === null) start = now;
+        var progress = Math.min((now - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        var current = Math.round(target * eased);
+        el.textContent = original.replace(/\$[0-9,]+/, "$" + current.toLocaleString("en-US"));
+        if (progress < 1) requestAnimationFrame(frame);
+        else el.textContent = original;
+      }
+      requestAnimationFrame(frame);
+    }
+    if (canObserve) {
+      var goalObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateGoal(entry.target);
+            goalObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      goalEls.forEach(function (el) { goalObserver.observe(el); });
+    }
+    // (Without IntersectionObserver the goals simply keep their final
+    // values — no animation, no content change.)
+
+    // -- Hero parallax: the hero content drifts gently as you scroll.
+    var hero = document.querySelector(".hero");
+    var heroWrap = hero ? hero.querySelector(".wrap") : null;
+    if (hero && heroWrap) {
+      var ticking = false;
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          var y = window.scrollY || window.pageYOffset;
+          if (y < hero.offsetHeight) {
+            heroWrap.style.transform = "translateY(" + Math.min(y * 0.2, 48) + "px)";
+          }
+          ticking = false;
+        });
+      }, { passive: true });
+    }
+  }
 });
