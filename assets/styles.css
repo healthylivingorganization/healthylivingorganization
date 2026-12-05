@@ -223,6 +223,12 @@ section.block.reveal, .card.reveal, .pillar.reveal, .post-card.reveal,
 .hero p.lead { font-size: clamp(1.05rem, 2.4vw, 1.25rem); color: #e3f0e8; max-width: 720px; margin: 0 0 14px; }
 .hero .tagline { font-style: italic; color: #ffd9ad; margin: 0; font-size: 1.05rem; }
 
+/* A shorter hero for pages with only a one-line intro (e.g. contact.html),
+   so the band does not sit mostly empty. Other pages keep the full hero;
+   the doubled class beats the plain .hero padding rules at every width. */
+.hero.hero-compact { padding: 52px 0 48px; }
+@media (min-width: 1280px) { .hero.hero-compact { padding: 64px 0 56px; } }
+
 section.block { padding: 56px 0; }
 section.block.alt { background: var(--white); }
 h2 {
@@ -253,13 +259,23 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 }
 .btn:hover { background: linear-gradient(135deg, #ff9a3d, #e07a10); color: var(--white); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.4); }
 .btn:active { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.3); }
+/* Ghost buttons default to the dark-text version, which is readable on
+   the site's light surfaces (sections, cards). The white-text version
+   applies ONLY on the dark hero / featured surfaces — a bare .btn.ghost
+   on a light section used to render white-on-white (e.g. the "Contact
+   us" button on volunteer.html). */
 .btn.ghost {
   background: transparent;
-  color: var(--white);
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  color: var(--green-800);
+  border: 2px solid var(--green-600);
   box-shadow: none;
 }
-.btn.ghost:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); border-color: var(--white); }
+.btn.ghost:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); }
+.hero .btn.ghost, .featured .btn.ghost {
+  color: var(--white);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+.hero .btn.ghost:hover, .featured .btn.ghost:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); border-color: var(--white); }
 /* Ghost buttons on light surfaces (e.g. inside a white game box) need dark text */
 .game-box .btn.ghost, .give-box .btn.ghost, .post-card .btn.ghost {
   color: var(--green-800);
@@ -312,6 +328,12 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
    height of the tallest card in its grid row (e.g. the logo card on
    the Press page, next to the taller media-contact card). */
 .card-fit { align-self: start; }
+
+/* A row of exactly two cards (e.g. Leadership) uses two equal columns
+   so it fills the row instead of leaving an empty third column; grid
+   stretch keeps both cards the same height. */
+.cards-two { grid-template-columns: repeat(2, 1fr); align-items: stretch; }
+@media (max-width: 640px) { .cards-two { grid-template-columns: 1fr; } }
 
 /* ---------- Featured ---------- */
 .featured {
