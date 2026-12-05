@@ -51,23 +51,22 @@
         <h1>Host Your Own Fundraiser</h1>
         <p class="lead">Your birthday. Your gathering. Your friends. Instead of gifts, ask them to give to Healthy Living Organization — a small Quincy nonprofit running six community projects, from a mobile sauna community to student scholarships and a pro-bono law clinic.</p>
         <div class="btn-row">
-          <a class="btn" href="mailto:healthylivingorganization@outlook.com">Start yours — email us</a>
+          <a class="btn" href="#start-fundraiser">Start your fundraiser</a>
           <a class="btn ghost" href="donate">Give to HLO</a>
         </div>
-        <div class="btn-row share-row">
-          <button class="btn" type="button" data-share data-share-title="Host Your Own Fundraiser — Healthy Living Organization (HLO), Quincy, MA" data-share-text="Host a birthday or gathering fundraiser for Healthy Living Organization — your friends, your party, guests give straight to HLO instead of gifts.">Share this page</button>
-          <button class="btn ghost" type="button" data-copy-link>Copy link</button>
-          <a class="btn ghost" href="https://api.whatsapp.com/send?text=Host%20a%20birthday%20or%20gathering%20fundraiser%20for%20Healthy%20Living%20Organization%20-%20your%20friends%2C%20your%20party%2C%20guests%20give%20straight%20to%20HLO%20instead%20of%20gifts.%20https%3A%2F%2Fhealthylivingorganization.pages.dev%2Ffundraise" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="btn ghost" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fhealthylivingorganization.pages.dev%2Ffundraise" target="_blank" rel="noopener">Facebook</a>
-          <a class="btn ghost" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fhealthylivingorganization.pages.dev%2Ffundraise&amp;text=Host%20a%20birthday%20or%20gathering%20fundraiser%20for%20Healthy%20Living%20Organization%20-%20your%20friends%2C%20your%20party%2C%20guests%20give%20straight%20to%20HLO%20instead%20of%20gifts." target="_blank" rel="noopener">X</a>
-          <a class="btn ghost" href="mailto:?subject=Host%20a%20fundraiser%20for%20Healthy%20Living%20Organization&amp;body=Host%20a%20birthday%20or%20gathering%20fundraiser%20for%20Healthy%20Living%20Organization%20-%20your%20friends%2C%20your%20party%2C%20guests%20give%20straight%20to%20HLO%20instead%20of%20gifts.%20https%3A%2F%2Fhealthylivingorganization.pages.dev%2Ffundraise">Email</a>
-        </div>
-        <p class="share-note">Sharing works for everyone — no sign-in needed. On your phone, “Share this page” opens your own share sheet with all your apps; anywhere else, the buttons above do the same job.</p>
       </div>
     </section>
 
     <section class="block">
       <div class="wrap">
+        <div class="give-box">
+          <h2>Current fundraisers</h2>
+          <p>Every fundraiser below has its own page — with its picture, its story, a donate button, and share buttons right next to the campaign, so friends can share that fundraiser on their own accounts.</p>
+          <div id="campaign-list">
+            <p>Loading fundraisers…</p>
+          </div>
+        </div>
+
         <div class="give-box">
           <h2>What peer-to-peer fundraising is</h2>
           <p>Peer-to-peer fundraising means supporters raise money in their own networks, instead of the nonprofit asking strangers. You host the party. We provide the page, the story, and the thank-yous. Your guests give straight to HLO — you never handle anyone's donation.</p>
@@ -92,7 +91,6 @@
         <p>Your birthday is the easiest fundraiser there is: you are already gathering your people, and your friends are already wondering what to get you. Tell them no gifts — if they would like to mark the day, they can give to HLO instead. Any amount helps, and just coming is enough.</p>
         <p>The page stays open until the day after your birthday (or up to 30 days, if you prefer), then it closes and we send you a short report: the total raised, the number of donors, and what the money goes toward. You can share it with your guests.</p>
         <div class="btn-row share-row">
-          <button class="btn" type="button" data-share data-share-title="Host a birthday fundraiser for HLO" data-share-text="It's my birthday — instead of gifts, I'm asking friends to chip in for Healthy Living Organization, a small nonprofit in Quincy doing real community work. Here's how to host your own birthday fundraiser:">Share the birthday idea</button>
           <button class="btn ghost" type="button" data-copy-text="It's my birthday on [date] — instead of gifts, I'm asking friends to chip in for Healthy Living Organization, a small nonprofit in Quincy doing real community work. If you can, here's my page: https://healthylivingorganization.pages.dev/fundraise. And if you can't, a happy birthday in the comments is plenty.">Copy invite text</button>
         </div>
 
@@ -100,7 +98,6 @@
         <p>A birthday is not the only reason to get your people in a room. Housewarmings, graduations, holiday get-togethers, team dinners — any gathering works the same way: you host, your guests enjoy the evening, and anyone in a giving mood can give to HLO through your page. The gathering is the point; the giving is optional.</p>
         <p>Facebook birthday fundraisers work the same way, once they are available: any supporter can start one in about two minutes. That route needs our PayPal Giving Fund enrollment first, which is in progress — until it is done, fundraisers run through this page.</p>
         <div class="btn-row share-row">
-          <button class="btn" type="button" data-share data-share-title="Host a gathering fundraiser for HLO" data-share-text="We're getting together — food, friends, and a good evening. If you're in a giving mood, our host is collecting for Healthy Living Organization, a Quincy nonprofit. Here's how to host your own gathering fundraiser:">Share the gathering idea</button>
           <button class="btn ghost" type="button" data-copy-text="We're getting together on [date] at [place] — food, friends, and [one line about the occasion]. Come as you are. If you're in a giving mood, our host is collecting for Healthy Living Organization, a Quincy nonprofit that helps neighbors with housing, health, and scholarships. You can give here: https://healthylivingorganization.pages.dev/fundraise. No pressure at all — the gathering is the point, the giving is optional. — [Host name]">Copy invite text</button>
         </div>
 
@@ -179,7 +176,7 @@
         </div>
 
         <h2 style="margin-top: 40px;">What HLO provides — and what you do</h2>
-        <p><strong>HLO provides:</strong> your fundraiser page with the running total and donor list (names only with permission), the story and the verified facts, the invite templates, donation processing, tax receipts, and a thank-you to every donor.</p>
+        <p><strong>HLO provides:</strong> your fundraiser page with the running total, the story and the verified facts, the invite templates, donation processing, tax receipts, and a thank-you to every donor.</p>
         <p><strong>You do:</strong> host the gathering — the room, the food, the people; make the ask in your own words, to your own circle; give the first gift, publicly; thank every guest personally within 48 hours. Nothing about money handling — gifts go straight to HLO.</p>
         <p>Fundraiser pages are moderated like our blog — nothing goes live without review. Every number on a fundraiser page is a real number from our ledger: no fake deadlines, no fake matches, no fake donor counts.</p>
 
@@ -223,18 +220,61 @@
           </form>
         </div>
 
-        <div class="give-box">
-          <h2>Start yours</h2>
-          <p>Birthdays, housewarmings, graduations, holiday gatherings — any reason to get your people in a room is a reason to fundraise. Email <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a> and we'll set up your page.</p>
-          <p>Healthy Living Organization, Inc. is a registered Massachusetts nonprofit corporation (ID 001412300) and a 501(c)(3) charitable organization. EIN 84-3754216. Gifts are tax-deductible to the extent allowed by law.</p>
-          <div class="btn-row">
-            <a class="btn" href="mailto:healthylivingorganization@outlook.com">Email us to start</a>
-            <a class="btn ghost" href="donate">Donate</a>
-          </div>
-          <div class="btn-row share-row">
-            <button class="btn ghost" type="button" data-share data-share-title="Host Your Own Fundraiser — Healthy Living Organization (HLO), Quincy, MA" data-share-text="Host a birthday or gathering fundraiser for Healthy Living Organization — your friends, your party, guests give straight to HLO instead of gifts.">Share this page</button>
-            <button class="btn ghost" type="button" data-copy-link>Copy link</button>
-          </div>
+        <div class="give-box" id="start-fundraiser">
+          <h2>Start your fundraiser</h2>
+          <p>Birthdays, housewarmings, graduations, holiday gatherings — any reason to get your people in a room is a reason to fundraise. Fill in the form and your campaign page is created. <strong>It goes live only after review</strong> — we read every submission and email you when it is approved, usually within a day. Your email is never shown on the campaign page.</p>
+          <form class="site-form" data-form="fundraiser-create" method="post" id="fundraiser-create-form">
+            <div class="field">
+              <label for="fc-name">Your name</label>
+              <input type="text" id="fc-name" name="name" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="fc-email">Your email (never shown publicly — we use it to tell you when your page is live)</label>
+              <input type="email" id="fc-email" name="email" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="fc-title">Fundraiser title</label>
+              <input type="text" id="fc-title" name="title" required maxlength="100" placeholder="e.g. Maria's 40th — no gifts, just give">
+            </div>
+            <div class="field">
+              <label for="fc-type">What kind of fundraiser is it?</label>
+              <select id="fc-type" name="type" required>
+                <option value="birthday">Birthday</option>
+                <option value="gathering">Group gathering</option>
+                <option value="challenge">Challenge</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fc-goal">Goal in dollars (optional — leave blank for no goal)</label>
+              <input type="number" id="fc-goal" name="goal" min="1" max="100000" step="1" placeholder="e.g. 500">
+            </div>
+            <fieldset class="field">
+              <legend>Choose a picture for your campaign page</legend>
+              <div class="field">
+                <label for="fc-picture">Upload your own picture (optional)</label>
+                <input type="file" id="fc-picture" name="picture" accept="image/jpeg,image/png,image/webp">
+                <p class="small">JPG, PNG or WebP, up to 10 MB. We shrink it to 1200&times;630 and show it as your campaign picture — including the picture people see when your fundraiser is shared. If you don't upload one, the preset picture you pick below is used instead.</p>
+                <div id="fc-picture-preview" class="upload-preview" style="display:none">
+                  <img id="fc-picture-img" alt="Preview of your uploaded picture">
+                  <p><button class="btn ghost" type="button" id="fc-picture-remove">Remove my picture — use a preset instead</button></p>
+                </div>
+                <p class="small" id="fc-picture-note" role="status" style="display:none"></p>
+              </div>
+              <p class="small">Or choose one of these pictures:</p>
+              <div class="preset-picks">
+                <label><input type="radio" name="image" value="birthday" checked> <img src="assets/fundraiser-birthday.jpg" alt="Friends laughing around a birthday cake with candles"> Birthday</label>
+                <label><input type="radio" name="image" value="gathering"> <img src="assets/fundraiser-gathering.jpg" alt="Neighbors sharing food and laughing at an outdoor garden table"> Gathering</label>
+                <label><input type="radio" name="image" value="challenge"> <img src="assets/fundraiser-challenge.jpg" alt="A runner on a forest trail at sunrise"> Challenge</label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="fc-story">Your story — why this fundraiser, and what should guests know? A few sentences is plenty.</label>
+              <textarea id="fc-story" name="story" required></textarea>
+            </div>
+            <p class="form-msg" role="status" style="display:none"></p>
+            <button class="btn" type="submit">Submit my fundraiser for review</button>
+          </form>
+          <p class="small" style="margin-top: 16px;">Healthy Living Organization, Inc. is a registered Massachusetts nonprofit corporation (ID 001412300) and a 501(c)(3) charitable organization. EIN 84-3754216. Gifts are tax-deductible to the extent allowed by law.</p>
         </div>
       </div>
     </section>
@@ -368,6 +408,239 @@
           }
         });
       }
+    })();
+  </script>
+  <script>
+    // Campaign list: load approved fundraisers from the API and render
+    // them as cards. Plain JS, no libraries. If the list cannot load,
+    // say so plainly — the rest of the page still works.
+    (function () {
+      var list = document.getElementById("campaign-list");
+      if (!list) return;
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function money(cents) {
+        var n = Number(cents) || 0;
+        return "$" + (n / 100).toLocaleString("en-US", { minimumFractionDigits: n % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      }
+      fetch("/api/fundraisers").then(function (r) { return r.json(); }).then(function (data) {
+        var rows = (data && data.fundraisers) || [];
+        if (!rows.length) {
+          list.innerHTML = "<p><strong>No fundraisers yet — be the first.</strong></p><p>This program just launched, and nobody has hosted a fundraiser yet. Start yours below and your campaign page will appear here after review.</p>";
+          return;
+        }
+        var html = '<div class="cards">';
+        rows.forEach(function (f) {
+          var goal = f.goal_cents ? " — " + money(f.raised_cents || 0) + " raised of " + money(f.goal_cents) + " goal" : " — " + money(f.raised_cents || 0) + " raised so far";
+          var excerpt = String(f.story || "").replace(/\s+/g, " ").trim().slice(0, 160);
+          html += '<article class="card campaign-card">'
+            + '<a href="' + esc(f.url) + '"><img src="' + esc(f.image) + '" alt=""></a>'
+            + '<h3><a href="' + esc(f.url) + '">' + esc(f.title) + "</a></h3>"
+            + '<p class="campaign-byline">Hosted by ' + esc(f.host_name) + esc(goal) + "</p>"
+            + "<p>" + esc(excerpt) + "</p>"
+            + '<p><a class="btn ghost" href="' + esc(f.url) + '">See the fundraiser</a></p>'
+            + "</article>";
+        });
+        html += "</div>";
+        list.innerHTML = html;
+      }).catch(function () {
+        list.innerHTML = "<p>Fundraisers could not be loaded right now — please try again later. The form below still works.</p>";
+      });
+    })();
+  </script>
+  <script>
+    // Campaign picture upload: validate, resize, preview, then upload.
+    // Plain JS, no libraries. This script is registered BEFORE assets/main.js,
+    // so its submit handler runs first and can take over the form when a
+    // picture was chosen (stopImmediatePropagation keeps the shared JSON
+    // handler in main.js from submitting too). With no picture chosen, the
+    // form submits normally through main.js and the preset picture is used.
+    (function () {
+      var form = document.getElementById("fundraiser-create-form");
+      var input = document.getElementById("fc-picture");
+      var previewBox = document.getElementById("fc-picture-preview");
+      var previewImg = document.getElementById("fc-picture-img");
+      var removeBtn = document.getElementById("fc-picture-remove");
+      var note = document.getElementById("fc-picture-note");
+      if (!form || !input) return;
+      var pictureBlob = null; // resized JPEG blob, or null when no upload
+      var previewUrl = null;
+
+      function showNote(text) {
+        if (note) { note.textContent = text; note.style.display = "block"; }
+      }
+      function hideNote() { if (note) note.style.display = "none"; }
+      function clearPicture() {
+        pictureBlob = null;
+        if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+        if (previewImg) previewImg.removeAttribute("src");
+        if (previewBox) previewBox.style.display = "none";
+        hideNote();
+      }
+
+      // Read the file honouring EXIF rotation; fall back to a plain image.
+      function loadBitmap(file) {
+        if (window.createImageBitmap) {
+          return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () {
+            return createImageBitmap(file);
+          });
+        }
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("unreadable")); };
+          img.src = url;
+        });
+      }
+
+      // Resize to max 1200x630 and re-encode as JPEG. Re-encoding also
+      // strips EXIF data (location, device info) from the uploaded file.
+      // Tries a few quality/size combinations until the result is ~300 KB.
+      function resizePicture(file) {
+        return loadBitmap(file).then(function (bitmap) {
+          var w = bitmap.width, h = bitmap.height;
+          var attempts = [
+            { scale: 1, quality: 0.85 },
+            { scale: 1, quality: 0.7 },
+            { scale: 1, quality: 0.55 },
+            { scale: 0.7, quality: 0.55 },
+            { scale: 0.5, quality: 0.55 }
+          ];
+          var i = 0;
+          function attempt() {
+            var combo = attempts[i];
+            var scale = Math.min(combo.scale, 1200 / w, 630 / h);
+            var tw = Math.max(1, Math.round(w * scale));
+            var th = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = tw; canvas.height = th;
+            canvas.getContext("2d").drawImage(bitmap, 0, 0, tw, th);
+            return new Promise(function (resolve, reject) {
+              canvas.toBlob(function (blob) {
+                if (!blob) { reject(new Error("encode")); return; }
+                if (blob.size <= 300 * 1024 || i >= attempts.length - 1) {
+                  if (bitmap.close) bitmap.close();
+                  resolve(blob);
+                } else {
+                  i++;
+                  resolve(attempt());
+                }
+              }, "image/jpeg", combo.quality);
+            });
+          }
+          return attempt();
+        });
+      }
+
+      input.addEventListener("change", function () {
+        clearPicture();
+        var file = input.files && input.files[0];
+        if (!file) return;
+        var type = (file.type || "").toLowerCase();
+        if (type !== "image/jpeg" && type !== "image/png" && type !== "image/webp") {
+          showNote("That file is not a picture — please choose a JPG, PNG, or WebP file.");
+          input.value = "";
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showNote("That picture is larger than 10 MB — please choose a smaller one.");
+          input.value = "";
+          return;
+        }
+        showNote("Resizing your picture…");
+        resizePicture(file).then(function (blob) {
+          pictureBlob = blob;
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = URL.createObjectURL(blob);
+          if (previewImg) previewImg.src = previewUrl;
+          if (previewBox) previewBox.style.display = "block";
+          showNote("Your picture is ready — it will be uploaded when you submit the form. It becomes your campaign picture once the fundraiser is approved.");
+        }).catch(function () {
+          pictureBlob = null;
+          input.value = "";
+          showNote("That picture could not be read — please try a different one, or pick a preset picture below.");
+        });
+      });
+
+      if (removeBtn) {
+        removeBtn.addEventListener("click", function () {
+          input.value = "";
+          clearPicture();
+          showNote("Removed — the preset picture below will be used.");
+        });
+      }
+
+      form.addEventListener("submit", function (event) {
+        if (!pictureBlob) return; // no upload: let main.js submit normally
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var msg = form.querySelector(".form-msg");
+        var submitBtn = form.querySelector('button[type="submit"]');
+        function showMsg(text) {
+          if (msg) { msg.textContent = text; msg.style.display = "block"; }
+        }
+        if (submitBtn) submitBtn.disabled = true;
+        showMsg("Creating your fundraiser…");
+        // Build the same JSON the shared handler would send (skip the file).
+        var data = {};
+        new FormData(form).forEach(function (value, key) {
+          if (key === "picture" || value instanceof File) return;
+          data[key] = value;
+        });
+        fetch("/api/fundraisers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        })
+          .then(function (response) {
+            return response.json().then(function (body) {
+              return { status: response.status, body: body };
+            }).catch(function () { return { status: response.status, body: {} }; });
+          })
+          .then(function (result) {
+            if (!result.body || result.body.ok !== true) {
+              showMsg((result.body && result.body.error) || "Sorry — something went wrong sending your fundraiser. Please try again or email us directly.");
+              if (submitBtn) submitBtn.disabled = false;
+              return;
+            }
+            var slug = result.body.slug;
+            showMsg("Fundraiser created — uploading your picture…");
+            var fd = new FormData();
+            fd.append("image", pictureBlob, "picture.jpg");
+            fetch("/api/fundraisers/" + encodeURIComponent(slug) + "/image", { method: "POST", body: fd })
+              .then(function (response) {
+                return response.json().then(function (body) {
+                  return { status: response.status, body: body };
+                }).catch(function () { return { status: response.status, body: {} }; });
+              })
+              .then(function (imgResult) {
+                if (imgResult.body && imgResult.body.ok) {
+                  showMsg("Thank you! Your fundraiser was submitted and your picture was uploaded — it goes live after review, and we will email you when it is approved.");
+                } else if (imgResult.status === 503) {
+                  // The picture store was unavailable: the campaign still
+                  // exists and falls back to the preset picture. Say so plainly.
+                  showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded right now. Your campaign will use the preset picture for now.");
+                } else {
+                  showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded (" + ((imgResult.body && imgResult.body.error) || "unknown error") + "). Your campaign will use the preset picture for now.");
+                }
+                form.reset();
+                clearPicture();
+                if (submitBtn) submitBtn.disabled = false;
+              })
+              .catch(function () {
+                showMsg("Thank you! Your fundraiser was submitted — but your picture could not be uploaded. Your campaign will use the preset picture for now.");
+                form.reset();
+                clearPicture();
+                if (submitBtn) submitBtn.disabled = false;
+              });
+          })
+          .catch(function () {
+            showMsg("Sorry — something went wrong sending your fundraiser. Please try again or email us directly.");
+            if (submitBtn) submitBtn.disabled = false;
+          });
+      });
     })();
   </script>
   <script src="assets/main.js"></script>

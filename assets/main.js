@@ -20,7 +20,8 @@ const FORM_ENDPOINTS = {
   "franchise": "/api/franchise",
   "partnership": "/api/partnership",
   "vendor": "/api/vendor",
-  "ad-submit": "/api/ad-submit"
+  "ad-submit": "/api/ad-submit",
+  "fundraiser-create": "/api/fundraisers"
 };
 
 document.addEventListener("DOMContentLoaded", function () {

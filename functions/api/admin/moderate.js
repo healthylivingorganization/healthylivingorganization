@@ -1,14 +1,17 @@
 // POST /api/admin/moderate — approve or reject a pending item.
-// Body: { type: "blog" | "ad", id, action: "approve" | "reject" }
+// Body: { type: "blog" | "ad" | "fundraiser", id, action: "approve" | "reject" }
 // Admin only. Sets status to 'approved' or 'rejected'.
 // NOTE: approving only changes the status in D1. Approved posts/ads are
 // published on the site by the owner (blog/ files, community board) —
-// this endpoint does not publish anything by itself.
+// this endpoint does not publish anything by itself. Approved fundraisers
+// are the exception: their campaign page (/fundraise/<slug>) reads the
+// status live, so approving a fundraiser publishes it immediately.
 import { ok, fail, readBody, str, rateLimited, dbOrFail, requireAdmin } from "../_lib.js";
 
 const TABLES = {
   blog: { table: "blog_submissions", label: "blog post" },
   ad: { table: "community_ads", label: "community ad" },
+  fundraiser: { table: "fundraisers", label: "fundraiser" },
 };
 
 export async function onRequestPost(context) {
@@ -27,7 +30,7 @@ export async function onRequestPost(context) {
   const id = parseInt(body.id, 10);
   const entry = TABLES[type];
   if (!entry || !Number.isInteger(id) || id <= 0) {
-    return fail("Please provide a valid item (blog or ad) and its id.");
+    return fail("Please provide a valid item (blog, ad, or fundraiser) and its id.");
   }
   if (action !== "approve" && action !== "reject") {
     return fail("Action must be approve or reject.");
