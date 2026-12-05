@@ -55,8 +55,22 @@ document.addEventListener("DOMContentLoaded", function () {
   function updateSignedInUI() {
     var user = hloUser();
     var token = hloToken();
-    var signinLink = document.querySelector('.site-nav a[href="signin.html"]');
+    var signinLink = null;
+    // The nav "Sign In" link is spelled differently per folder: "signin.html"
+    // on root pages, "../signin.html" or "../signin" on pages in subfolders
+    // (blog, projects, services, surveys, ...). Matching the exact string
+    // "signin.html" silently matched nothing on every subdirectory page,
+    // so the header never showed the signed-in state there. Match by the
+    // href's ending instead, and remember the link's original href so the
+    // signed-out state restores exactly what was there.
+    Array.prototype.forEach.call(document.querySelectorAll(".site-nav a"), function (a) {
+      var h = a.getAttribute("href") || "";
+      if (/(^|\/)signin(\.html)?$/.test(h)) signinLink = a;
+    });
     if (signinLink) {
+      if (!signinLink.getAttribute("data-signin-href")) {
+        signinLink.setAttribute("data-signin-href", signinLink.getAttribute("href"));
+      }
       if (user && token) {
         signinLink.textContent = "Sign out (" + user.name.split(" ")[0] + ")";
         signinLink.href = "#";
@@ -69,7 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       } else {
         signinLink.textContent = "Sign In";
-        signinLink.href = "signin.html";
+        signinLink.href = signinLink.getAttribute("data-signin-href");
       }
     }
     // Sign-in page: say who is signed in, when someone is.
@@ -91,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function () {
       localStorage.removeItem(HLO_USER_KEY);
     } catch (e) {}
     updateSignedInUI();
-    if (/signin\.html|moderation\.html/.test(window.location.pathname)) window.location.reload();
+    if (/signin\.html|moderation\.html/.test(window.location.pathname) || window.location.pathname.indexOf("/surveys/") === 0) window.location.reload();
   }
   updateSignedInUI();
   (function checkSession() {

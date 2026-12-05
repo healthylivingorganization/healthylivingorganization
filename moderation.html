@@ -50,7 +50,7 @@
       <div class="wrap">
         <p class="eyebrow">Site owner</p>
         <h1>Moderation</h1>
-        <p class="lead">Approve blog posts and community ads, manage supporter accounts, and keep the books.</p>
+        <p class="lead">Approve blog posts and community ads, manage supporter accounts, keep the books, and run surveys.</p>
       </div>
     </section>
     <section class="block">
@@ -68,6 +68,10 @@
           <strong>About the accounting ledger:</strong> every real dollar in or out is one row
           in the ledger below, stored in cents. The ledger starts empty — HLO has no recorded
           donations or expenses yet — and nothing is ever invented here.
+          <br><br>
+          <strong>About surveys:</strong> results are counts only — survey responses store no
+          emails, and no names are ever shown here. Text answers are shown verbatim to the
+          admin only; remove anything personal before quoting one publicly.
         </div>
         <p class="form-msg" id="mod-status" role="status">Checking your session…</p>
         <div id="mod-content" style="display: none;">
@@ -115,6 +119,38 @@
             <button class="btn green" type="submit">Add entry</button>
           </form>
           <div id="ledger-list"></div>
+          <h2>Surveys</h2>
+          <p class="small">Create surveys, view results, and export counts as a CSV file. Only active surveys are listed on the public Surveys page; drafts and closed surveys keep their results here.</p>
+          <form class="site-form" id="survey-create-form" method="post" style="margin-bottom: 24px;">
+            <div class="field">
+              <label for="survey-slug">Slug (lowercase letters, numbers, hyphens)</label>
+              <input id="survey-slug" name="slug" type="text" maxlength="100" placeholder="e.g. what-should-hlo-do-next" required>
+            </div>
+            <div class="field">
+              <label for="survey-title">Title</label>
+              <input id="survey-title" name="title" type="text" maxlength="200" placeholder="e.g. What should HLO do next?" required>
+            </div>
+            <div class="field">
+              <label for="survey-description">Description</label>
+              <input id="survey-description" name="description" type="text" maxlength="1000" placeholder="A sentence about what this survey is for.">
+            </div>
+            <div class="field">
+              <label for="survey-status">Status</label>
+              <select id="survey-status" name="status">
+                <option value="draft">Draft (not listed publicly)</option>
+                <option value="active">Active (listed on the Surveys page)</option>
+                <option value="closed">Closed (no longer listed, keeps its results)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="survey-questions">Questions — one per line</label>
+              <textarea id="survey-questions" name="questions" rows="6" placeholder="single | Which project matters most to you? | Senior Companionship; Quincy Community Fridge; None of these&#10;text | What else should HLO do?" required></textarea>
+              <p class="small">Format per line: <strong>type | question | option1; option2</strong>. Type is <strong>single</strong> (choose one), <strong>multi</strong> (choose all that apply), or <strong>text</strong> (free answer, optional). Choice questions need at least 2 options, separated by semicolons; text questions have nothing after the second bar. Lines starting with # are ignored.</p>
+            </div>
+            <button class="btn green" type="submit">Create survey</button>
+          </form>
+          <div id="surveys-list" style="margin-bottom: 32px;"></div>
+          <div id="survey-results"></div>
         </div>
       </div>
     </section>
@@ -319,6 +355,7 @@
         if (result.body && result.body.ok) renderUsers(result.body.users || []);
       }).catch(function () { /* users list is secondary; pending items matter most */ });
       loadLedger();
+      loadSurveys();
     }
 
     // --- Accounting ledger -------------------------------------------------
@@ -417,6 +454,173 @@
           showStatus(result.body.message || "Entry added.");
           document.getElementById("ledger-add-form").reset();
           loadLedger();
+        } else {
+          showStatus((result.body && result.body.error) || "Something went wrong.");
+        }
+        btn.disabled = false;
+      }).catch(function () {
+        showStatus("Something went wrong. Please try again.");
+        btn.disabled = false;
+      });
+    });
+
+    // --- Surveys -----------------------------------------------------------
+    // Create form: one question per line, "type | question | option1; option2".
+    // Results are counts per option plus verbatim text answers, admin-only.
+    // All survey text is rendered with textContent, never innerHTML.
+    // CSV export cannot be a plain link (the endpoint needs the Bearer
+    // token), so it is fetched with auth headers and downloaded as a blob.
+    function parseSurveyQuestions(text) {
+      var questions = [];
+      var lines = String(text || "").split("\n");
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line || line.charAt(0) === "#") continue;
+        var parts = line.split("|");
+        if (parts.length < 2) throw new Error("Line " + (i + 1) + ': use "type | question | option1; option2".');
+        var type = parts[0].trim();
+        var question = parts[1].trim();
+        if (type !== "single" && type !== "multi" && type !== "text") {
+          throw new Error("Line " + (i + 1) + ": type must be single, multi, or text.");
+        }
+        if (!question) throw new Error("Line " + (i + 1) + ": the question text is missing.");
+        var q = { question: question, type: type };
+        if (type === "single" || type === "multi") {
+          if (parts.length < 3) throw new Error("Line " + (i + 1) + ": choice questions need options after the second |.");
+          var options = parts.slice(2).join("|").split(";").map(function (o) { return o.trim(); }).filter(Boolean);
+          if (options.length < 2) throw new Error("Line " + (i + 1) + ": choice questions need at least 2 options.");
+          q.options = options;
+        }
+        questions.push(q);
+      }
+      if (!questions.length) throw new Error("Add at least one question, one per line.");
+      return questions;
+    }
+
+    function renderSurveys(surveys) {
+      var container = document.getElementById("surveys-list");
+      container.innerHTML = "";
+      if (!surveys.length) {
+        container.appendChild(el("p", "No surveys yet. Create the first one with the form above.", "small"));
+        return;
+      }
+      surveys.forEach(function (survey) {
+        var box = el("div", null, "give-box");
+        box.style.marginBottom = "16px";
+        box.appendChild(el("h3", survey.title));
+        box.appendChild(el("p", survey.slug + " · " + survey.status + " · " + survey.question_count + " question(s) · " + survey.response_count + " response(s)", "small"));
+        if (survey.description) box.appendChild(el("p", survey.description));
+        var viewBtn = el("button", "View results", "btn");
+        viewBtn.type = "button";
+        viewBtn.style.marginRight = "8px";
+        viewBtn.addEventListener("click", function () { viewSurveyResults(survey.id); });
+        var exportBtn = el("button", "Export CSV", "btn ghost");
+        exportBtn.type = "button";
+        exportBtn.addEventListener("click", function () { exportSurvey(survey); });
+        box.appendChild(viewBtn);
+        box.appendChild(exportBtn);
+        container.appendChild(box);
+      });
+    }
+
+    function viewSurveyResults(id) {
+      showStatus("Loading results…");
+      api("/api/admin/surveys/" + id + "/results").then(function (result) {
+        if (!result.body || !result.body.ok) {
+          showStatus((result.body && result.body.error) || "Could not load the results.");
+          return;
+        }
+        var container = document.getElementById("survey-results");
+        container.innerHTML = "";
+        var title = el("h3", "Results: " + result.body.survey.title);
+        container.appendChild(title);
+        container.appendChild(el("p", result.body.total_responses + " response(s) in total (" + result.body.named_responses + " with a name attached). Results are counts — no emails are stored.", "small"));
+        (result.body.questions || []).forEach(function (q) {
+          var box = el("div", null, "give-box");
+          box.style.marginBottom = "16px";
+          box.appendChild(el("h3", q.question));
+          if (q.type === "single" || q.type === "multi") {
+            var total = q.answered || 0;
+            (q.options || []).forEach(function (opt) {
+              var count = (q.counts && q.counts[opt]) || 0;
+              var pct = total ? Math.round((count / total) * 100) : 0;
+              box.appendChild(el("p", opt + ": " + count + " (" + pct + "% of " + total + " answered)"));
+            });
+            if (!total) box.appendChild(el("p", "No answers yet.", "small"));
+          } else {
+            var texts = q.text_answers || [];
+            if (!texts.length) {
+              box.appendChild(el("p", "No answers yet.", "small"));
+            } else {
+              texts.forEach(function (t) {
+                box.appendChild(el("p", "“" + t + "”"));
+              });
+            }
+          }
+          container.appendChild(box);
+        });
+        showStatus("Results loaded.");
+        container.scrollIntoView();
+      }).catch(function () {
+        showStatus("Could not load the results. Please try again.");
+      });
+    }
+
+    function exportSurvey(survey) {
+      showStatus("Preparing the CSV…");
+      fetch("/api/admin/surveys/" + survey.id + "/export", { headers: apiHeaders() })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Export failed.");
+          return response.blob();
+        })
+        .then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "survey-" + survey.slug + "-results.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showStatus("CSV downloaded.");
+        })
+        .catch(function () {
+          showStatus("Could not export the CSV. Please try again.");
+        });
+    }
+
+    function loadSurveys() {
+      api("/api/admin/surveys").then(function (result) {
+        if (result.body && result.body.ok) renderSurveys(result.body.surveys || []);
+      }).catch(function () { /* surveys list is secondary; pending items matter most */ });
+    }
+
+    document.getElementById("survey-create-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var questions;
+      try {
+        questions = parseSurveyQuestions(document.getElementById("survey-questions").value);
+      } catch (e) {
+        showStatus(e.message);
+        return;
+      }
+      var btn = this.querySelector("button[type=submit]");
+      btn.disabled = true;
+      showStatus("Working…");
+      api("/api/admin/surveys", {
+        method: "POST",
+        body: JSON.stringify({
+          slug: document.getElementById("survey-slug").value,
+          title: document.getElementById("survey-title").value,
+          description: document.getElementById("survey-description").value,
+          status: document.getElementById("survey-status").value,
+          questions: questions
+        })
+      }).then(function (result) {
+        if (result.body && result.body.ok) {
+          showStatus(result.body.message || "Survey created.");
+          document.getElementById("survey-create-form").reset();
+          loadSurveys();
         } else {
           showStatus((result.body && result.body.error) || "Something went wrong.");
         }

@@ -161,3 +161,50 @@ CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
 CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_created ON ledger(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);
+
+-- Surveys (Phase 1: on-site surveys only; no email is sent by this MVP).
+-- Privacy by design: survey_responses has NO email column and stores no
+-- name. user_id is NULL for anonymous responses; name_attached is 1 only
+-- when a signed-in respondent ticked "attach my name" for that response.
+-- supporters.survey_opt_in is set only from the registration checkbox
+-- (unchecked by default); existing users are NOT opted in.
+CREATE TABLE IF NOT EXISTS surveys (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug        TEXT NOT NULL UNIQUE,
+  title       TEXT NOT NULL,
+  description TEXT,
+  status      TEXT NOT NULL DEFAULT 'draft',
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS survey_questions (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  survey_id  INTEGER NOT NULL,
+  position   INTEGER NOT NULL,
+  question   TEXT NOT NULL,
+  type       TEXT NOT NULL,
+  options    TEXT,
+  FOREIGN KEY (survey_id) REFERENCES surveys(id)
+);
+
+CREATE TABLE IF NOT EXISTS survey_responses (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  survey_id     INTEGER NOT NULL,
+  user_id       INTEGER,
+  name_attached INTEGER NOT NULL DEFAULT 0,
+  answers       TEXT NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (survey_id) REFERENCES surveys(id),
+  FOREIGN KEY (user_id) REFERENCES supporters(id)
+);
+
+-- One-time migration for databases created before the surveys feature:
+-- adds the opt-in flag to existing supporter rows (default 0 = not opted
+-- in). If this column already exists, skip this statement — SQLite has no
+-- "ADD COLUMN IF NOT EXISTS", so re-running it on a migrated database
+-- errors; the CREATE TABLEs and indexes above are safe to re-run.
+ALTER TABLE supporters ADD COLUMN survey_opt_in INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_survey_questions_survey ON survey_questions(survey_id);
+CREATE INDEX IF NOT EXISTS idx_survey_responses_survey ON survey_responses(survey_id);
+CREATE INDEX IF NOT EXISTS idx_survey_responses_user ON survey_responses(survey_id, user_id);
