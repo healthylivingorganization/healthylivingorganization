@@ -205,3 +205,36 @@ CREATE TABLE IF NOT EXISTS fundraiser_images (
 
 CREATE INDEX IF NOT EXISTS idx_fundraisers_slug ON fundraisers(slug);
 CREATE INDEX IF NOT EXISTS idx_fundraisers_status ON fundraisers(status);
+-- Finance Tracker app (free, for everyone). Users' own income/expense
+-- records. Amounts are stored in CENTS (integers) — never floats.
+-- Receipt/invoice PHOTOS never reach D1: they stay in the user's browser
+-- (IndexedDB). photo_id is only the local IndexedDB key, never a URL.
+-- Every row carries user_id; every query must filter by it.
+CREATE TABLE IF NOT EXISTS finance_categories (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL,
+  name       TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  color      TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, name, kind)
+);
+
+CREATE TABLE IF NOT EXISTS finance_transactions (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id      INTEGER NOT NULL,
+  category_id  INTEGER,
+  kind         TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  currency     TEXT NOT NULL DEFAULT 'USD',
+  txn_date     TEXT NOT NULL,
+  vendor       TEXT,
+  note         TEXT,
+  photo_id     TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (category_id) REFERENCES finance_categories(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_finance_categories_user ON finance_categories(user_id);
+CREATE INDEX IF NOT EXISTS idx_finance_txn_user_date ON finance_transactions(user_id, txn_date);
+CREATE INDEX IF NOT EXISTS idx_finance_txn_user_category ON finance_transactions(user_id, category_id);

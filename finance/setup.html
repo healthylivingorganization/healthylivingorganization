@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set Up Finance Tracker — HLO Finance Tracker</title>
+  <meta name="description" content="First-run setup for the free HLO Finance Tracker — pick your currency and create your categories.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/setup.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Set Up Finance Tracker — HLO Finance Tracker">
+  <meta property="og:description" content="First-run setup — pick your currency and create your categories.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/finance/setup.html">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="theme-color" content="#062e22">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logo.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun">
+        <span>
+          <span class="brand-name">Healthy Living Organization</span><br>
+          <span class="brand-tag">Smile for the best today is the good day!</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../our-mission.html">Our Mission</a>
+        <a href="../projects.html">Explore Projects</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../donate.html" class="donate-btn">Donate</a>
+        <a href="../games.html">Brain Games</a>
+        <a href="index.html" class="active">Finance Tracker</a>
+        <a href="../register.html">Register</a>
+        <a href="../signin.html">Sign In</a>
+        <a href="../projects.html#propose" class="launch-btn">Launch Health Initiative</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">HLO Finance Tracker</p>
+        <h1>Set up your tracker</h1>
+        <p class="lead">One-time setup: pick your currency and create the categories you want to track. You can add, rename (by deleting and re-adding), or delete them later.</p>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap">
+        <div class="honest-note" style="margin-bottom: 24px;">
+          <strong>Your photos stay on your device.</strong> Receipt and invoice photos are stored only in this browser (or phone) and are never uploaded. Only the numbers you type — amount, date, category, vendor, note — are saved to our server. If you clear browser data or lose this device, the photos are gone; the numbers survive.
+        </div>
+        <form class="site-form" id="setup-form">
+          <div class="field">
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="CAD">CAD — Canadian Dollar</option>
+              <option value="AUD">AUD — Australian Dollar</option>
+              <option value="JPY">JPY — Japanese Yen</option>
+              <option value="CHF">CHF — Swiss Franc</option>
+              <option value="INR">INR — Indian Rupee</option>
+            </select>
+            <p class="small">Your currency choice is saved on this device. All amounts are stored as whole cents.</p>
+          </div>
+          <div class="field">
+            <button class="btn green" type="button" id="seed-btn">Use the default categories</button>
+            <p class="small">Adds Groceries, Rent &amp; Housing, Transport, Utilities, Health, Eating Out, Shopping, Entertainment, Income — Salary, and Income — Other. You can add your own below and delete any you do not use (a category with transactions cannot be deleted).</p>
+          </div>
+          <div class="field">
+            <label for="new-name">Add a category</label>
+            <input type="text" id="new-name" maxlength="80" placeholder="e.g. Childcare">
+            <label for="new-kind" style="margin-top: 10px;">Type</label>
+            <select id="new-kind">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <button class="btn" type="button" id="add-cat-btn">Add category</button>
+          <p class="form-msg" id="setup-msg" role="status"></p>
+        </form>
+        <h2>Your categories</h2>
+        <div id="cat-list"><p class="small">Loading…</p></div>
+        <div class="btn-row" style="margin-top: 24px;">
+          <a class="btn green" href="index.html">Done — go to my dashboard →</a>
+        </div>
+        <p class="small" style="margin-top: 24px;">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About HLO</h3>
+        <ul>
+          <li><a href="../our-mission.html">Our Mission</a></li>
+          <li><a href="../patents.html">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="../leadership.html">Leadership &amp; Team</a></li>
+          <li><a href="../giving-guarantee.html">Giving Guarantee</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Services &amp; Programs</h3>
+        <ul>
+          <li><a href="../services/alternative-health.html">Alternative Health Teachings</a></li>
+          <li><a href="../services/law-clinic.html">Pro-Bono Law Clinic</a></li>
+          <li><a href="../services/law-clinic.html#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="../services/senior-care.html">Senior Long-Term Care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Franchise &amp; Partners</h3>
+        <ul>
+          <li><a href="../franchise.html">Mobile Sauna Franchise</a></li>
+          <li><a href="../vendors.html">Vendor Support</a></li>
+          <li><a href="../corporate-wellness.html">Corporate Wellness</a></li>
+          <li><a href="../partners.html">Community Partnerships</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>
+        <p>Phone: (781) 654-5522</p>
+        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>
+        <p><a href="../contact.html">Contact us</a> &middot; <a href="../sauna.html">Mobile Sauna Shop</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p><a href="../blog.html">Blog</a> &middot; <a href="../press.html">Press</a> &middot; <a href="../volunteer.html">Volunteer</a> &middot; <a href="../donate.html">Donate</a> &middot; <a href="index.html">Finance Tracker</a> &middot; <a href="../register.html">Register</a> &middot; <a href="../signin.html">Sign In</a> &middot; <a href="../privacy.html">Privacy Policy</a> &middot; <a href="../terms.html">Terms &amp; Conditions</a> &middot; <a href="../legal.html">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>
+      <p>Smile for the best today is the good day!</p>
+    </div>
+  </footer>
+
+  <script src="../assets/main.js"></script>
+  <script src="../assets/finance.js"></script>
+  <script>
+    (function () {
+      var F = window.HLOFinance;
+      if (!F.requireAuth()) return;
+      var msg = document.getElementById("setup-msg");
+      var listEl = document.getElementById("cat-list");
+      var currencyEl = document.getElementById("currency");
+      currencyEl.value = F.getCurrency();
+      currencyEl.addEventListener("change", function () {
+        F.setCurrency(currencyEl.value);
+        F.setMsg(msg, "Currency saved on this device: " + currencyEl.value + ".");
+      });
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      async function refresh() {
+        try {
+          var cats = await F.loadCategories();
+          if (!cats.length) {
+            listEl.innerHTML = "<p class=\"small\">No categories yet — use the defaults above or add your own.</p>";
+            return;
+          }
+          listEl.innerHTML = cats.map(function (c) {
+            return "<div class=\"txn-row\"><span class=\"txn-name\"><span class=\"fin-dot\" style=\"background:" +
+              esc(c.color || "#14684a") + "\"></span> " + esc(c.name) + "</span>" +
+              "<span class=\"txn-cat\">" + esc(c.kind) + "</span>" +
+              "<span class=\"txn-actions\"><button type=\"button\" class=\"fin-link-btn danger\" data-del=\"" + c.id + "\">Delete</button></span></div>";
+          }).join("");
+        } catch (e) { F.setMsg(msg, e.message, true); }
+      }
+
+      document.getElementById("seed-btn").addEventListener("click", async function () {
+        try {
+          await F.api("/api/finance/categories", { method: "POST", body: { seed: true } });
+          F.setMsg(msg, "Default categories added.");
+          refresh();
+        } catch (e) { F.setMsg(msg, e.message, true); }
+      });
+
+      document.getElementById("add-cat-btn").addEventListener("click", async function () {
+        var name = document.getElementById("new-name").value.trim();
+        if (!name) { F.setMsg(msg, "Please type a category name.", true); return; }
+        try {
+          await F.api("/api/finance/categories", {
+            method: "POST",
+            body: { name: name, kind: document.getElementById("new-kind").value },
+          });
+          document.getElementById("new-name").value = "";
+          F.setMsg(msg, "Category added.");
+          refresh();
+        } catch (e) { F.setMsg(msg, e.message, true); }
+      });
+
+      listEl.addEventListener("click", async function (e) {
+        var btn = e.target.closest("[data-del]");
+        if (!btn) return;
+        if (!confirm("Delete this category? It must have no transactions.")) return;
+        try {
+          await F.api("/api/finance/categories?id=" + encodeURIComponent(btn.getAttribute("data-del")), { method: "DELETE" });
+          F.setMsg(msg, "Category deleted.");
+          refresh();
+        } catch (err) { F.setMsg(msg, err.message, true); }
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Cloudflare Pages headers (static files only — does not apply to Functions).
+# The service worker must never be served stale from the edge cache.
+/finance/sw.js
+  Cache-Control: no-cache
