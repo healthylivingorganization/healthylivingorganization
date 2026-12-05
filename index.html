@@ -231,6 +231,37 @@
         </div>
       </div>
     </section>
+
+    <section class="block alt" id="spread-the-word">
+      <div class="wrap">
+        <h2>Spread the word</h2>
+        <p class="section-intro">We have no advertising budget — no ads, no paid promotion. The way people find HLO is when someone they trust tells them about us. If you believe in what we are building, one share does more than a like. Copy any message below and paste it wherever you talk to people — or share this page directly.</p>
+        <div class="give-box">
+          <p><strong>About HLO</strong></p>
+          <p id="share-msg-1">Healthy Living Organization is a Quincy nonprofit rebuilding from scratch — six charitable projects in health, education, housing, legal aid, and scholarships, plus free brain games and AI literacy videos for everyone. Take a look: https://healthylivingorganization.pages.dev</p>
+          <button class="btn" type="button" data-copy-text-from="share-msg-1">Copy this message</button>
+        </div>
+        <div class="give-box">
+          <p><strong>Volunteers and board members wanted</strong></p>
+          <p id="share-msg-2">A small Quincy nonprofit is looking for volunteers and board members — real responsibility, any background, no experience needed. Students welcome. https://healthylivingorganization.pages.dev/volunteer</p>
+          <button class="btn" type="button" data-copy-text-from="share-msg-2">Copy this message</button>
+        </div>
+        <div class="give-box">
+          <p><strong>Check before you give</strong></p>
+          <p id="share-msg-3">Before you give to any charity, check it first. This Quincy nonprofit shows its books openly — and explains how to check any nonprofit in five minutes: https://healthylivingorganization.pages.dev/blog/check-a-nonprofit-before-you-give</p>
+          <button class="btn" type="button" data-copy-text-from="share-msg-3">Copy this message</button>
+        </div>
+        <div class="btn-row share-row">
+          <button class="btn" type="button" data-share data-share-title="Healthy Living Organization (HLO) — Quincy, MA" data-share-text="A Quincy nonprofit rebuilding from scratch — six charitable projects, free brain games, and AI literacy videos." data-share-url="https://healthylivingorganization.pages.dev/">Share this page</button>
+          <button class="btn" type="button" data-copy-link>Copy site link</button>
+          <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fhealthylivingorganization.pages.dev%2F" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fhealthylivingorganization.pages.dev%2F&amp;text=Healthy%20Living%20Organization%20%E2%80%94%20a%20Quincy%20nonprofit%20rebuilding%20from%20scratch" target="_blank" rel="noopener">X</a>
+          <a class="btn" href="https://api.whatsapp.com/send?text=Healthy%20Living%20Organization%20%E2%80%94%20a%20Quincy%20nonprofit%20rebuilding%20from%20scratch%20https%3A%2F%2Fhealthylivingorganization.pages.dev%2F" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn" href="mailto:?subject=Healthy%20Living%20Organization%20%E2%80%94%20Quincy%2C%20MA&amp;body=https%3A%2F%2Fhealthylivingorganization.pages.dev%2F">Email</a>
+        </div>
+        <p class="share-note">Sharing is free and takes a minute. We never track who shares, and we never ask anyone to share — only if you want to.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -278,5 +309,71 @@
   </footer>
 
   <script src="assets/main.js"></script>
+  <script>
+    // Home page "Spread the word": native share (Web Share API) + copy-link /
+    // copy-message fallbacks. Same pattern as the fundraiser page. Plain JS,
+    // no libraries, no tracking. Sharing works for every visitor.
+    (function () {
+      var pageUrl = location.href.split("#")[0];
+      function showFeedback(btn, doneText) {
+        var original = btn.getAttribute("data-original") || btn.textContent;
+        btn.setAttribute("data-original", original);
+        btn.textContent = doneText;
+        setTimeout(function () { btn.textContent = original; }, 2500);
+      }
+      function copyText(text, btn) {
+        function done() { if (btn) showFeedback(btn, "Copied ✓"); }
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { if (btn) showFeedback(btn, "Copy failed — long-press the text"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+      // Native share button: open the visitor's own share sheet (phone or
+      // desktop). Cancelling the sheet is not a failure — ignore AbortError.
+      // No native share support (e.g. Firefox desktop): copy text + link.
+      document.querySelectorAll("[data-share]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var data = {
+            title: btn.getAttribute("data-share-title") || document.title,
+            text: btn.getAttribute("data-share-text") || "",
+            url: btn.getAttribute("data-share-url") || pageUrl
+          };
+          var textAndUrl = (data.text ? data.text + " " : "") + data.url;
+          if (navigator.share) {
+            navigator.share(data).catch(function (err) {
+              if (err && err.name === "AbortError") return;
+              copyText(textAndUrl, btn);
+            });
+          } else {
+            copyText(textAndUrl, btn);
+          }
+        });
+      });
+      // Copy-link button: copy the site URL, with visible feedback.
+      document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
+        btn.addEventListener("click", function () { copyText(pageUrl, btn); });
+      });
+      // Copy-message buttons: copy the text of the named message paragraph.
+      document.querySelectorAll("[data-copy-text-from]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var el = document.getElementById(btn.getAttribute("data-copy-text-from"));
+          if (el) copyText(el.textContent.trim(), btn);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
