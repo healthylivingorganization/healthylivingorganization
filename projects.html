@@ -17,6 +17,7 @@
   <meta name="twitter:description" content="All six Healthy Living Organization projects — mobile sauna, health teachings, law clinic, scholarships, housing, and homeless prevention — plus how to propose a new project.">
   <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="assets/styles.css">
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(!hloTheme&&window.matchMedia("(prefers-color-scheme: light)").matches){hloTheme="light";}if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -55,6 +56,15 @@
       <div class="wrap">
         <h2>Active HLO Initiatives &amp; Projects</h2>
         <p class="section-intro">HLO is an umbrella nonprofit: one organization that can run many charitable projects, in any sphere, as long as they serve the public good. These are our six projects today — new ones will join as new people do.</p>
+        <div class="filter-row" id="project-filters" role="group" aria-label="Filter projects by focus area">
+          <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All projects</button>
+          <button class="filter-chip" type="button" data-filter="Wellness" aria-pressed="false">Wellness</button>
+          <button class="filter-chip" type="button" data-filter="Education" aria-pressed="false">Education</button>
+          <button class="filter-chip" type="button" data-filter="Social Services" aria-pressed="false">Social Services</button>
+          <button class="filter-chip" type="button" data-filter="Healthcare" aria-pressed="false">Healthcare</button>
+          <button class="filter-chip" type="button" data-filter="Community" aria-pressed="false">Community</button>
+        </div>
+        <p class="small" id="filter-count" role="status">Showing 6 of 6 projects</p>
         <div class="cards">
           <article class="card">
             <span class="pill">Wellness</span>

@@ -36,8 +36,18 @@ function reactionStats(times) {
   return { best: best, average: Math.round(sum / times.length) };
 }
 
+// The calm-breathing rhythm: breathe in 4s, hold 2s, breathe out 6s
+// (one slow round takes about 12 seconds).
+function breathePhases() {
+  return [
+    { phase: "in", seconds: 4 },
+    { phase: "hold", seconds: 2 },
+    { phase: "out", seconds: 6 }
+  ];
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { pickStroopRound: pickStroopRound, randomDigits: randomDigits, reactionStats: reactionStats };
+  module.exports = { pickStroopRound: pickStroopRound, randomDigits: randomDigits, reactionStats: reactionStats, breathePhases: breathePhases };
 }
 
 if (typeof document !== "undefined") {
@@ -280,6 +290,82 @@ if (typeof document !== "undefined") {
       }
       if (digitRestart) digitRestart.addEventListener("click", digitReset);
       digitReset();
+    }
+
+    // ---- Game 6: Calm Breathing ----
+    // A slow breathing exercise for general relaxation: breathe in for
+    // 4 seconds, hold for 2, breathe out for 6. The circle grows and
+    // shrinks on that rhythm. It is not medical advice and is not a
+    // treatment for any condition.
+    var breatheArea = document.getElementById("breathe-game");
+    if (breatheArea) {
+      var breatheCircle = document.getElementById("breathe-circle");
+      var breatheWord = document.getElementById("breathe-word");
+      var breatheStatus = document.getElementById("breathe-status");
+      var breatheStart = document.getElementById("breathe-start");
+      var breatheStop = document.getElementById("breathe-stop");
+      var breatheReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var breatheTimer = null;
+      var breatheRound = 0;
+      var breatheRunning = false;
+
+      function breatheSetPhase(word, status) {
+        if (breatheWord) breatheWord.textContent = word;
+        if (breatheStatus) breatheStatus.textContent = status;
+      }
+
+      function breathePhaseIn() {
+        if (!breatheRunning) return;
+        if (!breatheReduce && breatheCircle) {
+          breatheCircle.classList.remove("breathe-out");
+          breatheCircle.classList.add("breathe-in");
+        }
+        breatheSetPhase("Breathe in…", "Round " + breatheRound + " — breathe in slowly through your nose.");
+        breatheTimer = setTimeout(breathePhaseHold, 4000);
+      }
+
+      function breathePhaseHold() {
+        if (!breatheRunning) return;
+        breatheSetPhase("Hold…", "Round " + breatheRound + " — hold gently, shoulders relaxed.");
+        breatheTimer = setTimeout(breathePhaseOut, 2000);
+      }
+
+      function breathePhaseOut() {
+        if (!breatheRunning) return;
+        if (!breatheReduce && breatheCircle) {
+          breatheCircle.classList.remove("breathe-in");
+          breatheCircle.classList.add("breathe-out");
+        }
+        breatheSetPhase("Breathe out…", "Round " + breatheRound + " — breathe out slowly through your mouth.");
+        breatheTimer = setTimeout(function () {
+          if (!breatheRunning) return;
+          breatheRound++;
+          breathePhaseIn();
+        }, 6000);
+      }
+
+      function breatheStopExercise() {
+        breatheRunning = false;
+        clearTimeout(breatheTimer);
+        if (breatheCircle) breatheCircle.classList.remove("breathe-in", "breathe-out");
+        breatheSetPhase("Ready", "Press Start when you are ready — one slow round takes about 12 seconds.");
+        if (breatheStart) breatheStart.disabled = false;
+        if (breatheStop) breatheStop.disabled = true;
+      }
+
+      if (breatheStart) {
+        breatheStart.addEventListener("click", function () {
+          breatheRunning = true;
+          breatheRound = 1;
+          breatheStart.disabled = true;
+          if (breatheStop) breatheStop.disabled = false;
+          breathePhaseIn();
+        });
+      }
+      if (breatheStop) {
+        breatheStop.addEventListener("click", breatheStopExercise);
+        breatheStop.disabled = true;
+      }
     }
 
   });

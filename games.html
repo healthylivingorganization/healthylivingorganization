@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brain Games — Healthy Living Organization (HLO)</title>
-  <meta name="description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta name="description" content="Free brain-training games and a calm-breathing exercise from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, Number Memory, and Calm Breathing. Play for fun — no medical claims, just a good workout for your mind.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/games.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Brain Games — Healthy Living Organization (HLO)">
-  <meta property="og:description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta property="og:description" content="Free brain-training games and a calm-breathing exercise from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, Number Memory, and Calm Breathing. Play for fun — no medical claims, just a good workout for your mind.">
   <meta property="og:url" content="https://healthylivingorganization.pages.dev/games.html">
   <meta property="og:site_name" content="Healthy Living Organization">
   <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Brain Games — Healthy Living Organization (HLO)">
-  <meta name="twitter:description" content="Free brain-training games from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. Play for fun — no medical claims, just a good workout for your mind.">
+  <meta name="twitter:description" content="Free brain-training games and a calm-breathing exercise from Healthy Living Organization: Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, Number Memory, and Calm Breathing. Play for fun — no medical claims, just a good workout for your mind.">
   <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="assets/styles.css">
   <style>
@@ -80,7 +80,32 @@
       border: 2px solid #2e7d5b;
       border-radius: 8px;
     }
+    /* Calm Breathing — the circle grows as you breathe in, holds,
+       then shrinks as you breathe out. */
+    .breathe-stage {
+      display: flex;
+      justify-content: center;
+      padding: 16px 0 8px;
+    }
+    .breathe-circle {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7cc7a4, var(--green-600) 55%, var(--green-800));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(6, 46, 34, 0.25);
+      transition: transform 4s ease-in-out;
+    }
+    .breathe-circle.breathe-in { transform: scale(1.35); transition-duration: 4s; }
+    .breathe-circle.breathe-out { transform: scale(1); transition-duration: 6s; }
   </style>
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(!hloTheme&&window.matchMedia("(prefers-color-scheme: light)").matches){hloTheme="light";}if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -112,7 +137,7 @@
       <div class="wrap">
         <p class="eyebrow">Free to play</p>
         <h1>Brain Games</h1>
-        <p class="lead">Five small games to keep your mind active — Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, and Number Memory. They are here for fun and practice; they make no medical claims and they never give medical advice. Your results stay on this page only — nothing is saved or shared.</p>
+        <p class="lead">Five brain games and one calm-breathing exercise to keep your mind active — Memory Match, the ESP Trainer, Reaction Time, the Stroop color-word test, Number Memory, and Calm Breathing. They are here for fun and practice; they make no medical claims and they never give medical advice. Your results stay on this page only — nothing is saved or shared.</p>
       </div>
     </section>
 
@@ -183,6 +208,20 @@
           <div class="btn-row" style="margin-top: 20px;">
             <button class="btn green" type="button" id="digit-start">Start</button>
             <button class="btn ghost" type="button" id="digit-restart">Play Again</button>
+          </div>
+        </div>
+
+        <div class="game-box" id="breathe-game">
+          <h2>Calm Breathing</h2>
+          <p>A slow breathing exercise for general relaxation. Follow the circle: breathe in as it grows, hold, then breathe out as it shrinks. One slow round takes about 12 seconds.</p>
+          <p class="small">This is a simple relaxation exercise, not medical advice and not a treatment for any condition.</p>
+          <div class="breathe-stage">
+            <div class="breathe-circle" id="breathe-circle"><span id="breathe-word">Ready</span></div>
+          </div>
+          <p class="score-line" id="breathe-status" role="status">Press Start when you are ready — one slow round takes about 12 seconds.</p>
+          <div class="btn-row">
+            <button class="btn green" type="button" id="breathe-start">Start</button>
+            <button class="btn ghost" type="button" id="breathe-stop">Stop</button>
           </div>
         </div>
       </div>

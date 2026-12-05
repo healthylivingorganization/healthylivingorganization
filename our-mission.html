@@ -17,6 +17,7 @@
   <meta name="twitter:description" content="The mission of the Healthy Living Organization (HLO): empower individuals and communities to live healthier, happier lives through education, support, and access to wellness resources.">
   <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
   <link rel="stylesheet" href="assets/styles.css">
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(!hloTheme&&window.matchMedia("(prefers-color-scheme: light)").matches){hloTheme="light";}if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -102,6 +103,39 @@
         <div class="btn-row">
           <a class="btn" href="blog.html">Read Our Blog</a>
           <a class="btn green" href="register.html">Get Involved</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="timeline">
+      <div class="wrap">
+        <h2>Our Story So Far</h2>
+        <p class="section-intro">A short timeline of HLO — tap or click any milestone to highlight it, and use the arrows to scroll.</p>
+        <div class="timeline-nav">
+          <button class="timeline-arrow" type="button" id="timeline-prev" aria-label="Earlier milestones">←</button>
+          <button class="timeline-arrow" type="button" id="timeline-next" aria-label="Later milestones">→</button>
+        </div>
+        <div class="timeline-track">
+          <article class="timeline-item is-active" tabindex="0" role="button" aria-pressed="true">
+            <span class="timeline-date">Nov 20, 2019</span>
+            <h3>HLO is organized</h3>
+            <p>Healthy Living Organization, Inc. is organized as a Massachusetts nonprofit corporation, based in Quincy, MA.</p>
+          </article>
+          <article class="timeline-item" tabindex="0" role="button" aria-pressed="false">
+            <span class="timeline-date">Dec 4, 2026</span>
+            <h3>The website launches</h3>
+            <p>The HLO website goes live at healthylivingorganization.pages.dev — free hosting, so donations go to the cause.</p>
+          </article>
+          <article class="timeline-item" tabindex="0" role="button" aria-pressed="false">
+            <span class="timeline-date">Dec 2026</span>
+            <h3>Games, registration &amp; community go live</h3>
+            <p>Brain games, supporter registration, and community ads go live, with a real database behind the site's forms.</p>
+          </article>
+          <article class="timeline-item" tabindex="0" role="button" aria-pressed="false">
+            <span class="timeline-date">Now</span>
+            <h3>The story continues</h3>
+            <p>New projects join as new people do — and the best day hasn't come yet.</p>
+          </article>
         </div>
       </div>
     </section>

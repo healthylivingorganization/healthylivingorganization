@@ -345,13 +345,13 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!reduceMotion) {
     // -- Scroll reveal: sections and cards fade + rise as they enter view.
     var revealEls = document.querySelectorAll(
-      "section.block, .card, .pillar, .post-card, .game-box, .give-box"
+      "section.block, .card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
     );
     revealEls.forEach(function (el) {
       el.classList.add("reveal");
     });
     // Stagger cards inside the same grid so they rise one after another.
-    document.querySelectorAll(".cards, .pillars").forEach(function (grid) {
+    document.querySelectorAll(".cards, .pillars, .picker-grid, .timeline-track").forEach(function (grid) {
       Array.prototype.forEach.call(grid.children, function (child, i) {
         child.style.transitionDelay = (i * 70) + "ms";
       });
@@ -434,4 +434,219 @@ document.addEventListener("DOMContentLoaded", function () {
       }, { passive: true });
     }
   }
+
+  // ---- Round 2: theme toggle, scroll progress, back-to-top, spotlight,
+  // project filter, timeline, picker, numbers count-up. Plain JS, no
+  // libraries. Everything here is skipped or softened when the user
+  // prefers reduced motion.
+  var rootEl = document.documentElement;
+
+  // -- Theme: dark emerald is the default; a stored choice wins, otherwise
+  // the operating system's preference. A tiny inline script in <head>
+  // already applied the same choice before first paint; this re-applies
+  // it (harmless if already set), keeps the toggle button in sync, and
+  // handles clicks.
+  try {
+    var storedTheme = localStorage.getItem("hlo-theme");
+    if (storedTheme === "light") rootEl.setAttribute("data-theme", "light");
+    else if (storedTheme === "dark") rootEl.removeAttribute("data-theme");
+    else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      rootEl.setAttribute("data-theme", "light");
+    }
+  } catch (e) { /* private mode: the default dark theme simply stays */ }
+  function currentTheme() {
+    return rootEl.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+  var themeBtn = null;
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var theme = currentTheme();
+    themeBtn.textContent = theme === "light" ? "☾" : "☀";
+    var label = theme === "light" ? "Switch to dark theme" : "Switch to light theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+  function applyTheme(theme) {
+    if (theme === "light") rootEl.setAttribute("data-theme", "light");
+    else rootEl.removeAttribute("data-theme");
+    try { localStorage.setItem("hlo-theme", theme); } catch (e) {}
+    syncThemeButton();
+  }
+  var navEl = document.querySelector(".site-nav");
+  if (navEl) {
+    themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.className = "theme-toggle";
+    themeBtn.addEventListener("click", function () {
+      applyTheme(currentTheme() === "light" ? "dark" : "light");
+    });
+    navEl.appendChild(themeBtn);
+    syncThemeButton();
+  }
+
+  // -- Scroll progress bar + back-to-top button (created here so no
+  // HTML file needs editing for them).
+  var progressBar = document.createElement("div");
+  progressBar.id = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progressBar);
+  var toTopBtn = document.createElement("button");
+  toTopBtn.id = "to-top";
+  toTopBtn.type = "button";
+  toTopBtn.textContent = "↑";
+  toTopBtn.setAttribute("aria-label", "Back to top");
+  toTopBtn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+  document.body.appendChild(toTopBtn);
+  var chromeTicking = false;
+  function onScrollChrome() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var y = window.scrollY || window.pageYOffset;
+    progressBar.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+    if (y > 600) toTopBtn.classList.add("show");
+    else toTopBtn.classList.remove("show");
+  }
+  window.addEventListener("scroll", function () {
+    if (chromeTicking) return;
+    chromeTicking = true;
+    requestAnimationFrame(function () { onScrollChrome(); chromeTicking = false; });
+  }, { passive: true });
+  onScrollChrome();
+
+  // -- Spotlight glow: a soft light follows the mouse over cards.
+  // (Pointer devices only; touch screens simply never trigger it.)
+  if (window.matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(".card, .pillar, .post-card, .game-box, .give-box, .featured").forEach(function (el) {
+      el.addEventListener("mousemove", function (event) {
+        var rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (event.clientX - rect.left) + "px");
+        el.style.setProperty("--my", (event.clientY - rect.top) + "px");
+      });
+    });
+  }
+
+  // -- Project explorer filter (projects.html only). Cards are matched
+  // by the focus-area pill already printed on each card.
+  var filterRow = document.getElementById("project-filters");
+  if (filterRow) {
+    var filterCount = document.getElementById("filter-count");
+    var projectCards = Array.prototype.slice.call(document.querySelectorAll(".cards .card"));
+    function applyFilter(value) {
+      var shown = 0;
+      projectCards.forEach(function (card) {
+        var pill = card.querySelector(".pill");
+        var category = pill ? pill.textContent.trim() : "";
+        if (value === "all" || category === value) {
+          shown++;
+          card.classList.remove("is-hidden");
+          if (!reduceMotion) {
+            card.classList.remove("filter-pop");
+            void card.offsetWidth; // restart the pop animation
+            card.classList.add("filter-pop");
+          }
+        } else {
+          card.classList.add("is-hidden");
+          card.classList.remove("filter-pop");
+        }
+      });
+      if (filterCount) {
+        filterCount.textContent = "Showing " + shown + " of " + projectCards.length + " projects";
+      }
+    }
+    filterRow.querySelectorAll(".filter-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        filterRow.querySelectorAll(".filter-chip").forEach(function (c) {
+          c.classList.remove("active");
+          c.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
+        applyFilter(chip.getAttribute("data-filter"));
+      });
+    });
+  }
+
+  // -- Interactive timeline (our-mission.html only). Clicking (or
+  // pressing Enter/Space on) a milestone marks it active; the arrows
+  // scroll the track on wide screens.
+  var timelineTrack = document.querySelector(".timeline-track");
+  if (timelineTrack) {
+    var timelineItems = Array.prototype.slice.call(timelineTrack.querySelectorAll(".timeline-item"));
+    function activateTimeline(item) {
+      timelineItems.forEach(function (it) {
+        it.classList.remove("is-active");
+        it.setAttribute("aria-pressed", "false");
+      });
+      item.classList.add("is-active");
+      item.setAttribute("aria-pressed", "true");
+    }
+    timelineItems.forEach(function (item) {
+      item.addEventListener("click", function () { activateTimeline(item); });
+      item.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activateTimeline(item);
+        }
+      });
+    });
+    var timelinePrev = document.getElementById("timeline-prev");
+    var timelineNext = document.getElementById("timeline-next");
+    function timelineStep(dir) {
+      var step = timelineItems.length ? timelineItems[0].offsetWidth + 18 : 320;
+      timelineTrack.scrollBy({ left: dir * step, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    if (timelinePrev) timelinePrev.addEventListener("click", function () { timelineStep(-1); });
+    if (timelineNext) timelineNext.addEventListener("click", function () { timelineStep(1); });
+  }
+
+  // -- "I want to…" guided picker (home page only). A brief pressed
+  // state plays, then the link is followed. Without JS the cards are
+  // plain links and work as normal.
+  document.querySelectorAll(".picker-card").forEach(function (card) {
+    card.addEventListener("click", function (event) {
+      event.preventDefault();
+      var href = card.getAttribute("href");
+      card.classList.add("picked");
+      if (reduceMotion) {
+        window.location.href = href;
+      } else {
+        setTimeout(function () { window.location.href = href; }, 180);
+      }
+    });
+  });
+
+  // -- "By the numbers" count-up (home page only). Same pattern as the
+  // goal count-up: animate from 0, restore the exact original text.
+  var statNums = document.querySelectorAll("[data-count]");
+  function animateStat(el) {
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    if (isNaN(target)) return;
+    var original = el.textContent;
+    if (reduceMotion) { el.textContent = original; return; }
+    var start = null;
+    var duration = 1100;
+    function frame(now) {
+      if (start === null) start = now;
+      var progress = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(frame);
+      else el.textContent = original;
+    }
+    requestAnimationFrame(frame);
+  }
+  if (statNums.length && canObserve) {
+    var statObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateStat(entry.target);
+          statObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    statNums.forEach(function (el) { statObserver.observe(el); });
+  }
+  // (Without IntersectionObserver the numbers simply keep their values.)
 });
