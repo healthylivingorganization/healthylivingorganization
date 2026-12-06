@@ -249,7 +249,47 @@
       "page": "internal",
       "status": "planned",
       "title": "Free tax-prep site — first HLO season"
+    },
+    {
+      "check": "QCAP says to check back in January 2027 for next season's scheduling. When QCAP publishes its 2027 dates and income limit, update free-tax-help.html ('check back in January 2027' / 'Late January 2027') with the real schedule.",
+      "date": "2027-01-05",
+      "dateNote": "Watch from Jan 5, 2027: QCAP publishes no exact date; the page quotes QCAP's own 'check back in January 2027'.",
+      "id": "qcap-vita-jan2027",
+      "kind": "watch",
+      "page": "free-tax-help",
+      "status": "planned",
+      "title": "QCAP VITA appointments open (January 2027) — update free-tax-help page"
+    },
+    {
+      "check": "The Transparency page promises an internal financial statement every quarter, the first covering Q4 2026. Confirm the statement was prepared (Treasurer / ledger) and note it; the page's claim is only true if the habit actually happens.",
+      "date": "2027-01-31",
+      "dateNote": "January 31, 2027 is a bot target for the first statement (Q4 ends Dec 31, 2026), not a published deadline.",
+      "id": "quarterly-statement-q4-2026",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "First quarterly financial statement (Q4 2026) prepared"
+    },
+    {
+      "check": "After April 15, 2027 the page's 2026-season dates (VITA opening, April 15 deadline, $89,000 Free File limit, Direct File note) are history. Refresh the page for the 2027 filing season — new IRS Free File limit, new VITA dates — or it reads as last season's guide.",
+      "date": "2027-04-15",
+      "dateNote": "April 15, 2027 is the federal filing deadline for 2026 returns — a fixed external date, verified from the IRS.",
+      "id": "free-tax-help-refresh",
+      "kind": "watch",
+      "page": "free-tax-help",
+      "status": "planned",
+      "title": "Free tax help page refresh after the 2026 filing season ends"
+    },
+    {
+      "check": "Every address, phone, and hour on quincy-resources.html was verified in December 2026. Hours and rules change — re-verify each listing against the organization's own site or a published guide, and update the page's 'checked December 2026' stamp to the new check date.",
+      "date": "2027-06-01",
+      "dateNote": "June 1, 2027 is a bot re-check target (~6 months after the December 2026 verification), not an external deadline. Re-check sooner if a visitor reports an error.",
+      "id": "quincy-resources-recheck",
+      "kind": "watch",
+      "page": "quincy-resources",
+      "status": "planned",
+      "title": "Quincy resources listings re-check (verified December 2026)"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
 }
