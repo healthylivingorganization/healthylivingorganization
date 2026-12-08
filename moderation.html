@@ -50,7 +50,7 @@
       <div class="wrap">
         <p class="eyebrow">Site owner</p>
         <h1>Moderation</h1>
-        <p class="lead">Approve blog posts and community ads, manage supporter accounts, and keep the books.</p>
+        <p class="lead">Approve blog posts and community ads, read messages and suggestions, manage supporter accounts, and keep the books.</p>
       </div>
     </section>
     <section class="block">
@@ -78,6 +78,9 @@
           <h2>Pending fundraisers</h2>
           <p class="small">Approving a fundraiser publishes its campaign page at /fundraise/&lt;slug&gt; right away. The campaign page shows $0 raised until a real donation is recorded.</p>
           <div id="pending-fundraisers" style="margin-bottom: 32px;"></div>
+          <h2>Messages</h2>
+          <p class="small">Messages from the Contact page, including website-improvement suggestions (subject “Website improvement suggestion”). Read-only — reply to the sender by email from the org inbox.</p>
+          <div id="messages-list" style="margin-bottom: 32px;"></div>
           <h2>Supporters</h2>
           <div id="users-list" style="margin-bottom: 32px;"></div>
           <h2>Accounting</h2>
@@ -342,6 +345,23 @@
       });
     }
 
+    function renderMessages(messages) {
+      var container = document.getElementById("messages-list");
+      container.innerHTML = "";
+      if (!messages.length) {
+        container.appendChild(el("p", "No messages yet.", "small"));
+        return;
+      }
+      messages.forEach(function (msg) {
+        var box = el("div", null, "give-box");
+        box.style.marginBottom = "16px";
+        box.appendChild(el("h3", msg.subject));
+        box.appendChild(el("p", msg.message));
+        box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at, "small"));
+        container.appendChild(box);
+      });
+    }
+
     function loadAll() {
       api("/api/admin/pending").then(function (result) {
         if (result.body && result.body.ok) {
@@ -357,6 +377,9 @@
       api("/api/admin/users").then(function (result) {
         if (result.body && result.body.ok) renderUsers(result.body.users || []);
       }).catch(function () { /* users list is secondary; pending items matter most */ });
+      api("/api/admin/messages").then(function (result) {
+        if (result.body && result.body.ok) renderMessages(result.body.messages || []);
+      }).catch(function () { /* messages list is secondary; pending items matter most */ });
       loadLedger();
     }
 

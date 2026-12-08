@@ -81,6 +81,25 @@
           <button class="btn" type="submit">Send message</button>
           <p class="form-msg" role="status"></p>
         </form>
+        <h2 id="suggest-improvement" style="margin-top: 40px;">Suggest an improvement</h2>
+        <p>Spotted something unclear, wrong, or hard to use on our site? Tell us — we read every suggestion.</p>
+        <form class="site-form wide" data-form="contact" method="post">
+          <div class="field">
+            <label for="sg-name">Your name</label>
+            <input type="text" id="sg-name" name="name" required>
+          </div>
+          <div class="field">
+            <label for="sg-email">Email</label>
+            <input type="email" id="sg-email" name="email" required>
+          </div>
+          <input type="hidden" name="subject" value="Website improvement suggestion">
+          <div class="field">
+            <label for="sg-msg">Your suggestion</label>
+            <textarea id="sg-msg" name="message" required placeholder="What should we improve, and on which page?"></textarea>
+          </div>
+          <button class="btn" type="submit">Send suggestion</button>
+          <p class="form-msg" role="status"></p>
+        </form>
       </div>
     </section>
 
