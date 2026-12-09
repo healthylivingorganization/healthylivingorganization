@@ -671,7 +671,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var toTopBtn = document.createElement("button");
   toTopBtn.id = "to-top";
   toTopBtn.type = "button";
-  toTopBtn.textContent = "↑";
+  toTopBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
   toTopBtn.setAttribute("aria-label", "Back to top");
   toTopBtn.addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
