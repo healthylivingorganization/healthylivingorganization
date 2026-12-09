@@ -250,6 +250,14 @@ document.addEventListener("DOMContentLoaded", function () {
               if (result.body.user) localStorage.setItem(HLO_USER_KEY, JSON.stringify(result.body.user));
             } catch (e) { /* private mode: the session simply does not persist */ }
             updateSignedInUI();
+            // If a page sent the user here with ?next=..., send them back
+            // there now that they are signed in (e.g. /finance/). Only
+            // same-site relative paths are accepted.
+            var next = null;
+            try { next = new URLSearchParams(window.location.search).get("next"); } catch (e) {}
+            if (next && next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") === -1) {
+              window.location.href = next;
+            }
           }
           form.reset();
         })

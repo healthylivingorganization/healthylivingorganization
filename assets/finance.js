@@ -20,11 +20,18 @@
     try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
   }
 
+  // Sign-in URL that remembers where to return after login, so the
+  // sign-in page can send the user back to the finance page they came from.
+  function signinUrl() {
+    var here = window.location.pathname + window.location.search;
+    return "../signin?next=" + encodeURIComponent(here);
+  }
+
   // Redirects to sign-in when there is no token. Returns the token otherwise.
   function requireAuth() {
     var token = getToken();
     if (!token) {
-      window.location.href = "../signin";
+      window.location.href = signinUrl();
       return null;
     }
     return token;
@@ -45,7 +52,7 @@
     try { data = await res.json(); } catch (e) { /* non-JSON (e.g. export) */ }
     if (res.status === 401) {
       try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-      window.location.href = "../signin";
+      window.location.href = signinUrl();
       throw new Error("Signed out — please sign in again.");
     }
     if (!res.ok || (data && data.ok === false)) {
@@ -60,7 +67,7 @@
     var token = getToken();
     var res = await fetch(path, { headers: { "Authorization": "Bearer " + token } });
     if (res.status === 401) {
-      window.location.href = "../signin";
+      window.location.href = signinUrl();
       throw new Error("Signed out — please sign in again.");
     }
     if (!res.ok) throw new Error("Download failed (" + res.status + ")");
