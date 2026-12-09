@@ -83,9 +83,15 @@
             <input type="text" id="note" maxlength="500" placeholder="Optional note">
           </div>
           <div class="field">
-            <label for="photo">Receipt / invoice photo (optional, photos only — not PDFs)</label>
-            <input type="file" id="photo" accept="image/*" capture="environment">
-            <p class="small">The photo is stored only on this device (in your browser) and is never uploaded. If you clear browser data or lose this device, the photo is gone — the numbers you save are kept on our server.</p>
+            <label>Receipt / invoice photo (optional, photos only — not PDFs)</label>
+            <div class="fin-photo-btns">
+              <button class="btn" type="button" id="photo-take-btn">Take a photo</button>
+              <button class="btn ghost" type="button" id="photo-choose-btn">Choose from files</button>
+            </div>
+            <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
+            <input type="file" id="photo" accept="image/*" hidden>
+            <p class="small">Take a photo with your camera, or choose an existing photo or file from this device. The photo is stored only on this device (in your browser) and is never uploaded. If you clear browser data or lose this device, the photo is gone — the numbers you save are kept on our server.</p>
+            <p class="small">No photo? No problem — just fill in the amount, date, and vendor above and press Save. Typing it in by hand always works, with or without a photo.</p>
             <div id="photo-preview"></div>
           </div>
           <div class="field">
@@ -157,6 +163,9 @@
       var scanBtn = document.getElementById("scan-btn");
       var scanMsg = document.getElementById("scan-msg");
       var photoInput = document.getElementById("photo");
+      var photoCameraInput = document.getElementById("photo-camera");
+      document.getElementById("photo-take-btn").addEventListener("click", function () { photoCameraInput.click(); });
+      document.getElementById("photo-choose-btn").addEventListener("click", function () { photoInput.click(); });
       var preview = document.getElementById("photo-preview");
       var photoFile = null;
       var existingPhotoId = null;
@@ -194,8 +203,8 @@
       }
       syncKindPills();
 
-      photoInput.addEventListener("change", function () {
-        photoFile = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
+      function onPhotoPicked(file) {
+        photoFile = file || null;
         scanBtn.disabled = !photoFile;
         preview.innerHTML = "";
         if (photoFile) {
@@ -205,6 +214,15 @@
           img.src = URL.createObjectURL(photoFile);
           preview.appendChild(img);
         }
+        // Clear both inputs so picking the same photo twice still fires.
+        photoInput.value = "";
+        photoCameraInput.value = "";
+      }
+      photoInput.addEventListener("change", function () {
+        onPhotoPicked(photoInput.files && photoInput.files[0] ? photoInput.files[0] : null);
+      });
+      photoCameraInput.addEventListener("change", function () {
+        onPhotoPicked(photoCameraInput.files && photoCameraInput.files[0] ? photoCameraInput.files[0] : null);
       });
 
       scanBtn.addEventListener("click", async function () {
