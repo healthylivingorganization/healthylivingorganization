@@ -290,6 +290,36 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .btn.green:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 8px 20px rgba(20, 104, 74, 0.35); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
+/* ---------- Home page "Spread the word": variant C share buttons (Dec 2026)
+   Hero button + ghost pills. Scoped to #spread-the-word so the fundraise
+   page's .share-row is untouched. The section is a white band (.block.alt),
+   so the ghost pills use dark green text with brand-coloured icons — white
+   text would vanish on white (the old .btn.ghost trap). The section stays
+   white in the light theme too, so this works in both themes. */
+#spread-the-word .share-row { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+#spread-the-word .share-row .btn { display: inline-flex; align-items: center; gap: 8px; }
+#spread-the-word .share-row .btn svg { width: 18px; height: 18px; flex: none; }
+#spread-the-word .btn.hero-share {
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  font-size: 1.05rem; padding: 15px 28px;
+  box-shadow: 0 8px 26px rgba(20, 104, 74, 0.45);
+}
+#spread-the-word .btn.hero-share:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 12px 32px rgba(20, 104, 74, 0.5); }
+#spread-the-word .btn.ghost-share {
+  background: transparent; color: var(--green-800);
+  border: 2px solid var(--green-600); box-shadow: none;
+  padding: 11px 18px; font-size: 0.95rem;
+}
+#spread-the-word .btn.ghost-share:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); box-shadow: none; }
+#spread-the-word .btn.ghost-share.link svg { color: var(--green-600); }
+#spread-the-word .btn.ghost-share.fb svg { color: #1877f2; }
+#spread-the-word .btn.ghost-share.x svg { color: #000; }
+#spread-the-word .btn.ghost-share.wa svg { color: #1faa55; }
+#spread-the-word .btn.ghost-share.mail svg { color: var(--orange); }
+@media (max-width: 400px) {
+  #spread-the-word .share-row .btn { justify-content: center; }
+}
+
 /* ---------- Cards ---------- */
 .cards {
   display: grid;
