@@ -30,6 +30,8 @@ export function computeBadges(balance) {
 // anything with a dollar price, never cash, never a gift card) ---
 // Fulfilment is manual / admin-approved for now: redeeming records the
 // request; a human at HLO follows up. No automation is invented here.
+// `benefit` is the plain-language "what you just got and what happens
+// next" shown in the popup right after a successful redeem.
 export const PERKS = {
   "early-access": {
     cost: 50,
@@ -37,6 +39,9 @@ export const PERKS = {
     description:
       "A new Cuentas Claras lesson, or a new brain game, a week before it opens to everyone. " +
       "We will email you when your early access is ready — the content becomes free for all a week later.",
+    benefit:
+      "You get the next new Cuentas Claras lesson, or the next new brain game, a week before it opens to everyone. " +
+      "We will email you when it is ready. A week later it becomes free for all.",
   },
   "fundraiser-shout-out": {
     cost: 100,
@@ -45,6 +50,9 @@ export const PERKS = {
       "Your fundraiser is featured in the home page Community slot for one week. " +
       "The listing is still approved by a moderator first, exactly like community ads are today. " +
       "We will email you to arrange it.",
+    benefit:
+      "Your fundraiser will be featured in the home page Community slot for one week, after a moderator approves it — " +
+      "the same quick check as community ads. We will email you to arrange it. Tell us which fundraiser when we write back.",
   },
   "workshop-priority": {
     cost: 25,
@@ -52,8 +60,96 @@ export const PERKS = {
     description:
       "First seats when HLO runs a free workshop. The workshop is free anyway — points buy priority, not the seat. " +
       "We will email you when the next workshop opens.",
+    benefit:
+      "You are first in line for a seat at the next free HLO workshop. The workshop itself is free — " +
+      "your points bought priority, not the seat. We will email you when the next workshop opens. " +
+      "Show the code below at the door if we ask for it.",
   },
 };
+
+// --- Redemption codes (venue proof for a redeemed perk) --------------------
+// A code is 20 characters from the Crockford base-32 alphabet (no I, L,
+// O or U, so a code read out loud cannot be confused). 32^20 is about
+// 2^100 — far too many to guess. Codes are single-use: the venue marks
+// one used, and it can never be used again. Codes are NOT money and do
+// not change the points rules; they only prove a perk was redeemed.
+export const REDEMPTION_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+export const REDEMPTION_CODE_LENGTH = 20;
+
+export function newRedemptionCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(REDEMPTION_CODE_LENGTH));
+  let code = "";
+  for (let i = 0; i < bytes.length; i++) {
+    code += REDEMPTION_CODE_ALPHABET[bytes[i] % REDEMPTION_CODE_ALPHABET.length];
+  }
+  return code;
+}
+
+// Tidy a code typed or scanned by a venue: upper-case, no spaces/hyphens.
+export function normalizeRedemptionCode(value) {
+  if (typeof value !== "string") return "";
+  return value.toUpperCase().replace(/[\s-]/g, "").slice(0, 64);
+}
+
+// Insert one redemption row. Returns { ok: true, code } or
+// { ok: false, missingTable: true } when the points_redemptions table
+// has not been created yet (the migration is applied separately), or
+// { ok: false, duplicate: true } when the code already exists (retry
+// with a fresh code — with 2^100 codes this should never happen).
+export async function insertRedemption(db, { supporterId, perk, pointsSpent, eventRef }) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = newRedemptionCode();
+    try {
+      await db
+        .prepare(
+          "INSERT INTO points_redemptions (code, supporter_id, perk, points_spent, event_ref, status) " +
+            "VALUES (?, ?, ?, ?, ?, 'issued')"
+        )
+        .bind(code, supporterId, perk, pointsSpent, eventRef)
+        .run();
+      return { ok: true, code };
+    } catch (e) {
+      const message = String((e && e.message) || e);
+      if (message.includes("no such table")) return { ok: false, missingTable: true };
+      if (message.includes("UNIQUE")) continue;
+      throw e;
+    }
+  }
+  return { ok: false, duplicate: true };
+}
+
+// Look one code up. Returns the row or null; { missingTable: true }
+// when the table does not exist yet.
+export async function findRedemption(db, code) {
+  try {
+    const row = await db
+      .prepare(
+        "SELECT code, supporter_id, perk, points_spent, status, issued_at, redeemed_at, redeemed_by " +
+          "FROM points_redemptions WHERE code = ?"
+      )
+      .bind(code)
+      .first();
+    return row || null;
+  } catch (e) {
+    if (String((e && e.message) || e).includes("no such table")) return { missingTable: true };
+    throw e;
+  }
+}
+
+// Mark a code used — exactly once. The UPDATE only touches rows that
+// are still 'issued', so two venues marking the same code at the same
+// moment can only ever succeed once: the second update changes 0 rows.
+export async function markRedemptionUsed(db, code, redeemedBy) {
+  const result = await db
+    .prepare(
+      "UPDATE points_redemptions SET status = 'used', redeemed_at = datetime('now'), redeemed_by = ? " +
+        "WHERE code = ? AND status = 'issued'"
+    )
+    .bind(redeemedBy || null, code)
+    .run();
+  const changed = result && result.meta ? result.meta.changes : 0;
+  return changed === 1;
+}
 
 // --- Dates (UTC day, matching SQLite datetime('now')) ---
 export function todayUtc() {

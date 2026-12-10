@@ -69,7 +69,7 @@
           <div id="points-badges"></div>
 
           <h2>Spend your points</h2>
-          <p class="small">Spending is recorded right away, and HLO follows up with you by email to arrange the perk. Redemption is manual for now — nothing happens automatically yet. Spent points are not refunded except by the site owner.</p>
+          <p class="small">Spending is recorded right away, and HLO follows up with you by email to arrange the perk. Redemption is manual for now — nothing happens automatically yet. Spent points are not refunded except by the site owner. After you spend points, a popup tells you what you got and shows a code to show at the venue — the code works once.</p>
           <div id="points-perks"></div>
           <p class="form-msg" id="points-redeem-msg" role="status" style="display: none;"></p>
 
@@ -136,6 +136,15 @@
     </div>
   </footer>
 
+  <div id="points-modal-overlay" class="points-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="points-modal-title">
+    <div class="points-modal">
+      <h3 id="points-modal-title"></h3>
+      <div id="points-modal-body"></div>
+      <p><button id="points-modal-close" class="btn green" type="button">Close</button></p>
+    </div>
+  </div>
+
+  <script src="assets/qr.js"></script>
   <script src="assets/main.js"></script>
   <script>
   // Smile Points page logic (self-contained; plain vanilla JS).
@@ -152,6 +161,75 @@
       { key: "early-access", cost: 50, name: "Early access", desc: "A new Cuentas Claras lesson, or a new brain game, a week before it opens to everyone." },
       { key: "fundraiser-shout-out", cost: 100, name: "Fundraiser shout-out", desc: "Your fundraiser is featured in the home page Community slot for one week. The listing is still approved by a moderator first." }
     ];
+
+    // --- Popup (modal) ------------------------------------------------------
+    // One small popup for everything after a redeem click: what you got,
+    // the not-enough-points note, or the venue code. Plain language,
+    // keyboard-friendly (Esc closes it, focus returns to the button).
+    var modalOverlay = document.getElementById("points-modal-overlay");
+    var modalTitle = document.getElementById("points-modal-title");
+    var modalBody = document.getElementById("points-modal-body");
+    var modalClose = document.getElementById("points-modal-close");
+    var modalReturnFocus = null;
+    function openModal(title, returnFocus) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = "";
+      modalOverlay.style.display = "flex";
+      modalReturnFocus = returnFocus || null;
+      modalClose.focus();
+    }
+    function closeModal() {
+      modalOverlay.style.display = "none";
+      if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+      modalReturnFocus = null;
+    }
+    modalClose.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", function (event) {
+      if (event.target === modalOverlay) closeModal();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modalOverlay.style.display !== "none") closeModal();
+    });
+    function modalLine(text, cls) {
+      var p = el("p", text, cls);
+      modalBody.appendChild(p);
+      return p;
+    }
+
+    // "Not enough points" popup — real numbers, no server call needed
+    // (and the same popup when the server says so, e.g. after a race).
+    function showNotEnough(perk, have, need) {
+      openModal("Not enough points yet");
+      modalLine("You have " + have + " Smile Points, and " + perk.name + " needs " + need + ".");
+      modalLine("You are " + (need - have) + " points short.");
+      modalLine("Finish a brain game to earn 5 points (up to 15 a day), or join a workshop to learn more ways to earn.", "small");
+    }
+
+    // Success popup — what the supporter just got, what happens next,
+    // the new balance, and the single-use venue code (QR + plain text).
+    function showRedeemed(perk, body) {
+      openModal("Done — " + perk.name);
+      modalLine(body.benefit || ("You used " + body.spent + " Smile Points for " + perk.name + "."));
+      modalLine("Your balance is now " + body.balance + " Smile Points.");
+      if (body.code && body.verify_url) {
+        modalLine("Show this code at the venue. It works once — after it is used, it stops working.", "small");
+        var qrWrap = el("div", null, "points-qr");
+        try {
+          if (window.hloQRCodeSVG) qrWrap.innerHTML = window.hloQRCodeSVG(body.verify_url);
+        } catch (e) {
+          qrWrap.textContent = "";
+        }
+        modalBody.appendChild(qrWrap);
+        var codeLine = el("p", null, "small");
+        codeLine.appendChild(document.createTextNode("Code (if there is no scanner): "));
+        var codeStrong = el("strong", body.code);
+        codeStrong.style.letterSpacing = "0.08em";
+        codeLine.appendChild(codeStrong);
+        modalBody.appendChild(codeLine);
+      } else {
+        modalLine("Venue codes are not switched on yet, so there is no code to show this time. Your redemption is still recorded, and HLO will follow up with you by email, as before.", "small");
+      }
+    }
 
     function token() {
       try { return localStorage.getItem("hlo-token"); } catch (e) { return null; }
@@ -190,11 +268,17 @@
         box.appendChild(el("p", perk.desc));
         var btn = el("button", "Use " + perk.cost + " points", "btn green");
         btn.type = "button";
-        btn.disabled = data.balance < perk.cost;
+        // The button stays clickable even when the balance is short:
+        // clicking it shows a small popup with the real numbers instead
+        // of silently doing nothing (Nikita's Dec 10 feedback).
         if (data.balance < perk.cost) {
           box.appendChild(el("p", "You need " + perk.cost + " points — you have " + data.balance + ".", "small"));
         }
         btn.addEventListener("click", function () {
+          if (data.balance < perk.cost) {
+            showNotEnough(perk, data.balance, perk.cost);
+            return;
+          }
           btn.disabled = true;
           redeemMsg.textContent = "Working…";
           redeemMsg.style.display = "block";
@@ -202,9 +286,20 @@
             method: "POST",
             headers: apiHeaders(),
             body: JSON.stringify({ perk: perk.key })
-          }).then(function (r) { return r.json(); }).then(function (body) {
+          }).then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); }).then(function (res) {
+            var body = res.body || {};
             if (body && body.ok) {
-              redeemMsg.textContent = body.message || "Done.";
+              redeemMsg.style.display = "none";
+              // Re-fetch the balance from the server (never just subtract
+              // locally) and refresh the header chip at once — no reload.
+              loadBalance();
+              if (window.hloRefreshPointsChip) window.hloRefreshPointsChip(true);
+              showRedeemed(perk, body);
+            } else if (res.status === 409 && typeof body.balance === "number" && typeof body.cost === "number") {
+              // Balance moved since the page loaded (or the same perk was
+              // already redeemed today): show the real numbers.
+              redeemMsg.style.display = "none";
+              showNotEnough(perk, body.balance, body.cost);
               loadBalance();
             } else {
               redeemMsg.textContent = (body && body.error) || "Something went wrong.";
