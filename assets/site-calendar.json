@@ -133,7 +133,7 @@
     {
       "check": "Check the December IRS posting. Report the answer to Nikita either way. This decides whether the org has a filing gap to fix.",
       "date": "2026-12-10",
-      "doneNote": "Checked Dec 10, 2026: the December IRS posting has NOT published yet — Form 990-N data still Nov 9, 2026, Auto-Revocation List still Nov 11, 2026, Pub 78 still Nov 11, 2026. HLO is still listed exempt in the current BMF extract (TAX_PERIOD 202306, STATUS 01) and is NOT on the revocation list as published; TaxExemptWorld (updated Nov 21) still shows latest e-Postcard tax year 2022. The question — was the TY2026 990-N filed by Nov 15, 2026? — is still unanswered. Re-check when the December posting lands (expected mid-December).",
+      "doneNote": "Checked Dec 10, 2026: the December IRS posting has NOT published yet — Form 990-N data still Nov 9, 2026, Auto-Revocation List still Nov 11, 2026, Pub 78 still Nov 11, 2026. HLO is still listed exempt in the current BMF extract (TAX_PERIOD 202306, STATUS 01) and is NOT on the revocation list as published; TaxExemptWorld (updated Nov 21) still shows latest e-Postcard tax year 2022. A same-day TEOS check (08:33 EST, hidden_files/irs-teos-verification-2026-12-10.md) agrees: Pub 78 listed, deductibility PC, no auto-revocation entry, 990-N filings stop at TY2022 — none shown for TY2023/2024/2025. The question — was the TY2026 990-N filed by Nov 15, 2026? — is still unanswered. Re-check when the December posting lands (expected mid-December).",
       "id": "irs-status-check-dec10",
       "kind": "check",
       "page": "internal",
@@ -141,9 +141,9 @@
       "title": "IRS posting check: was the 990-N for the year ending June 30, 2026 filed by Nov 15, 2026?"
     },
     {
-      "check": "Is the application in files/Rockland-Trust-Application-Draft.md actually submitted? A prepared draft is not a submission.",
-      "date": "2027-01-05",
-      "dateNote": "Target: 'early January 2027' — no exact funder deadline published; the 2026 deadline (Oct 16, 2026) has passed and applications are now reviewed for 2027 funding.",
+      "check": "Is the application in files/Rockland-Trust-Application-Draft.md actually submitted? A prepared draft is not a submission. DO NOT SUBMIT until bank account exists, 990 status confirmed, and Nikita approves.",
+      "date": "2027-01-01",
+      "dateNote": "Verified Dec 10, 2026 (grants watchdog, hidden_files/grants-pipeline-tracker-2026-12-10.md): 2027 cycle opens Jan 1, 2027, rolling, decisions 6–12 weeks. Draft ready ($5,000 ask, Cuentas Claras).",
       "id": "grant-rockland",
       "kind": "deadline",
       "page": "internal",
@@ -187,6 +187,73 @@
       "page": "internal",
       "status": "planned",
       "title": "Boston Foundation Safety Net next round — watch tbf.org"
+    },
+    {
+      "check": "Platform reopens ~Jan 21, 2027 — re-verify on the funder's page. Nikita must pick the angle first (foundation prioritizes low-income youth/young adults, not moms in their 30s). Draft ready ($12,000 youth-angle ask). DO NOT SUBMIT until bank + 990 + platform reopened + Nikita's approval. One proposal per 12 months.",
+      "date": "2027-01-21",
+      "dateNote": "Verified Dec 10, 2026 (grants watchdog): reopens ~Jan 21, 2027 — re-verify the exact date. Quincy named on the Greater Boston eligibility list; decisions 8–12 weeks.",
+      "id": "grant-liberty-mutual",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Liberty Mutual Foundation Discretionary Fund reopens (~Jan 21, 2027)"
+    },
+    {
+      "check": "TJX LOI portal reopens Feb 1, 2027 (open through Oct 31, 2027) — ONLY if Nikita picks the youth (16–24) workforce-readiness angle. Nondiscrimination policy was approved by Nikita Dec 10, 2026 as drafted but still needs board adoption and posting on the site before any LOI.",
+      "date": "2027-02-01",
+      "dateNote": "Verified Dec 10, 2026 (grants watchdog): conditional target — Cuentas Claras as-is and scholarships do NOT qualify; only a new youth workforce-readiness track does.",
+      "id": "grant-tjx",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "TJX Foundation LOI portal reopens (Feb 1, 2027) — youth track only"
+    },
+    {
+      "check": "Is the application actually submitted? Deadlines Feb 2, May 4, Sep 7, Nov 2, 2027; decisions ~1 month after each deadline. Feb 2 is the first shot. Draft ready ($7,500 capacity building). DO NOT SUBMIT until bank + 990 + Nikita's approval. No salaries/operating costs.",
+      "date": "2027-02-02",
+      "dateNote": "Verified Dec 10, 2026 (grants watchdog): Catalyst Fund deadlines Feb 2 / May 4 / Sep 7 / Nov 2, 2027; portal open and accepting; guidelines revised for 2027.",
+      "id": "grant-bcbs-catalyst",
+      "kind": "deadline",
+      "page": "internal",
+      "status": "planned",
+      "title": "BCBS MA Foundation Catalyst Fund deadline ($7,500)"
+    },
+    {
+      "check": "Is the application actually submitted? Realistic first round is May 4, 2027 (decided ~Sep 2027); Feb 2 is too soon (bank + 990 + no track record). One application per organization per calendar year — May 4 is HLO's ONLY 2027 shot. Draft ready ($20,000 programmatic ask) — REVISE after the spring 2027 info session (watch the FAQ page; no bookable Calendly session exists). DO NOT SUBMIT until bank + 990 + info session + track record + Nikita's approval.",
+      "date": "2027-05-04",
+      "dateNote": "Verified Dec 10, 2026 (grants watchdog, hidden_files/amelia-peabody-deadlines-verified-2026-12-10.md): 2027 cycles Feb 2 / May 4 / Sep 7. Prefers programs primarily outside Greater Boston (Quincy is inside it) — a headwind.",
+      "id": "grant-amelia-peabody",
+      "kind": "deadline",
+      "page": "internal",
+      "status": "planned",
+      "title": "Amelia Peabody Foundation 2nd cycle deadline ($20,000)"
+    },
+    {
+      "check": "LOI email welcome anytime; by invitation only, site visit expected. Draft ready ($5,000 operating support). DO NOT SEND until bank + 990 + Nikita's approval.",
+      "date": null,
+      "id": "grant-forest-foundation",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Forest Foundation Regional Grants LOI (anytime)"
+    },
+    {
+      "check": "Entry is the online eligibility quiz, then a brief LOI (no attachments). One LOI per org per year — pick one program (recommended: Cuentas Claras, education lane, $5,000). Draft ready. DO NOT SUBMIT until bank + 990 + Nikita takes the quiz and approves the text.",
+      "date": null,
+      "id": "grant-highland-street",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Highland Street Foundation LOI (anytime, quiz first)"
+    },
+    {
+      "check": "Invitation only — no formal application process and no form. The only stated route is an introductory email to charitable.foundation@arbella.com (verified current Dec 10, 2026). Intro email draft ready ($1,500 ask for printed bilingual guides). DO NOT SEND until bank + 990 + Nikita's approval.",
+      "date": null,
+      "id": "grant-arbella",
+      "kind": "watch",
+      "page": "internal",
+      "status": "planned",
+      "title": "Arbella Insurance Foundation intro email (invitation only)"
     },
     {
       "check": "DEFERRED by Nikita, Dec 5, 2026: no custom domain, keep the free address. Do not apply. Revisit only if a domain is ever bought.",
