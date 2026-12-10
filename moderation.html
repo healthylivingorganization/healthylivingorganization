@@ -83,6 +83,16 @@
           <div id="messages-list" style="margin-bottom: 32px;"></div>
           <h2>Supporters</h2>
           <div id="users-list" style="margin-bottom: 32px;"></div>
+          <h2>Smile Points</h2>
+          <p class="small">Look up a supporter by email or account number to see their Smile Points balance and history, and grant or revoke points with a reason. Every adjustment is recorded with your email; nothing is ever deleted — a mistaken award is fixed with a negative row. Points are not money and have no cash value.</p>
+          <form class="site-form" id="points-lookup-form" method="post" style="margin-bottom: 16px;">
+            <div class="field">
+              <label for="points-lookup">Supporter email or account number</label>
+              <input id="points-lookup" name="lookup" type="text" maxlength="254" placeholder="e.g. name@example.org or 4" required>
+            </div>
+            <button class="btn green" type="submit">Look up points</button>
+          </form>
+          <div id="points-result" style="margin-bottom: 32px;"></div>
           <h2>Accounting</h2>
           <p class="small">Every real dollar in or out is one row in the ledger. Amounts are stored in cents; the ledger starts empty.</p>
           <div id="ledger-totals" style="margin-bottom: 16px;"></div>
@@ -383,6 +393,118 @@
       }).catch(function () { /* messages list is secondary; pending items matter most */ });
       loadLedger();
     }
+
+    // --- Smile Points -------------------------------------------------------
+    // Look up one supporter, show balance + history, grant or revoke.
+    // All text rendered with textContent, never innerHTML.
+    var pointsSupporterId = null;
+
+    function renderPoints(data) {
+      var container = document.getElementById("points-result");
+      container.innerHTML = "";
+      pointsSupporterId = data.supporter.id;
+      var box = el("div", null, "give-box");
+      box.style.marginBottom = "16px";
+      box.appendChild(el("h3", data.supporter.name + " — " + data.balance + " Smile Points"));
+      box.appendChild(el("p", data.supporter.email + " · account #" + data.supporter.id + " · joined " + data.supporter.created_at, "small"));
+      var badges = data.badges.filter(function (b) { return b.earned; }).map(function (b) { return b.name; });
+      box.appendChild(el("p", badges.length ? "Badges: " + badges.join(", ") : "No badges yet.", "small"));
+      if (!data.events.length) {
+        box.appendChild(el("p", "No points activity yet.", "small"));
+      } else {
+        data.events.forEach(function (ev) {
+          var sign = ev.delta > 0 ? "+" : "";
+          box.appendChild(el("p",
+            sign + ev.delta + " — " + ev.note + " · " + ev.created_at +
+            (ev.created_by ? " · by " + ev.created_by : ""), "small"));
+        });
+      }
+      container.appendChild(box);
+
+      var form = document.createElement("form");
+      form.className = "site-form";
+      form.method = "post";
+      var deltaField = document.createElement("div");
+      deltaField.className = "field";
+      var deltaLabel = el("label", "Points to grant or revoke (whole number; positive grants, negative revokes)");
+      deltaLabel.setAttribute("for", "points-delta");
+      var deltaInput = document.createElement("input");
+      deltaInput.id = "points-delta";
+      deltaInput.name = "delta";
+      deltaInput.type = "number";
+      deltaInput.step = "1";
+      deltaInput.required = true;
+      deltaInput.placeholder = "e.g. 30 or -20";
+      deltaField.appendChild(deltaLabel);
+      deltaField.appendChild(deltaInput);
+      form.appendChild(deltaField);
+      var noteField = document.createElement("div");
+      noteField.className = "field";
+      var noteLabel = el("label", "Reason (shown to the supporter)");
+      noteLabel.setAttribute("for", "points-note");
+      var noteInput = document.createElement("input");
+      noteInput.id = "points-note";
+      noteInput.name = "note";
+      noteInput.type = "text";
+      noteInput.maxLength = 200;
+      noteInput.placeholder = "e.g. Attended the December workshop";
+      noteField.appendChild(noteLabel);
+      noteField.appendChild(noteInput);
+      form.appendChild(noteField);
+      var btn = el("button", "Adjust points", "btn green");
+      btn.type = "submit";
+      form.appendChild(btn);
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var delta = parseInt(deltaInput.value, 10);
+        if (!Number.isInteger(delta) || delta === 0) {
+          showStatus("Please enter a whole number of points, not zero.");
+          return;
+        }
+        btn.disabled = true;
+        showStatus("Working…");
+        api("/api/admin/points/adjust", {
+          method: "POST",
+          body: JSON.stringify({ supporter_id: pointsSupporterId, delta: delta, note: noteInput.value })
+        }).then(function (result) {
+          if (result.body && result.body.ok) {
+            showStatus(result.body.message || "Points adjusted.");
+            lookupPoints(pointsSupporterId);
+          } else {
+            showStatus((result.body && result.body.error) || "Something went wrong.");
+            btn.disabled = false;
+          }
+        }).catch(function () {
+          showStatus("Something went wrong. Please try again.");
+          btn.disabled = false;
+        });
+      });
+      container.appendChild(form);
+    }
+
+    function lookupPoints(query) {
+      showStatus("Working…");
+      var path = /^\d+$/.test(String(query).trim())
+        ? "/api/admin/points?supporter_id=" + encodeURIComponent(String(query).trim())
+        : "/api/admin/points?email=" + encodeURIComponent(String(query).trim());
+      api(path).then(function (result) {
+        if (result.body && result.body.ok) {
+          showStatus("Found " + result.body.supporter.name + " (" + result.body.supporter.email + ").");
+          renderPoints(result.body);
+        } else {
+          document.getElementById("points-result").innerHTML = "";
+          pointsSupporterId = null;
+          showStatus((result.body && result.body.error) || "Could not find that supporter.");
+        }
+      }).catch(function () {
+        showStatus("Could not look up points. Please try again.");
+      });
+    }
+
+    document.getElementById("points-lookup-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      lookupPoints(document.getElementById("points-lookup").value);
+    });
 
     // --- Accounting ledger -------------------------------------------------
     // Amounts are stored in cents; the form takes dollars and converts.

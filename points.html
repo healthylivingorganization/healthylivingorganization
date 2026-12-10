@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smile Points — Healthy Living Organization (HLO)</title>
+  <meta name="description" content="Smile Points are HLO's thank-you to supporters: earn points by joining and playing brain games, and spend them on early access, fundraiser shout-outs, and workshop priority. Points are not money and have no cash value.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/points.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Smile Points — Healthy Living Organization (HLO)">
+  <meta property="og:description" content="Earn Smile Points by joining HLO and playing brain games, and spend them on early access, fundraiser shout-outs, and workshop priority. Points are not money and have no cash value.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/points.html">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Smile Points — Healthy Living Organization (HLO)">
+  <meta name="twitter:description" content="Earn Smile Points by joining HLO and playing brain games, and spend them on early access, fundraiser shout-outs, and workshop priority. Points are not money and have no cash value.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun">
+        <span>
+          <span class="brand-name">Healthy Living Organization</span><br>
+          <span class="brand-tag">Smile for the best today is the good day!</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="our-mission.html">Our Mission</a>
+        <a href="projects.html">Explore Projects</a>
+        <a href="blog.html">Blog</a>
+        <a href="donate.html" class="donate-btn">Donate</a>
+        <a href="games.html">Brain Games</a>
+        <a href="register.html">Register</a>
+        <a href="signin.html">Sign In</a>
+        <a href="projects.html#propose" class="launch-btn">Launch Health Initiative</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">A thank-you, not money</p>
+        <h1>Smile Points</h1>
+        <p class="lead">Smile Points are our way of saying thank you for being part of HLO. Earn them by joining and by playing brain games, and spend them on early access, shout-outs, and workshop priority.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="form-msg" id="points-status" role="status">Checking your session…</p>
+
+        <div id="points-signed-out" style="display: none;">
+          <p>Smile Points belong to signed-in supporters. <a href="signin.html">Sign in</a> to see your balance — or <a href="register.html">create an account</a> and start with 50 Smile Points, our welcome thank-you.</p>
+        </div>
+
+        <div id="points-content" style="display: none;">
+          <h2>Your balance</h2>
+          <p style="font-size: 1.6rem; font-weight: 700;"><span id="points-balance">…</span> Smile Points</p>
+
+          <h2>Your badges</h2>
+          <div id="points-badges"></div>
+
+          <h2>Spend your points</h2>
+          <p class="small">Spending is recorded right away, and HLO follows up with you by email to arrange the perk. Redemption is manual for now — nothing happens automatically yet. Spent points are not refunded except by the site owner.</p>
+          <div id="points-perks"></div>
+          <p class="form-msg" id="points-redeem-msg" role="status" style="display: none;"></p>
+
+          <h2>Recent activity</h2>
+          <div id="points-events"></div>
+        </div>
+
+        <h2>How to earn</h2>
+        <ul>
+          <li><strong>Join HLO — 50 points, once.</strong> A new account starts with 50 Smile Points.</li>
+          <li><strong>Finish a brain game — 5 points per game, per day.</strong> At most 15 points a day from games. Only the fact that you finished a game is recorded — never your score.</li>
+        </ul>
+        <p class="small">More ways to earn are coming later. Points are never given for anything else in this first version.</p>
+
+        <h2>How it works</h2>
+        <p>Smile Points are not money. They have no cash value, they cannot be transferred to another supporter, they cannot be cashed out, sold, or turned into a gift card, and they are not property. Points can only be used here, on this site, for the perks listed above. HLO may change the ways to earn, change the perks, or end the program, with notice. Points never expire in this first version.</p>
+        <p class="small">Questions? Write to <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h3>About HLO</h3>
+        <ul>
+          <li><a href="our-mission.html">Our Mission</a></li>
+          <li><a href="patents.html">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="leadership.html">Leadership &amp; Team</a></li>
+          <li><a href="giving-guarantee.html">Giving Guarantee</a></li>
+          <li><a href="nondiscrimination.html">Nondiscrimination</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Services &amp; Programs</h3>
+        <ul>
+          <li><a href="services/alternative-health.html">Alternative Health Teachings</a></li>
+          <li><a href="services/law-clinic.html">Pro-Bono Law Clinic</a></li>
+          <li><a href="services/law-clinic.html#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="services/senior-care.html">Senior Long-Term Care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Franchise &amp; Partners</h3>
+        <ul>
+          <li><a href="franchise.html">Mobile Sauna Franchise</a></li>
+          <li><a href="vendors.html">Vendor Support</a></li>
+          <li><a href="corporate-wellness.html">Corporate Wellness</a></li>
+          <li><a href="partners.html">Community Partnerships</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>
+        <p>Phone: (781) 654-5522</p>
+        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>
+        <p><a href="contact.html">Contact us</a> &middot; <a href="sauna.html">Mobile Sauna Shop</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p><a href="blog.html">Blog</a> &middot; <a href="press.html">Press</a> &middot; <a href="volunteer.html">Volunteer</a> &middot; <a href="loyal-circle">Loyal Circle</a> &middot; <a href="fundraise">Fundraise</a> &middot; <a href="ai-literacy.html">AI Literacy</a> &middot; <a href="games.html">Games</a> &middot; <a href="donate.html">Donate</a> &middot; <a href="transparency.html">Transparency</a> &middot; <a href="quincy-resources.html">Free Help in Quincy</a> &middot; <a href="free-tax-help.html">Free Tax Help</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a> &middot; <a href="legal.html">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>
+      <p>Smile for the best today is the good day!</p>
+    </div>
+  </footer>
+
+  <script src="assets/main.js"></script>
+  <script>
+  // Smile Points page logic (self-contained; plain vanilla JS).
+  // The session token from sign-in lives in localStorage ("hlo-token").
+  // All text is rendered with textContent, never innerHTML.
+  document.addEventListener("DOMContentLoaded", function () {
+    var statusEl = document.getElementById("points-status");
+    var signedOutEl = document.getElementById("points-signed-out");
+    var contentEl = document.getElementById("points-content");
+    var redeemMsg = document.getElementById("points-redeem-msg");
+
+    var PERKS = [
+      { key: "workshop-priority", cost: 25, name: "Workshop priority booking", desc: "First seats when HLO runs a free workshop. The workshop is free anyway — points buy priority, not the seat." },
+      { key: "early-access", cost: 50, name: "Early access", desc: "A new Cuentas Claras lesson, or a new brain game, a week before it opens to everyone." },
+      { key: "fundraiser-shout-out", cost: 100, name: "Fundraiser shout-out", desc: "Your fundraiser is featured in the home page Community slot for one week. The listing is still approved by a moderator first." }
+    ];
+
+    function token() {
+      try { return localStorage.getItem("hlo-token"); } catch (e) { return null; }
+    }
+    function apiHeaders() {
+      var h = { "Content-Type": "application/json" };
+      var t = token();
+      if (t) h["Authorization"] = "Bearer " + t;
+      return h;
+    }
+    function el(tag, text, cls) {
+      var e = document.createElement(tag);
+      if (text !== undefined && text !== null) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+    function showStatus(text) {
+      if (statusEl) { statusEl.textContent = text; statusEl.style.display = "block"; }
+    }
+
+    function render(data) {
+      document.getElementById("points-balance").textContent = String(data.balance);
+      var badgesEl = document.getElementById("points-badges");
+      badgesEl.innerHTML = "";
+      data.badges.forEach(function (b) {
+        var line = el("p", (b.earned ? "★ " : "☆ ") + b.name + " — " + b.threshold + " points. " + b.description);
+        if (!b.earned) line.className = "small";
+        badgesEl.appendChild(line);
+      });
+      var perksEl = document.getElementById("points-perks");
+      perksEl.innerHTML = "";
+      PERKS.forEach(function (perk) {
+        var box = el("div", null, "give-box");
+        box.style.marginBottom = "16px";
+        box.appendChild(el("h3", perk.name + " — " + perk.cost + " points"));
+        box.appendChild(el("p", perk.desc));
+        var btn = el("button", "Use " + perk.cost + " points", "btn green");
+        btn.type = "button";
+        btn.disabled = data.balance < perk.cost;
+        if (data.balance < perk.cost) {
+          box.appendChild(el("p", "You need " + perk.cost + " points — you have " + data.balance + ".", "small"));
+        }
+        btn.addEventListener("click", function () {
+          btn.disabled = true;
+          redeemMsg.textContent = "Working…";
+          redeemMsg.style.display = "block";
+          fetch("/api/points/redeem", {
+            method: "POST",
+            headers: apiHeaders(),
+            body: JSON.stringify({ perk: perk.key })
+          }).then(function (r) { return r.json(); }).then(function (body) {
+            if (body && body.ok) {
+              redeemMsg.textContent = body.message || "Done.";
+              loadBalance();
+            } else {
+              redeemMsg.textContent = (body && body.error) || "Something went wrong.";
+              btn.disabled = false;
+            }
+          }).catch(function () {
+            redeemMsg.textContent = "Something went wrong. Please try again.";
+            btn.disabled = false;
+          });
+        });
+        box.appendChild(btn);
+        perksEl.appendChild(box);
+      });
+      var eventsEl = document.getElementById("points-events");
+      eventsEl.innerHTML = "";
+      if (!data.events.length) {
+        eventsEl.appendChild(el("p", "Nothing yet — your points activity will show up here.", "small"));
+        return;
+      }
+      data.events.forEach(function (ev) {
+        var sign = ev.delta > 0 ? "+" : "";
+        eventsEl.appendChild(el("p", sign + ev.delta + " — " + ev.note + " · " + ev.created_at, "small"));
+      });
+    }
+
+    function loadBalance() {
+      fetch("/api/points/balance", { headers: apiHeaders() })
+        .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
+        .then(function (result) {
+          if (result.body && result.body.ok) {
+            render(result.body);
+            showStatus("");
+            statusEl.style.display = "none";
+          } else {
+            showStatus((result.body && result.body.error) || "Could not load your points.");
+          }
+        })
+        .catch(function () { showStatus("Could not load your points. Please try again."); });
+    }
+
+    if (!token()) {
+      showStatus("");
+      statusEl.style.display = "none";
+      signedOutEl.style.display = "block";
+      return;
+    }
+    contentEl.style.display = "block";
+    loadBalance();
+  });
+  </script>
+</body>
+</html>

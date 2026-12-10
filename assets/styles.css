@@ -168,6 +168,15 @@ section.block.reveal, .card.reveal, .pillar.reveal, .post-card.reveal,
   color: #ffe1bd !important;
 }
 .launch-btn:hover { background: var(--green-700) !important; }
+/* Smile Points header chip (created by main.js, signed-in only). */
+.points-chip {
+  background: var(--green-700);
+  color: #ffe1bd !important;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.points-chip:hover { background: var(--green-600) !important; }
 
 /* ---------- Hero / sections ---------- */
 .hero {

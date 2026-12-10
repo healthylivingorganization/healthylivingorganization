@@ -153,14 +153,44 @@ CREATE TABLE IF NOT EXISTS ledger (
 );
 
 -- Helpful indexes (lookups moderators/admins will actually run).
-CREATE INDEX IF NOT EXISTS idx_supporters_email ON supporters(email);
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_supporters_email ON supporters(email);CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_blog_submissions_status ON blog_submissions(status);
 CREATE INDEX IF NOT EXISTS idx_community_ads_status ON community_ads(status);
 CREATE INDEX IF NOT EXISTS idx_donation_intents_created ON donation_intents(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_created ON ledger(created_at);
 CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(type);
+
+-- Smile Points (site-internal loyalty points, v1 — Dec 2026).
+-- Points are a number in HLO's own database, tied to the supporter
+-- account. They are NOT money, NOT a token, NOT crypto: they have no
+-- cash value, cannot be transferred between supporters, cannot be
+-- cashed out, and are not property. They NEVER touch the `ledger`
+-- table (real dollars only) or the Donate flow.
+-- Balance is always SUM(delta) for a supporter — there is no cached
+-- balance column to drift. Nothing is ever deleted: a mistaken award
+-- is fixed with a negative row (reason 'admin_revoke').
+-- The unique index is the anti-double-award lock. NOTE: ref_type and
+-- ref_id must ALWAYS be non-NULL — SQLite treats NULLs in a unique
+-- index as distinct, so a NULL ref would not block a duplicate.
+-- ref_id MUST include the date for daily awards (e.g. 'memory:2026-12-10')
+-- or a player could only ever earn once per game, ever.
+CREATE TABLE IF NOT EXISTS points_events (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  supporter_id INTEGER NOT NULL,
+  delta        INTEGER NOT NULL,          -- +50 earn, -100 spend; never 0
+  reason       TEXT NOT NULL,             -- 'register', 'game_day', 'redeem', 'admin_grant', 'admin_revoke'
+  ref_type     TEXT NOT NULL,             -- 'welcome', 'game', 'perk', 'admin'
+  ref_id       TEXT NOT NULL,             -- e.g. 'welcome', 'memory:2026-12-10', 'early-access'
+  note         TEXT,                      -- human-readable, shown on the points page
+  created_by   TEXT,                      -- 'system' or the admin email that granted/revoked it
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (supporter_id) REFERENCES supporters(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_points_once
+  ON points_events(supporter_id, reason, ref_type, ref_id);
+CREATE INDEX IF NOT EXISTS idx_points_supporter ON points_events(supporter_id);
+CREATE INDEX IF NOT EXISTS idx_points_created ON points_events(created_at);
 
 -- Peer-to-peer fundraisers. One row per supporter-hosted campaign
 -- (birthday, gathering, challenge). Like blog submissions and community

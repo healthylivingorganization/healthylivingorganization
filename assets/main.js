@@ -2,6 +2,57 @@
    Plain vanilla JavaScript, no libraries, no build step. */
 
 // ---------------------------------------------------------------------------
+// SMILE POINTS: awarding after a finished game.
+// hloAwardGamePoints(game, statusEl, completionText) is shared by the
+// games in this file (Memory Match, ESP Trainer) and by assets/games.js
+// (Reaction Time, Stroop, Number Memory). It POSTs to /api/points/earn;
+// the SERVER decides the amount (+5) and enforces once-per-game-per-day
+// plus the +15/day cap, so a double call or a forged request pays
+// nothing twice. The server verifies only that a completion happened,
+// never the score. Guests see "Sign in to earn Smile Points" instead.
+// A failed award never breaks the game — the completion text stays.
+// ---------------------------------------------------------------------------
+var hloAwardedGames = {}; // "game:YYYY-MM-DD" -> true, in-memory only
+function hloAwardGamePoints(game, statusEl, completionText) {
+  if (!statusEl) return;
+  function setStatus(text) { statusEl.textContent = text; }
+  var today = new Date().toISOString().slice(0, 10);
+  var key = game + ":" + today;
+  if (hloAwardedGames[key]) {
+    setStatus(completionText + " You already earned your 5 Smile Points for this game today.");
+    return;
+  }
+  var token = null;
+  try { token = localStorage.getItem("hlo-token"); } catch (e) { token = null; }
+  if (!token) {
+    setStatus(completionText + " Sign in to earn Smile Points.");
+    return;
+  }
+  fetch("/api/points/earn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    body: JSON.stringify({ reason: "game_day", game: game })
+  })
+    .then(function (response) {
+      return response.json().then(function (body) {
+        return { status: response.status, body: body };
+      }).catch(function () { return { status: response.status, body: {} }; });
+    })
+    .then(function (result) {
+      hloAwardedGames[key] = true;
+      if (result.body && result.body.ok) {
+        setStatus(completionText + " You earned 5 Smile Points!");
+        if (typeof hloRefreshPointsChip === "function") hloRefreshPointsChip(true);
+      } else if (result.body && result.body.error) {
+        setStatus(completionText + " " + result.body.error);
+      } else {
+        setStatus(completionText);
+      }
+    })
+    .catch(function () { setStatus(completionText); });
+}
+
+// ---------------------------------------------------------------------------
 // FORMS: every form[data-form] POSTs JSON to its matching Cloudflare Pages
 // Function under /api/... (functions/api/*.js), backed by the D1 database
 // bound as DB. The "not sent yet" placeholder is gone: forms really send.
@@ -135,6 +186,8 @@ document.addEventListener("DOMContentLoaded", function () {
         signedInNote.style.display = "none";
       }
     }
+    // Smile Points header chip follows the same signed-in state.
+    hloRefreshPointsChip(false);
   }
   function hloSignOut() {
     fetch("/api/signout", { method: "POST", headers: hloAuthHeaders() }).catch(function () {});
@@ -151,6 +204,49 @@ document.addEventListener("DOMContentLoaded", function () {
     if (/^\/(signin|moderation)(\.html)?$/.test(window.location.pathname) ||
         window.location.pathname.indexOf("/finance/") === 0) window.location.reload();
   }
+  // ---- Smile Points header chip -------------------------------------------
+  // Shown only when signed in: "Smile Points: N", linking to points.html.
+  // Guests see nothing — points are a reason to sign in, not clutter.
+  // The chip is created here (not in the HTML) so every page gets it
+  // from this one shared script, the same way the theme toggle is.
+  var pointsChip = null;
+  var pointsChipFetchedAt = 0;
+  function ensurePointsChip() {
+    if (pointsChip) return pointsChip;
+    var navEl2 = document.querySelector(".site-nav");
+    if (!navEl2) return null;
+    pointsChip = document.createElement("a");
+    pointsChip.href = "points.html";
+    pointsChip.className = "points-chip";
+    pointsChip.style.display = "none";
+    navEl2.appendChild(pointsChip);
+    return pointsChip;
+  }
+  function hloRefreshPointsChip(force) {
+    var chip = ensurePointsChip();
+    if (!chip) return;
+    var t = hloToken();
+    if (!t) { chip.style.display = "none"; return; }
+    var now = Date.now();
+    if (!force && now - pointsChipFetchedAt < 60000 && chip.textContent) return;
+    pointsChipFetchedAt = now;
+    chip.style.display = "";
+    if (!chip.textContent) chip.textContent = "Smile Points: …";
+    fetch("/api/points/balance", { headers: hloAuthHeaders() })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (body) {
+        if (body && body.ok && typeof body.balance === "number") {
+          chip.textContent = "Smile Points: " + body.balance;
+        } else {
+          // Points not available (e.g. the migration has not been applied
+          // yet): hide the chip rather than showing a placeholder.
+          chip.style.display = "none";
+        }
+      })
+      .catch(function () { chip.style.display = "none"; });
+  }
+  // Games call this after an award so the chip updates without a reload.
+  window.hloRefreshPointsChip = hloRefreshPointsChip;
   updateSignedInUI();
   (function checkSession() {
     if (!hloToken()) return;
@@ -396,7 +492,9 @@ document.addEventListener("DOMContentLoaded", function () {
         matchedPairs++;
         if (memoryStatus) memoryStatus.textContent = "Pairs found: " + matchedPairs + " of 8 · Moves: " + moves;
         if (matchedPairs === 8 && memoryStatus) {
-          memoryStatus.textContent = "Well done! You matched all 8 pairs in " + moves + " moves.";
+          // Smile Points: finishing all 8 pairs earns 5 points (once per
+          // game per day, max 15/day from games — enforced server-side).
+          hloAwardGamePoints("memory", memoryStatus, "Well done! You matched all 8 pairs in " + moves + " moves.");
         }
       } else {
         lockBoard = true;
@@ -464,6 +562,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (espStatus) espStatus.textContent = "Round " + round + " of 25 · Score: " + score;
         if (round >= 25) {
+          // Smile Points: finishing all 25 rounds earns 5 points (once
+          // per game per day, max 15/day from games — enforced server-side).
+          if (espResult) {
+            hloAwardGamePoints("esp", espResult, "Finished! You guessed " + score + " out of 25 correctly.");
+          }
           if (espNext) { espNext.style.display = "inline-block"; espNext.textContent = "Play again"; }
         } else if (espNext) {
           espNext.style.display = "inline-block";

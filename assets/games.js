@@ -93,6 +93,11 @@ if (typeof document !== "undefined") {
         rtPad.textContent = "Finished — click Start to play again";
         rtSetStatus("All 5 tries done! " + rtShowTimes());
         if (rtStart) rtStart.textContent = "Play Again";
+        // Smile Points: finishing all 5 tries earns 5 points (once per
+        // game per day, max 15/day from games — enforced server-side).
+        if (typeof hloAwardGamePoints === "function") {
+          hloAwardGamePoints("reaction", rtStatus, "All 5 tries done! " + rtShowTimes());
+        }
       }
 
       rtPad.addEventListener("click", function () {
@@ -169,6 +174,13 @@ if (typeof document !== "undefined") {
           if (stroopStatus) stroopStatus.textContent = "Round " + STROOP_ROUNDS + " of " + STROOP_ROUNDS +
             " · Score: " + stroopScore + " · Accuracy: " + stroopAccuracy() + "%";
           stroopButtons.forEach(function (b) { b.disabled = true; });
+          // Smile Points: finishing all 20 rounds earns 5 points (once
+          // per game per day, max 15/day from games — enforced server-side).
+          if (typeof hloAwardGamePoints === "function") {
+            hloAwardGamePoints("stroop", stroopFeedback,
+              "Finished! You picked the ink color correctly " + stroopScore + " out of " + STROOP_ROUNDS +
+              " times (" + stroopAccuracy() + "% accuracy).");
+          }
           return;
         }
         var round = pickStroopRound(stroopColors);
@@ -253,6 +265,14 @@ if (typeof document !== "undefined") {
           digitPlaying = false;
           digitSetStatus("Correct! Your longest sequence so far is " + digitBest + " digits. Next up: " + digitLength + " digits.");
           if (digitDisplay) digitDisplay.textContent = "✓ Correct!";
+          // Smile Points: Number Memory has no fixed end, so the award
+          // is for first reaching a 5-digit sequence — a real completed
+          // achievement, not a single lucky guess. Once per game per day,
+          // max 15/day from games — enforced server-side.
+          if (digitBest === 5 && typeof hloAwardGamePoints === "function") {
+            hloAwardGamePoints("digit", digitStatus,
+              "Correct! Your longest sequence so far is 5 digits. Next up: 6 digits.");
+          }
           digitTimer = setTimeout(digitShowSequence, 1200);
         } else {
           digitPlaying = false;

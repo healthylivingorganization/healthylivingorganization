@@ -3,6 +3,7 @@
 // Passwords are hashed server-side (SHA-256 + per-user random salt) and
 // stored as "salt:hash". Plain passwords are never stored or echoed back.
 import { json, ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, hashPassword } from "./_lib.js";
+import { awardWelcomeBonus } from "./points/_points.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "register")) {
@@ -43,17 +44,33 @@ export async function onRequestPost(context) {
   }
 
   const passwordHash = await hashPassword(password);
+  let supporterId = null;
   try {
-    await db
+    const inserted = await db
       .prepare("INSERT INTO supporters (name, email, password_hash, interests, consent) VALUES (?, ?, ?, ?, ?)")
       .bind(name, email, passwordHash, interests || null, consent)
       .run();
+    supporterId = inserted && inserted.meta ? inserted.meta.last_row_id : null;
   } catch (e) {
     // A race between the check above and the insert hits the UNIQUE constraint.
     if (String(e && e.message).includes("UNIQUE")) {
       return fail("An account with this email already exists. Try signing in instead.", 409);
     }
     return fail("Sorry — something went wrong creating your account. Please try again.", 500);
+  }
+
+  // Smile Points: a new supporter starts with a +50 welcome bonus, once.
+  // Server-side, so it cannot be faked or missed by the client. If the
+  // points table is not there yet (migration not applied) or the award
+  // fails for any reason, registration still succeeds — the bonus can
+  // be granted later from the moderation page, and the unique index
+  // means a later retry never pays twice.
+  if (supporterId) {
+    try {
+      await awardWelcomeBonus(db, supporterId);
+    } catch (e) {
+      // Registration already succeeded; do not fail it over points.
+    }
   }
 
   return json({ ok: true, message: "Thank you! Your HLO account was created. You can now sign in." }, 201);
