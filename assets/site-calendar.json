@@ -71,14 +71,15 @@
     {
       "check": "Is the Finance Tracker merged to main and loading on the live site? Only then mark done — and add its link to liveCopy.",
       "date": "2027-01-04",
+      "doneNote": "Verified live Dec 10, 2026: finance-app-v1 merged to main (b872370) and /finance/ loads on the live site (7 pages + manifest + service worker). Owner seeded the 11 default categories in D1; finance_transactions still 0.",
       "id": "finance-tracker",
       "kind": "launch",
-      "liveCopy": "Photograph receipts, track income and expenses, download your records. Open now — free for circle members.",
+      "liveCopy": "Photograph receipts, track income and expenses, download your records. Open now — free for circle members. <a href=\"finance/\">Open the Finance Tracker →</a>",
       "page": "loyal-circle",
       "pillLive": "Live",
       "pillSoon": "Coming soon",
       "soonCopy": "Photograph receipts, track income and expenses, download your records. Built and being checked now — coming soon.",
-      "status": "planned",
+      "status": "done",
       "title": "Finance Tracker goes live"
     },
     {
@@ -132,10 +133,11 @@
     {
       "check": "Check the December IRS posting. Report the answer to Nikita either way. This decides whether the org has a filing gap to fix.",
       "date": "2026-12-10",
+      "doneNote": "Checked Dec 10, 2026: the December IRS posting has NOT published yet — Form 990-N data still Nov 9, 2026, Auto-Revocation List still Nov 11, 2026, Pub 78 still Nov 11, 2026. HLO is still listed exempt in the current BMF extract (TAX_PERIOD 202306, STATUS 01) and is NOT on the revocation list as published; TaxExemptWorld (updated Nov 21) still shows latest e-Postcard tax year 2022. The question — was the TY2026 990-N filed by Nov 15, 2026? — is still unanswered. Re-check when the December posting lands (expected mid-December).",
       "id": "irs-status-check-dec10",
       "kind": "check",
       "page": "internal",
-      "status": "planned",
+      "status": "check-needed",
       "title": "IRS posting check: was the 990-N for the year ending June 30, 2026 filed by Nov 15, 2026?"
     },
     {
@@ -291,5 +293,5 @@
       "title": "Quincy resources listings re-check (verified December 2026)"
     }
   ],
-  "updated": "2026-12-09"
+  "updated": "2026-12-10"
 }
