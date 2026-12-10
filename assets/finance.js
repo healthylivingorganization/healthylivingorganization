@@ -329,6 +329,9 @@
     fab.textContent = "+";
     document.body.appendChild(fab);
     fab.classList.add("show");
+    // Lets CSS lift the back-to-top button above the FAB so the two
+    // fixed circles never sit on top of each other.
+    document.body.classList.add("has-fab");
   }
 
   // Expose the shared API to finance pages.

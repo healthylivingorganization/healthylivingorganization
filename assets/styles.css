@@ -1174,5 +1174,9 @@ body.fin-page .txn-row {
   body.fin-page .fin-toolbar .btn-row .btn.ghost { flex: 1 1 30%; padding: 14px 10px; }
   body.fin-page .hero { padding: 44px 0 36px; }
   .fin-fab.show { display: inline-flex; }
+  /* Stack the orange back-to-top circle above the green + circle on
+     finance pages that have the FAB (dashboard, transactions, reports,
+     settings), so the two never overlap on phones. */
+  body.fin-page.has-fab #to-top { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .fin-total strong { font-size: 1.7rem; }
 }
