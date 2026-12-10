@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reports — HLO Finance Tracker</title>
-  <meta name="description" content="Finance Tracker reports — totals by category for a year or quarter, ready to hand to your tax professional. CSV and JSON export included.">
+  <title data-i18n="reports.title">Reports — HLO Finance Tracker</title>
+  <meta name="description" data-i18n-content="reports.metaDesc" content="Finance Tracker reports — totals by category for a year or quarter, ready to hand to your tax professional. CSV and JSON export included.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/reports">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Reports — HLO Finance Tracker">
@@ -47,46 +47,51 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker</p>
-        <h1>Reports</h1>
-        <p class="lead">Totals by category for a year or quarter — numbers you can hand to your tax professional.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrow">HLO Finance Tracker</p>
+        <h1 data-i18n="reports.h1">Reports</h1>
+        <p class="lead" data-i18n="reports.lead">Totals by category for a year or quarter — numbers you can hand to your tax professional.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
         <div class="honest-note" style="margin-bottom: 24px;">
-          <strong>This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</strong>
-          This page only adds up the records you entered. It does not say what is deductible, what you owe, or how to file.
+          <strong data-i18n="common.taxNote">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</strong>
+          <span data-i18n="reports.noteRest">This page only adds up the records you entered. It does not say what is deductible, what you owe, or how to file.</span>
         </div>
         <div class="fin-toolbar">
-          <label for="year">Year
+          <label for="year"><span data-i18n="reports.year">Year</span>
             <select id="year"></select>
           </label>
-          <label for="quarter">Period
+          <label for="quarter"><span data-i18n="reports.period">Period</span>
             <select id="quarter">
-              <option value="full">Full year</option>
-              <option value="q1">Q1 (Jan–Mar)</option>
-              <option value="q2">Q2 (Apr–Jun)</option>
-              <option value="q3">Q3 (Jul–Sep)</option>
-              <option value="q4">Q4 (Oct–Dec)</option>
+              <option value="full" data-i18n="reports.fullYear">Full year</option>
+              <option value="q1" data-i18n="reports.q1">Q1 (Jan–Mar)</option>
+              <option value="q2" data-i18n="reports.q2">Q2 (Apr–Jun)</option>
+              <option value="q3" data-i18n="reports.q3">Q3 (Jul–Sep)</option>
+              <option value="q4" data-i18n="reports.q4">Q4 (Oct–Dec)</option>
             </select>
           </label>
           <div class="btn-row">
-            <button class="btn green" type="button" id="csv-btn">Download CSV</button>
-            <button class="btn ghost" type="button" id="json-btn">Download JSON</button>
+            <button class="btn green" type="button" id="csv-btn" data-i18n="reports.csv">Download CSV</button>
+            <button class="btn ghost" type="button" id="json-btn" data-i18n="reports.json">Download JSON</button>
           </div>
         </div>
         <p class="form-msg" id="report-msg" role="status"></p>
         <div class="fin-totals">
-          <div class="fin-total in"><span>Money in</span><strong id="total-in">—</strong></div>
-          <div class="fin-total out"><span>Money out</span><strong id="total-out">—</strong></div>
-          <div class="fin-total balance"><span>Balance</span><strong id="total-balance">—</strong></div>
+          <div class="fin-total in"><span data-i18n="common.moneyIn">Money in</span><strong id="total-in">—</strong></div>
+          <div class="fin-total out"><span data-i18n="common.moneyOut">Money out</span><strong id="total-out">—</strong></div>
+          <div class="fin-total balance"><span data-i18n="common.balance">Balance</span><strong id="total-balance">—</strong></div>
         </div>
-        <h2>Income by category</h2>
-        <div id="income-cats"><p class="small">Loading…</p></div>
-        <h2>Expenses by category</h2>
-        <div id="expense-cats"><p class="small">Loading…</p></div>
-        <p style="margin-top: 16px;"><a href="./">← Back to dashboard</a></p>
+        <h2 data-i18n="reports.incomeByCat">Income by category</h2>
+        <div id="income-cats"><p class="small" data-i18n="common.loading">Loading…</p></div>
+        <h2 data-i18n="reports.expenseByCat">Expenses by category</h2>
+        <div id="expense-cats"><p class="small" data-i18n="common.loading">Loading…</p></div>
+        <p style="margin-top: 16px;"><a href="./" data-i18n="common.back">← Back to dashboard</a></p>
       </div>
     </section>
   </main>
@@ -167,7 +172,7 @@
       }
 
       function renderList(el, rows) {
-        if (!rows.length) { el.innerHTML = "<p class=\"small\">Nothing in this period.</p>"; return; }
+        if (!rows.length) { el.innerHTML = "<p class=\"small\">" + esc(F.t("reports.nothing")) + "</p>"; return; }
         el.innerHTML = rows.map(function (c) {
           return "<div class=\"fin-bar-row\"><span class=\"fin-bar-label\">" + esc(c.category_name) +
             " <span class=\"small\">(" + c.count + ")</span></span>" +

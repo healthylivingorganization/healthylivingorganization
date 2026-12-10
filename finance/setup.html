@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Set Up Finance Tracker — HLO Finance Tracker</title>
-  <meta name="description" content="First-run setup for the free HLO Finance Tracker — pick your currency and create your categories.">
+  <title data-i18n="setup.title">Set Up Finance Tracker — HLO Finance Tracker</title>
+  <meta name="description" data-i18n-content="setup.metaDesc" content="First-run setup for the free HLO Finance Tracker — pick your currency and create your categories.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/setup">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Set Up Finance Tracker — HLO Finance Tracker">
@@ -47,53 +47,50 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker</p>
-        <h1>Set up your tracker</h1>
-        <p class="lead">One-time setup: pick your currency and create the categories you want to track. You can add, rename (by deleting and re-adding), or delete them later.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrow">HLO Finance Tracker</p>
+        <h1 data-i18n="setup.h1">Set up your tracker</h1>
+        <p class="lead" data-i18n="setup.lead">One-time setup: pick your currency and create the categories you want to track. You can add, rename (by deleting and re-adding), or delete them later.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
         <div class="honest-note" style="margin-bottom: 24px;">
-          <strong>Your photos stay on your device.</strong> Receipt and invoice photos are stored only in this browser (or phone) and are never uploaded. Only the numbers you type — amount, date, category, vendor, note — are saved to our server. If you clear browser data or lose this device, the photos are gone; the numbers survive.
+          <strong data-i18n="setup.privacyLead">Your photos stay on your device.</strong>
+          <span data-i18n="setup.privacyRest">Receipt and invoice photos are stored only in this browser (or phone) and are never uploaded. Only the numbers you type — amount, date, category, vendor, note — are saved to our server. If you clear browser data or lose this device, the photos are gone; the numbers survive.</span>
         </div>
         <form class="site-form" id="setup-form">
           <div class="field">
-            <label for="currency">Currency</label>
-            <select id="currency">
-              <option value="USD">USD — US Dollar</option>
-              <option value="EUR">EUR — Euro</option>
-              <option value="GBP">GBP — British Pound</option>
-              <option value="CAD">CAD — Canadian Dollar</option>
-              <option value="AUD">AUD — Australian Dollar</option>
-              <option value="JPY">JPY — Japanese Yen</option>
-              <option value="CHF">CHF — Swiss Franc</option>
-              <option value="INR">INR — Indian Rupee</option>
-            </select>
-            <p class="small">Your currency choice is saved on this device. All amounts are stored as whole cents.</p>
+            <label for="currency" data-i18n="setup.currency">Currency</label>
+            <select id="currency"></select>
+            <p class="small" data-i18n="setup.currencyHelp">Your currency choice is saved on this device. All amounts are stored as whole cents.</p>
           </div>
           <div class="field">
-            <button class="btn green" type="button" id="seed-btn">Use the default categories</button>
-            <p class="small">Adds Groceries, Rent &amp; Housing, Transport, Utilities, Health, Eating Out, Shopping, Entertainment, Income — Salary, and Income — Other. You can add your own below and delete any you do not use (a category with transactions cannot be deleted).</p>
+            <button class="btn green" type="button" id="seed-btn" data-i18n="setup.useDefaults">Use the default categories</button>
+            <p class="small" data-i18n="setup.seedHelp">Adds Groceries, Rent &amp; Housing, Transport, Utilities, Health, Eating Out, Shopping, Entertainment, Income — Salary, and Income — Other. You can add your own below and delete any you do not use (a category with transactions cannot be deleted).</p>
           </div>
           <div class="field">
-            <label for="new-name">Add a category</label>
-            <input type="text" id="new-name" maxlength="80" placeholder="e.g. Childcare">
-            <label for="new-kind" style="margin-top: 10px;">Type</label>
+            <label for="new-name" data-i18n="setup.addCat">Add a category</label>
+            <input type="text" id="new-name" maxlength="80" data-i18n-ph="setup.catNamePh" placeholder="e.g. Childcare">
+            <label for="new-kind" style="margin-top: 10px;" data-i18n="setup.type">Type</label>
             <select id="new-kind">
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
+              <option value="expense" data-i18n="common.kindExpense">Expense</option>
+              <option value="income" data-i18n="common.kindIncome">Income</option>
             </select>
           </div>
-          <button class="btn" type="button" id="add-cat-btn">Add category</button>
+          <button class="btn" type="button" id="add-cat-btn" data-i18n="setup.addCatBtn">Add category</button>
           <p class="form-msg" id="setup-msg" role="status"></p>
         </form>
-        <h2>Your categories</h2>
-        <div id="cat-list"><p class="small">Loading…</p></div>
+        <h2 data-i18n="setup.yourCats">Your categories</h2>
+        <div id="cat-list"><p class="small" data-i18n="common.loading">Loading…</p></div>
         <div class="btn-row" style="margin-top: 24px;">
-          <a class="btn green" href="./">Done — go to my dashboard →</a>
+          <a class="btn green" href="./" data-i18n="setup.done">Done — go to my dashboard →</a>
         </div>
-        <p class="small" style="margin-top: 24px;">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
+        <p class="small" style="margin-top: 24px;" data-i18n="common.taxNote">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
       </div>
     </section>
   </main>
@@ -151,10 +148,10 @@
       var msg = document.getElementById("setup-msg");
       var listEl = document.getElementById("cat-list");
       var currencyEl = document.getElementById("currency");
-      currencyEl.value = F.getCurrency();
+      F.buildCurrencyOptions(currencyEl);
       currencyEl.addEventListener("change", function () {
         F.setCurrency(currencyEl.value);
-        F.setMsg(msg, "Currency saved on this device: " + currencyEl.value + ".");
+        F.setMsg(msg, F.t("setup.currencySaved", { code: currencyEl.value }));
       });
 
       function esc(s) {
@@ -167,36 +164,39 @@
         try {
           var cats = await F.loadCategories();
           if (!cats.length) {
-            listEl.innerHTML = "<p class=\"small\">No categories yet — use the defaults above or add your own.</p>";
+            listEl.innerHTML = "<p class=\"small\">" + esc(F.t("setup.noCats")) + "</p>";
             return;
           }
           listEl.innerHTML = cats.map(function (c) {
+            var kindName = c.kind === "income" ? F.t("common.kindIncome") : F.t("common.kindExpense");
             return "<div class=\"txn-row\"><span class=\"txn-name\"><span class=\"fin-dot\" style=\"background:" +
               esc(c.color || "#14684a") + "\"></span> " + esc(c.name) + "</span>" +
-              "<span class=\"txn-cat\">" + esc(c.kind) + "</span>" +
-              "<span class=\"txn-actions\"><button type=\"button\" class=\"fin-link-btn danger\" data-del=\"" + c.id + "\">Delete</button></span></div>";
+              "<span class=\"txn-cat\">" + esc(kindName.toLowerCase()) + "</span>" +
+              "<span class=\"txn-actions\"><button type=\"button\" class=\"fin-link-btn danger\" data-del=\"" + c.id + "\">" + esc(F.t("txns.delete")) + "</button></span></div>";
           }).join("");
         } catch (e) { F.setMsg(msg, e.message, true); }
       }
 
       document.getElementById("seed-btn").addEventListener("click", async function () {
         try {
-          await F.api("/api/finance/categories", { method: "POST", body: { seed: true } });
-          F.setMsg(msg, "Default categories added.");
+          // Sends the UI language so a Spanish user gets Spanish default
+          // categories (Comida, Renta y vivienda, …) instead of English.
+          await F.api("/api/finance/categories", { method: "POST", body: { seed: true, lang: F.getLang() } });
+          F.setMsg(msg, F.t("setup.defaultsAdded"));
           refresh();
         } catch (e) { F.setMsg(msg, e.message, true); }
       });
 
       document.getElementById("add-cat-btn").addEventListener("click", async function () {
         var name = document.getElementById("new-name").value.trim();
-        if (!name) { F.setMsg(msg, "Please type a category name.", true); return; }
+        if (!name) { F.setMsg(msg, F.t("setup.typeName"), true); return; }
         try {
           await F.api("/api/finance/categories", {
             method: "POST",
             body: { name: name, kind: document.getElementById("new-kind").value },
           });
           document.getElementById("new-name").value = "";
-          F.setMsg(msg, "Category added.");
+          F.setMsg(msg, F.t("setup.catAdded"));
           refresh();
         } catch (e) { F.setMsg(msg, e.message, true); }
       });
@@ -204,10 +204,10 @@
       listEl.addEventListener("click", async function (e) {
         var btn = e.target.closest("[data-del]");
         if (!btn) return;
-        if (!confirm("Delete this category? It must have no transactions.")) return;
+        if (!confirm(F.t("setup.confirmDelCat"))) return;
         try {
           await F.api("/api/finance/categories?id=" + encodeURIComponent(btn.getAttribute("data-del")), { method: "DELETE" });
-          F.setMsg(msg, "Category deleted.");
+          F.setMsg(msg, F.t("setup.catDeleted"));
           refresh();
         } catch (err) { F.setMsg(msg, err.message, true); }
       });

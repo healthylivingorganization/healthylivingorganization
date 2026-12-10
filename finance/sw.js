@@ -10,7 +10,7 @@
 // previous version. (A stale v1 cache is why the Transactions page kept
 // showing the pre-fix Dashboard link after the link fix — the cache name
 // had not changed, so the old cached HTML was never purged.)
-var CACHE = "hlo-finance-v5";
+var CACHE = "hlo-finance-v6";
 var PRECACHE = [
   "/finance/",
   "/finance/add",

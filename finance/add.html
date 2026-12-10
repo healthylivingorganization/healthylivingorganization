@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Add Expense / Income — HLO Finance Tracker</title>
-  <meta name="description" content="Add an expense or income to your free HLO Finance Tracker — manual entry or photograph a receipt and let on-device OCR suggest the details.">
+  <title data-i18n="add.title">Add Expense / Income — HLO Finance Tracker</title>
+  <meta name="description" data-i18n-content="add.metaDesc" content="Add an expense or income to your free HLO Finance Tracker — manual entry or photograph a receipt and let on-device OCR suggest the details.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/add">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Add Expense / Income — HLO Finance Tracker">
@@ -47,62 +47,67 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker</p>
-        <h1 id="page-title">Add expense / income</h1>
-        <p class="lead">Enter it by hand, or photograph a receipt and let your device suggest the details — you check and correct everything before saving.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrow">HLO Finance Tracker</p>
+        <h1 id="page-title" data-i18n="add.h1">Add expense / income</h1>
+        <p class="lead" data-i18n="add.lead">Enter it by hand, or photograph a receipt and let your device suggest the details — you check and correct everything before saving.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
         <form class="site-form" id="txn-form">
           <div class="field fin-kind">
-            <label>Type</label>
-            <label><input type="radio" name="kind" value="expense" checked> Expense</label>
-            <label><input type="radio" name="kind" value="income"> Income</label>
+            <label data-i18n="add.type">Type</label>
+            <label><input type="radio" name="kind" value="expense" checked> <span data-i18n="common.kindExpense">Expense</span></label>
+            <label><input type="radio" name="kind" value="income"> <span data-i18n="common.kindIncome">Income</span></label>
           </div>
           <div class="field">
-            <label for="amount">Amount</label>
+            <label for="amount" data-i18n="add.amount">Amount</label>
             <input type="text" id="amount" inputmode="decimal" placeholder="0.00" required>
           </div>
           <div class="field">
-            <label for="txn-date">Date</label>
+            <label for="txn-date" data-i18n="add.date">Date</label>
             <input type="date" id="txn-date" required>
           </div>
           <div class="field">
-            <label for="category">Category</label>
+            <label for="category" data-i18n="add.category">Category</label>
             <select id="category">
-              <option value="">Uncategorized</option>
+              <option value="" data-i18n="common.uncategorized">Uncategorized</option>
             </select>
-            <p class="small"><a href="setup">Manage categories</a></p>
+            <p class="small"><a href="setup" data-i18n="add.manageCats">Manage categories</a></p>
           </div>
           <div class="field">
-            <label for="vendor">Vendor / payer</label>
-            <input type="text" id="vendor" maxlength="120" placeholder="e.g. Market Basket">
+            <label for="vendor" data-i18n="add.vendor">Vendor / payer</label>
+            <input type="text" id="vendor" maxlength="120" data-i18n-ph="add.vendorPh" placeholder="e.g. Market Basket">
           </div>
           <div class="field">
-            <label for="note">Note</label>
-            <input type="text" id="note" maxlength="500" placeholder="Optional note">
+            <label for="note" data-i18n="add.note">Note</label>
+            <input type="text" id="note" maxlength="500" data-i18n-ph="add.notePh" placeholder="Optional note">
           </div>
           <div class="field">
-            <label>Receipt / invoice photo (optional, photos only — not PDFs)</label>
+            <label data-i18n="add.photoLabel">Receipt / invoice photo (optional, photos only — not PDFs)</label>
             <div class="fin-photo-btns">
-              <button class="btn" type="button" id="photo-take-btn">Take a photo</button>
-              <button class="btn ghost" type="button" id="photo-choose-btn">Choose from files</button>
+              <button class="btn" type="button" id="photo-take-btn" data-i18n="add.takePhoto">Take a photo</button>
+              <button class="btn ghost" type="button" id="photo-choose-btn" data-i18n="add.chooseFiles">Choose from files</button>
             </div>
             <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
             <input type="file" id="photo" accept="image/*" hidden>
-            <p class="small">Take a photo with your camera, or choose an existing photo or file from this device. The photo is stored only on this device (in your browser) and is never uploaded. If you clear browser data or lose this device, the photo is gone — the numbers you save are kept on our server.</p>
-            <p class="small">No photo? No problem — just fill in the amount, date, and vendor above and press Save. Typing it in by hand always works, with or without a photo.</p>
+            <p class="small" data-i18n="add.photoHelp">Take a photo with your camera, or choose an existing photo or file from this device. The photo is stored only on this device (in your browser) and is never uploaded. If you clear browser data or lose this device, the photo is gone — the numbers you save are kept on our server.</p>
+            <p class="small" data-i18n="add.noPhoto">No photo? No problem — just fill in the amount, date, and vendor above and press Save. Typing it in by hand always works, with or without a photo.</p>
             <div id="photo-preview"></div>
           </div>
           <div class="field">
-            <button class="btn ghost" type="button" id="scan-btn" disabled>Scan this photo (suggest amount, date, vendor)</button>
-            <p class="small" id="scan-msg">Take or choose a photo first. The scan reads that photo and suggests the amount, date, and vendor. Scanning runs entirely on your device; it only suggests values — always check and correct them before saving.</p>
+            <button class="btn ghost" type="button" id="scan-btn" disabled data-i18n="add.scanBtn">Scan this photo (suggest amount, date, vendor)</button>
+            <p class="small" id="scan-msg" data-i18n="add.scanFirst">Take or choose a photo first. The scan reads that photo and suggests the amount, date, and vendor. Scanning runs entirely on your device; it only suggests values — always check and correct them before saving.</p>
           </div>
-          <button class="btn green" type="submit" id="save-btn">Save</button>
+          <button class="btn green" type="submit" id="save-btn" data-i18n="common.save">Save</button>
           <p class="form-msg" id="form-msg" role="status"></p>
         </form>
-        <p style="margin-top: 16px;"><a href="./">← Back to dashboard</a></p>
+        <p style="margin-top: 16px;"><a href="./" data-i18n="common.back">← Back to dashboard</a></p>
       </div>
     </section>
   </main>
@@ -184,7 +189,7 @@
       async function fillCategories(selectedId) {
         var cats = await F.loadCategories();
         var current = kind();
-        catEl.innerHTML = '<option value="">Uncategorized</option>' +
+        catEl.innerHTML = '<option value="">' + F.t("common.uncategorized") + "</option>" +
           cats.filter(function (c) { return c.kind === current; }).map(function (c) {
             return '<option value="' + c.id + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + ">" +
               c.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</option>";
@@ -211,7 +216,7 @@
         if (photoFile) {
           var img = document.createElement("img");
           img.className = "fin-photo-preview";
-          img.alt = "Receipt photo preview";
+          img.alt = F.t("add.photoPreviewAlt");
           img.src = URL.createObjectURL(photoFile);
           preview.appendChild(img);
         }
@@ -229,15 +234,15 @@
       scanBtn.addEventListener("click", async function () {
         if (!photoFile) return;
         scanBtn.disabled = true;
-        scanMsg.textContent = "Scanning on your device… first scan downloads the English OCR data (~3 MB) once, then it is cached.";
+        scanMsg.textContent = F.t("add.scanning", { ocrLang: F.t("add.ocrLangName") });
         try {
           var s = await F.scanReceipt(photoFile);
           if (s.amount) amountEl.value = s.amount;
           if (s.date) dateEl.value = s.date;
           if (s.vendor) vendorEl.value = s.vendor;
-          scanMsg.textContent = "Suggestions filled in — please check and correct the amount, date, and vendor before saving. OCR is often wrong on crumpled receipts.";
+          scanMsg.textContent = F.t("add.scanDone");
         } catch (e) {
-          scanMsg.textContent = "Scan failed: " + e.message + " You can still enter everything by hand.";
+          scanMsg.textContent = F.t("add.scanFail", { msg: e.message });
         } finally {
           scanBtn.disabled = false;
         }
@@ -247,8 +252,8 @@
         e.preventDefault();
         F.setMsg(msg, "");
         var cents = F.parseAmountToCents(amountEl.value);
-        if (cents === null) { F.setMsg(msg, "Please enter a valid amount, e.g. 12.34.", true); return; }
-        if (!dateEl.value) { F.setMsg(msg, "Please pick a date.", true); return; }
+        if (cents === null) { F.setMsg(msg, F.t("add.badAmount"), true); return; }
+        if (!dateEl.value) { F.setMsg(msg, F.t("add.pickDate"), true); return; }
         var saveBtn = document.getElementById("save-btn");
         saveBtn.disabled = true;
         try {
@@ -280,11 +285,11 @@
         try {
           await fillCategories();
           if (editId) {
-            document.getElementById("page-title").textContent = "Edit transaction";
-            document.getElementById("save-btn").textContent = "Save changes";
+            document.getElementById("page-title").textContent = F.t("add.editTitle");
+            document.getElementById("save-btn").textContent = F.t("add.saveChanges");
             var data = await F.api("/api/finance/transactions");
             var t = (data.transactions || []).find(function (x) { return String(x.id) === String(editId); });
-            if (!t) { F.setMsg(msg, "Transaction not found.", true); return; }
+            if (!t) { F.setMsg(msg, F.t("add.notFound"), true); return; }
             form.querySelector('input[name="kind"][value="' + t.kind + '"]').checked = true;
             amountEl.value = (t.amount_cents / 100).toFixed(2);
             dateEl.value = t.txn_date;
@@ -297,11 +302,11 @@
               if (saved && saved.blob) {
                 var img = document.createElement("img");
                 img.className = "fin-photo-preview";
-                img.alt = "Saved receipt photo (on this device)";
+                img.alt = F.t("add.savedPhotoAlt");
                 img.src = URL.createObjectURL(saved.blob);
                 preview.appendChild(img);
               } else {
-                preview.innerHTML = "<p class=\"small\">A receipt photo was saved with this transaction, but it is not on this device (photos stay on the device where they were taken).</p>";
+                preview.innerHTML = "<p class=\"small\">" + F.t("add.photoNotHere") + "</p>";
               }
             }
           }

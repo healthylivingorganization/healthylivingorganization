@@ -1003,6 +1003,19 @@ details.step p { margin: 8px 0; }
 .fin-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 .fin-photo-preview { max-width: 100%; max-height: 420px; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-top: 10px; }
 .fin-photo-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+/* Language switcher (English / Español) on finance pages. Small pill
+   pair at the top of each finance hero; the active language is filled
+   green. Scoped to finance pages only. */
+.fin-lang { display: flex; gap: 6px; margin-bottom: 18px; }
+.fin-lang button { appearance: none; border: 1px solid var(--line); background: var(--white); color: var(--ink); font: inherit; font-size: 0.92rem; font-weight: 700; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.fin-lang button.active { background: var(--green-700); color: var(--white); border-color: var(--green-700); }
+/* On the dark hero the pills are ghost-style with a light border. */
+body.fin-page .hero .fin-lang button { border-color: rgba(255, 255, 255, 0.35); background: transparent; color: inherit; }
+body.fin-page .hero .fin-lang button.active { background: var(--white); color: var(--green-900); border-color: var(--white); }
+[data-theme="light"] body.fin-page .hero .fin-lang button { border-color: rgba(6, 46, 34, 0.3); }
+[data-theme="light"] body.fin-page .hero .fin-lang button.active { background: var(--green-700); color: var(--white); border-color: var(--green-700); }
+/* Brand byline under the hero lead on finance pages. */
+.fin-byline { font-size: 0.95rem; opacity: 0.9; margin-top: 10px; }
 .field input[type="date"], .field input[type="month"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); font: inherit; background: var(--white); color: var(--ink); }
 @media (max-width: 720px) {
   .fin-totals { grid-template-columns: 1fr; }

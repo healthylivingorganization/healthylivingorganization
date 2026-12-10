@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Settings — HLO Finance Tracker</title>
-  <meta name="description" content="Finance Tracker settings — export all your data, or delete all your Finance Tracker data. Your receipt photos stay on your device.">
+  <title data-i18n="settings.title">Settings — HLO Finance Tracker</title>
+  <meta name="description" data-i18n-content="settings.metaDesc" content="Finance Tracker settings — export all your data, or delete all your Finance Tracker data. Your receipt photos stay on your device.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/settings">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Settings — HLO Finance Tracker">
@@ -47,31 +47,49 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker</p>
-        <h1>Settings</h1>
-        <p class="lead">Your data, your control — export everything any time, or delete it all.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrow">HLO Finance Tracker</p>
+        <h1 data-i18n="settings.h1">Settings</h1>
+        <p class="lead" data-i18n="settings.lead">Your data, your control — export everything any time, or delete it all.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
-        <h2>Your privacy</h2>
+        <h2 data-i18n="settings.languageH">Language</h2>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma" style="margin-bottom: 8px;">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="small" data-i18n="settings.languageHelp">Choose the language for this tracker. It is saved on this device. You can switch any time from any finance page.</p>
+        <h2 data-i18n="settings.currencyH">Currency</h2>
+        <div class="field" style="max-width: 420px;">
+          <label for="currency" data-i18n="settings.currencyH">Currency</label>
+          <select id="currency"></select>
+          <p class="small" data-i18n="settings.currencyHelp">Your currency is saved on this device and used for every amount in the tracker. Amounts are stored as whole cents — changing the currency only changes how amounts are shown, not what you saved.</p>
+        </div>
+        <h2 data-i18n="settings.privacyH">Your privacy</h2>
         <div class="honest-note" style="margin-bottom: 24px;">
-          <strong>Receipt and invoice photos stay on your device.</strong> They are stored only in this browser (or phone) and are never uploaded to our server — there is no image upload at all. Only the numbers you enter (amount, date, category, vendor, note) are saved to our server, and only you can see them: every record is tied to your signed-in account. HLO never sells data, shows ads, or shares your records. If you clear browser data or lose this device, the photos are gone; the numbers survive.
+          <strong data-i18n="settings.privacyLead">Receipt and invoice photos stay on your device.</strong>
+          <span data-i18n="settings.privacyRest">They are stored only in this browser (or phone) and are never uploaded to our server — there is no image upload at all. Only the numbers you enter (amount, date, category, vendor, note) are saved to our server, and only you can see them: every record is tied to your signed-in account. HLO never sells data, shows ads, or shares your records. If you clear browser data or lose this device, the photos are gone; the numbers survive.</span>
         </div>
-        <h2>Export your data</h2>
-        <p>Download everything — all transactions and all categories — any time. The CSV opens in any spreadsheet; the JSON has the same data in machine-readable form.</p>
+        <h2 data-i18n="settings.exportH">Export your data</h2>
+        <p data-i18n="settings.exportHelp">Download everything — all transactions and all categories — any time. The CSV opens in any spreadsheet; the JSON has the same data in machine-readable form.</p>
         <div class="btn-row" style="margin-bottom: 24px;">
-          <button class="btn green" type="button" id="csv-btn">Download CSV</button>
-          <button class="btn ghost" type="button" id="json-btn">Download JSON</button>
+          <button class="btn green" type="button" id="csv-btn" data-i18n="settings.csv">Download CSV</button>
+          <button class="btn ghost" type="button" id="json-btn" data-i18n="settings.json">Download JSON</button>
         </div>
-        <h2>Categories</h2>
-        <p><a href="setup">Add, view, or delete your categories →</a></p>
-        <h2>Delete my Finance Tracker data</h2>
-        <p>This deletes <strong>all</strong> of your Finance Tracker transactions and categories from our server, and clears the receipt photos stored in this browser. Your HLO account itself is untouched, and you can start over any time.</p>
-        <p><button class="btn" type="button" id="delete-btn" style="background: linear-gradient(135deg, #a03a3a, #7a2b2b);">Delete all my Finance Tracker data</button></p>
+        <h2 data-i18n="settings.catsH">Categories</h2>
+        <p><a href="setup" data-i18n="settings.catsLink">Add, view, or delete your categories →</a></p>
+        <h2 data-i18n="settings.deleteH">Delete my Finance Tracker data</h2>
+        <p data-i18n="settings.deleteHelp">This deletes all of your Finance Tracker transactions and categories from our server, and clears the receipt photos stored in this browser. Your HLO account itself is untouched, and you can start over any time.</p>
+        <p><button class="btn" type="button" id="delete-btn" style="background: linear-gradient(135deg, #a03a3a, #7a2b2b);" data-i18n="settings.deleteBtn">Delete all my Finance Tracker data</button></p>
         <p class="form-msg" id="settings-msg" role="status"></p>
-        <p style="margin-top: 16px;"><a href="./">← Back to dashboard</a></p>
-        <p class="small" style="margin-top: 24px;">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
+        <p style="margin-top: 16px;"><a href="./" data-i18n="common.back">← Back to dashboard</a></p>
+        <p class="small" style="margin-top: 24px;" data-i18n="common.taxNote">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
       </div>
     </section>
   </main>
@@ -128,21 +146,30 @@
       if (!F.requireAuth()) return;
       var msg = document.getElementById("settings-msg");
 
+      // Currency: full list (Latin American currencies first), localized
+      // names, saved per user on this device.
+      var currencyEl = document.getElementById("currency");
+      F.buildCurrencyOptions(currencyEl);
+      currencyEl.addEventListener("change", function () {
+        F.setCurrency(currencyEl.value);
+        F.setMsg(msg, F.t("settings.currencySaved", { code: currencyEl.value }));
+      });
+
       document.getElementById("csv-btn").addEventListener("click", async function () {
-        try { await F.download("/api/finance/export?format=csv", "hlo-finance-export.csv"); F.setMsg(msg, "CSV downloaded."); }
+        try { await F.download("/api/finance/export?format=csv", "hlo-finance-export.csv"); F.setMsg(msg, F.t("settings.csvDone")); }
         catch (e) { F.setMsg(msg, e.message, true); }
       });
       document.getElementById("json-btn").addEventListener("click", async function () {
-        try { await F.download("/api/finance/export?format=json", "hlo-finance-export.json"); F.setMsg(msg, "JSON downloaded."); }
+        try { await F.download("/api/finance/export?format=json", "hlo-finance-export.json"); F.setMsg(msg, F.t("settings.jsonDone")); }
         catch (e) { F.setMsg(msg, e.message, true); }
       });
       document.getElementById("delete-btn").addEventListener("click", async function () {
-        if (!confirm("Delete ALL of your Finance Tracker transactions and categories? This cannot be undone. Export first if you want a copy.")) return;
-        if (!confirm("Are you really sure? This deletes everything, including the receipt photos stored in this browser.")) return;
+        if (!confirm(F.t("settings.confirm1"))) return;
+        if (!confirm(F.t("settings.confirm2"))) return;
         try {
           var res = await F.api("/api/finance/data", { method: "DELETE" });
           await F.clearAllPhotos();
-          F.setMsg(msg, "Deleted " + res.deleted_transactions + " transaction(s) and " + res.deleted_categories + " categor(ies). Your HLO account is untouched.");
+          F.setMsg(msg, F.t("settings.deleted", { tx: res.deleted_transactions, cat: res.deleted_categories }));
           setTimeout(function () { window.location.href = "setup"; }, 1500);
         } catch (e) { F.setMsg(msg, e.message, true); }
       });

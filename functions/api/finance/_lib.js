@@ -62,6 +62,22 @@ export const SEED_CATEGORIES = [
   { name: "Income — Other", kind: "income" },
 ];
 
+// Same defaults in Spanish ("Cuentas Claras para Mamás"): a Spanish user
+// who taps "Use the default categories" gets Spanish categories, not
+// English ones. Used when the seed request carries { lang: "es" }.
+export const SEED_CATEGORIES_ES = [
+  { name: "Comida", kind: "expense" },
+  { name: "Renta y vivienda", kind: "expense" },
+  { name: "Transporte", kind: "expense" },
+  { name: "Servicios", kind: "expense" },
+  { name: "Salud", kind: "expense" },
+  { name: "Comer fuera", kind: "expense" },
+  { name: "Compras", kind: "expense" },
+  { name: "Entretenimiento", kind: "expense" },
+  { name: "Ingreso — Sueldo", kind: "income" },
+  { name: "Ingreso — Otro", kind: "income" },
+];
+
 export function categoryRow(row) {
   return { id: row.id, name: row.name, kind: row.kind, color: row.color || null };
 }

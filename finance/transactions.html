@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transactions — HLO Finance Tracker</title>
-  <meta name="description" content="Your Finance Tracker transactions — filter by month, category, or type; edit or delete any record.">
+  <title data-i18n="txns.title">Transactions — HLO Finance Tracker</title>
+  <meta name="description" data-i18n-content="txns.metaDesc" content="Your Finance Tracker transactions — filter by month, category, or type; edit or delete any record.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/transactions">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Transactions — HLO Finance Tracker">
@@ -47,34 +47,39 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker</p>
-        <h1>Transactions</h1>
-        <p class="lead">Filter, edit, or delete your records. Receipt photos (📷) live only on the device where they were taken.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrow">HLO Finance Tracker</p>
+        <h1 data-i18n="txns.h1">Transactions</h1>
+        <p class="lead" data-i18n="txns.lead">Filter, edit, or delete your records. Receipt photos (📷) live only on the device where they were taken.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
         <div class="fin-toolbar">
-          <label for="month">Month
+          <label for="month"><span data-i18n="common.month">Month</span>
             <input type="month" id="month">
           </label>
-          <label for="category">Category
-            <select id="category"><option value="">All categories</option></select>
+          <label for="category"><span data-i18n="txns.category">Category</span>
+            <select id="category"><option value="" data-i18n="txns.allCats">All categories</option></select>
           </label>
-          <label for="kind">Type
+          <label for="kind"><span data-i18n="txns.type">Type</span>
             <select id="kind">
-              <option value="">Income &amp; expenses</option>
-              <option value="expense">Expenses only</option>
-              <option value="income">Income only</option>
+              <option value="" data-i18n="txns.both">Income &amp; expenses</option>
+              <option value="expense" data-i18n="txns.expOnly">Expenses only</option>
+              <option value="income" data-i18n="txns.incOnly">Income only</option>
             </select>
           </label>
           <div class="btn-row">
-            <a class="btn green" href="add">+ Add</a>
-            <a class="btn ghost" href="./">Dashboard</a>
+            <a class="btn green" href="add" data-i18n="txns.add">+ Add</a>
+            <a class="btn ghost" href="./" data-i18n="txns.dashboard">Dashboard</a>
           </div>
         </div>
         <p class="form-msg" id="list-msg" role="status"></p>
-        <div id="list"><p class="small">Loading…</p></div>
+        <div id="list"><p class="small" data-i18n="common.loading">Loading…</p></div>
         <div id="photo-viewer"></div>
       </div>
     </section>
@@ -138,7 +143,7 @@
       var kindEl = document.getElementById("kind");
       monthEl.value = F.currentMonth();
       if (new URLSearchParams(window.location.search).get("saved") === "1") {
-        F.setMsg(msg, "Saved.");
+        F.setMsg(msg, F.t("txns.saved"));
       }
 
       function esc(s) {
@@ -157,21 +162,21 @@
           var data = await F.api("/api/finance/transactions" + q);
           var txns = data.transactions || [];
           if (!txns.length) {
-            listEl.innerHTML = "<p class=\"small\">No transactions match these filters. <a href=\"add\">Add one</a>.</p>";
+            listEl.innerHTML = "<p class=\"small\">" + esc(F.t("txns.noMatch")) + "<a href=\"add\">" + esc(F.t("txns.noMatchLink")) + "</a>.</p>";
             return;
           }
           listEl.innerHTML = txns.map(function (t) {
             var sign = t.kind === "income" ? "+" : "−";
             var photoBtn = t.photo_id
-              ? " <button type=\"button\" class=\"fin-link-btn\" data-photo=\"" + esc(t.photo_id) + "\">📷 View photo</button>" : "";
+              ? " <button type=\"button\" class=\"fin-link-btn\" data-photo=\"" + esc(t.photo_id) + "\">" + esc(F.t("txns.viewPhoto")) + "</button>" : "";
             return "<div class=\"txn-row\">" +
               "<span class=\"txn-date\">" + esc(t.txn_date) + "</span>" +
-              "<span class=\"txn-name\">" + esc(t.vendor || t.category_name || "Uncategorized") +
+              "<span class=\"txn-name\">" + esc(t.vendor || t.category_name || F.t("common.uncategorized")) +
                 (t.note ? " <span class=\"txn-note\">" + esc(t.note) + "</span>" : "") + photoBtn + "</span>" +
-              "<span class=\"txn-cat\">" + esc(t.category_name || "Uncategorized") + "</span>" +
+              "<span class=\"txn-cat\">" + esc(t.category_name || F.t("common.uncategorized")) + "</span>" +
               "<strong class=\"txn-amount " + t.kind + "\">" + sign + esc(F.fmtCents(t.amount_cents)) + "</strong>" +
-              "<span class=\"txn-actions\"><a href=\"add?id=" + t.id + "\">Edit</a> · " +
-              "<button type=\"button\" class=\"fin-link-btn danger\" data-del=\"" + t.id + "\">Delete</button></span>" +
+              "<span class=\"txn-actions\"><a href=\"add?id=" + t.id + "\">" + esc(F.t("txns.edit")) + "</a> · " +
+              "<button type=\"button\" class=\"fin-link-btn danger\" data-del=\"" + t.id + "\">" + esc(F.t("txns.delete")) + "</button></span>" +
               "</div>";
           }).join("");
         } catch (e) {
@@ -185,7 +190,7 @@
       listEl.addEventListener("click", async function (e) {
         var delBtn = e.target.closest("[data-del]");
         if (delBtn) {
-          if (!confirm("Delete this transaction? This cannot be undone.")) return;
+          if (!confirm(F.t("txns.confirmDelete"))) return;
           try {
             await F.api("/api/finance/transactions?id=" + encodeURIComponent(delBtn.getAttribute("data-del")), { method: "DELETE" });
             load();
@@ -198,16 +203,16 @@
           try {
             var saved = await F.getPhoto(photoId);
             if (saved && saved.blob) {
-              viewer.innerHTML = "<h3>Receipt photo (stored on this device)</h3>" +
-                "<img class=\"fin-photo-preview\" alt=\"Receipt photo\" src=\"" + URL.createObjectURL(saved.blob) + "\">" +
-                "<p><button type=\"button\" class=\"btn ghost\" id=\"close-photo\">Close</button></p>";
+              viewer.innerHTML = "<h3>" + esc(F.t("txns.photoTitle")) + "</h3>" +
+                "<img class=\"fin-photo-preview\" alt=\"" + esc(F.t("txns.photoTitle")) + "\" src=\"" + URL.createObjectURL(saved.blob) + "\">" +
+                "<p><button type=\"button\" class=\"btn ghost\" id=\"close-photo\">" + esc(F.t("txns.close")) + "</button></p>";
               document.getElementById("close-photo").addEventListener("click", function () { viewer.innerHTML = ""; });
               viewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
             } else {
-              viewer.innerHTML = "<p class=\"small\">That photo is not on this device. Receipt photos stay on the device where they were taken.</p>";
+              viewer.innerHTML = "<p class=\"small\">" + esc(F.t("txns.photoNotHere")) + "</p>";
             }
           } catch (err) {
-            viewer.innerHTML = "<p class=\"small\">Could not open the photo: " + esc(err.message) + "</p>";
+            viewer.innerHTML = "<p class=\"small\">" + esc(F.t("txns.photoFail")) + esc(err.message) + "</p>";
           }
         }
       });
@@ -218,9 +223,10 @@
         try {
           var cats = await F.loadCategories();
           if (!cats.length) { window.location.href = "setup"; return; }
-          catEl.innerHTML = '<option value="">All categories</option>' +
+          catEl.innerHTML = '<option value="">' + F.t("txns.allCats") + "</option>" +
             cats.map(function (c) {
-              return '<option value="' + c.id + '">' + esc(c.name) + " (" + c.kind + ")</option>";
+              var kindName = c.kind === "income" ? F.t("common.kindIncome") : F.t("common.kindExpense");
+              return '<option value="' + c.id + '">' + esc(c.name) + " (" + kindName.toLowerCase() + ")</option>";
             }).join("");
           load();
         } catch (e) {

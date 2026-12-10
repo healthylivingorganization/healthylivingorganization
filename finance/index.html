@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Finance Tracker — Healthy Living Organization (HLO), Quincy, MA</title>
-  <meta name="description" content="Free finance tracker from HLO — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.">
+  <title data-i18n="dash.title">Finance Tracker — Healthy Living Organization (HLO), Quincy, MA</title>
+  <meta name="description" data-i18n-content="dash.metaDesc" content="Free finance tracker from HLO — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/finance/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Finance Tracker — Healthy Living Organization (HLO)">
@@ -51,35 +51,40 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">HLO Finance Tracker — free for everyone</p>
-        <h1>Your money, organized</h1>
-        <p class="lead">Photograph receipts, record income and expenses, and keep tidy records for taxes. Your photos never leave your device.</p>
+        <div class="fin-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="eyebrow" data-i18n="brand.eyebrowDash">HLO Finance Tracker — free for everyone</p>
+        <h1 data-i18n="dash.h1">Your money, organized</h1>
+        <p class="lead" data-i18n="dash.lead">Photograph receipts, record income and expenses, and keep tidy records for taxes. Your photos never leave your device.</p>
+        <p class="fin-byline" data-i18n="brand.byline">A project of Healthy Living Organization — free, always.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
         <div class="fin-toolbar">
-          <label for="month">Month
+          <label for="month"><span data-i18n="common.month">Month</span>
             <input type="month" id="month">
           </label>
           <div class="btn-row">
-            <a class="btn green" href="add">+ Add expense / income</a>
-            <a class="btn ghost" href="transactions">All transactions</a>
-            <a class="btn ghost" href="reports">Reports</a>
-            <a class="btn ghost" href="settings">Settings</a>
+            <a class="btn green" href="add" data-i18n="dash.addBtn">+ Add expense / income</a>
+            <a class="btn ghost" href="transactions" data-i18n="dash.allTxns">All transactions</a>
+            <a class="btn ghost" href="reports" data-i18n="dash.reports">Reports</a>
+            <a class="btn ghost" href="settings" data-i18n="dash.settings">Settings</a>
           </div>
         </div>
         <p class="form-msg" id="dash-msg" role="status"></p>
         <div class="fin-totals">
-          <div class="fin-total in"><span>Money in</span><strong id="total-in">—</strong></div>
-          <div class="fin-total out"><span>Money out</span><strong id="total-out">—</strong></div>
-          <div class="fin-total balance"><span>Balance</span><strong id="total-balance">—</strong></div>
+          <div class="fin-total in"><span data-i18n="common.moneyIn">Money in</span><strong id="total-in">—</strong></div>
+          <div class="fin-total out"><span data-i18n="common.moneyOut">Money out</span><strong id="total-out">—</strong></div>
+          <div class="fin-total balance"><span data-i18n="common.balance">Balance</span><strong id="total-balance">—</strong></div>
         </div>
-        <h2>Spending by category</h2>
-        <div id="by-category"><p class="small">Loading…</p></div>
-        <h2>Recent transactions</h2>
-        <div id="recent"><p class="small">Loading…</p></div>
-        <p class="small" style="margin-top: 24px;">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
+        <h2 data-i18n="dash.spendingByCat">Spending by category</h2>
+        <div id="by-category"><p class="small" data-i18n="common.loading">Loading…</p></div>
+        <h2 data-i18n="dash.recent">Recent transactions</h2>
+        <div id="recent"><p class="small" data-i18n="common.loading">Loading…</p></div>
+        <p class="small" style="margin-top: 24px;" data-i18n="common.taxNote">This is a record-keeping tool, not tax advice. Talk to a tax professional about your taxes.</p>
       </div>
     </section>
   </main>
@@ -157,7 +162,7 @@
           var byCat = document.getElementById("by-category");
           var expenses = (summary.by_category || []).filter(function (c) { return c.kind === "expense"; });
           if (!expenses.length) {
-            byCat.innerHTML = "<p class=\"small\">No spending in this month yet. <a href=\"add\">Add an expense</a>.</p>";
+            byCat.innerHTML = "<p class=\"small\">" + esc(F.t("dash.noSpending")) + "<a href=\"add\">" + esc(F.t("dash.noSpendingLink")) + "</a>.</p>";
           } else {
             var max = Math.max.apply(null, expenses.map(function (c) { return c.total_cents; }));
             byCat.innerHTML = expenses.map(function (c) {
@@ -171,15 +176,15 @@
           var txns = (data.transactions || []).slice(0, 10);
           var recent = document.getElementById("recent");
           if (!txns.length) {
-            recent.innerHTML = "<p class=\"small\">No transactions in this month yet.</p>";
+            recent.innerHTML = "<p class=\"small\">" + esc(F.t("dash.noTxns")) + "</p>";
           } else {
             recent.innerHTML = txns.map(function (t) {
               var sign = t.kind === "income" ? "+" : "−";
               return "<div class=\"txn-row\"><span class=\"txn-date\">" + esc(t.txn_date) + "</span>" +
-                "<span class=\"txn-name\">" + esc(t.vendor || t.category_name || "Uncategorized") + "</span>" +
-                "<span class=\"txn-cat\">" + esc(t.category_name || "Uncategorized") + "</span>" +
+                "<span class=\"txn-name\">" + esc(t.vendor || t.category_name || F.t("common.uncategorized")) + "</span>" +
+                "<span class=\"txn-cat\">" + esc(t.category_name || F.t("common.uncategorized")) + "</span>" +
                 "<strong class=\"txn-amount " + t.kind + "\">" + sign + esc(F.fmtCents(t.amount_cents)) + "</strong></div>";
-            }).join("") + "<p style=\"margin-top:12px\"><a href=\"transactions\">See all transactions →</a></p>";
+            }).join("") + "<p style=\"margin-top:12px\"><a href=\"transactions\">" + esc(F.t("dash.seeAll")) + "</a></p>";
           }
         } catch (e) {
           F.setMsg(msg, e.message, true);

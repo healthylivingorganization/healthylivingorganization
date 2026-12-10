@@ -9,6 +9,7 @@ import {
   isValidKind,
   PALETTE,
   SEED_CATEGORIES,
+  SEED_CATEGORIES_ES,
   categoryRow,
 } from "./_lib.js";
 
@@ -47,8 +48,10 @@ export async function onRequestPost(context) {
     if (existing && existing.n > 0) {
       return fail("You already have categories — the defaults are only for first setup.", 400);
     }
-    for (let i = 0; i < SEED_CATEGORIES.length; i++) {
-      const c = SEED_CATEGORIES[i];
+    // Spanish UI seeds Spanish categories ("Cuentas Claras para Mamás").
+    var seed = str(body.lang, 2) === "es" ? SEED_CATEGORIES_ES : SEED_CATEGORIES;
+    for (let i = 0; i < seed.length; i++) {
+      const c = seed[i];
       await db
         .prepare(
           "INSERT INTO finance_categories (user_id, name, kind, color) VALUES (?, ?, ?, ?)"
