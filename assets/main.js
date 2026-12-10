@@ -53,6 +53,45 @@ document.addEventListener("DOMContentLoaded", function () {
     var t = hloToken();
     return t ? { "Authorization": "Bearer " + t } : {};
   }
+  // ---- Safe return-to URLs (?next=...) --------------------------------------
+  // After signing in or registering, the user goes back to the page that
+  // sent them here (?next=/donate/), or to the home page when there is
+  // none. Only same-site relative paths are ever accepted: absolute
+  // URLs, protocol-relative URLs (//evil.example), backslashes, and
+  // javascript: URLs all fall back to "/". A next pointing at the
+  // sign-in/register pages themselves also falls back to "/" — sending
+  // the user back to the page they just left would loop.
+  function hloSafeNext(raw) {
+    if (!raw) return "/";
+    var next = String(raw);
+    if (next.charAt(0) !== "/" || next.charAt(1) === "/" || next.indexOf("\\") !== -1) return "/";
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(next)) return "/";
+    var path = next.split(/[?#]/)[0].toLowerCase();
+    if (path === "/signin" || path === "/signin.html" ||
+        path === "/register" || path === "/register.html") return "/";
+    return next;
+  }
+  // The page the user should return to after signing in or registering.
+  // On the sign-in/register pages themselves, the ?next= they arrived
+  // with is carried forward (so sign-in -> register -> origin keeps
+  // working); everywhere else it is the page they are on now.
+  function hloReturnTo() {
+    var path = window.location.pathname || "/";
+    var isAuthPage = /^\/(signin|register)(\.html)?$/i.test(path);
+    if (isAuthPage) {
+      var carried = null;
+      try { carried = new URLSearchParams(window.location.search).get("next"); } catch (e) {}
+      if (carried) return hloSafeNext(carried);
+    }
+    return path + window.location.search;
+  }
+  // Append ?next=<return-to> to a sign-in/register link, deriving from
+  // the link's ORIGINAL href (remembered in data-signin-href /
+  // data-register-href) so repeated calls never stack parameters.
+  function hloNextHref(originalHref) {
+    var sep = originalHref.indexOf("?") === -1 ? "?" : "&";
+    return originalHref + sep + "next=" + encodeURIComponent(hloReturnTo());
+  }
   function updateSignedInUI() {
     var user = hloUser();
     var token = hloToken();
@@ -89,7 +128,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       } else {
         signinLink.textContent = "Sign In";
-        signinLink.href = signinLink.getAttribute("data-signin-href");
+        // Signed out: the link carries ?next=<this page> so signing in
+        // returns the user to where they were.
+        signinLink.href = hloNextHref(signinLink.getAttribute("data-signin-href"));
       }
     }
     // While signed in, the header "Register" link and every other
@@ -108,11 +149,22 @@ document.addEventListener("DOMContentLoaded", function () {
         registerLink.setAttribute("data-register-href", registerLink.getAttribute("href"));
       }
       registerLink.style.display = signedIn ? "none" : "";
+      // Signed out: the link carries ?next=<this page>, like Sign In.
+      if (!signedIn) {
+        registerLink.href = hloNextHref(registerLink.getAttribute("data-register-href"));
+      }
     }
     Array.prototype.forEach.call(document.querySelectorAll("a"), function (a) {
       if (a === signinLink) return; // the nav one became "Sign out", above
       var h = a.getAttribute("data-signin-href") || a.getAttribute("href") || "";
-      if (/(^|\/)signin(\.html)?$/.test(h)) a.style.display = signedIn ? "none" : "";
+      if (/(^|\/)signin(\.html)?$/.test(h)) {
+        if (!a.getAttribute("data-signin-href")) a.setAttribute("data-signin-href", a.getAttribute("href"));
+        a.style.display = signedIn ? "none" : "";
+        // Signed out: footer and in-page "Sign In" links (including the
+        // "Already have an account?" link on register.html) also carry
+        // ?next=, so the return trip survives a change of page.
+        if (!signedIn) a.href = hloNextHref(a.getAttribute("data-signin-href"));
+      }
     });
     // Every other "Register" link on the page (e.g. the footer one) is
     // hidden while signed in too — the nav one is handled above, this
@@ -122,7 +174,13 @@ document.addEventListener("DOMContentLoaded", function () {
     Array.prototype.forEach.call(document.querySelectorAll("a"), function (a) {
       if (a === registerLink) return; // the nav one, handled above
       var h = a.getAttribute("data-register-href") || a.getAttribute("href") || "";
-      if (/(^|\/)register(\.html)?$/.test(h)) a.style.display = signedIn ? "none" : "";
+      if (/(^|\/)register(\.html)?$/.test(h)) {
+        if (!a.getAttribute("data-register-href")) a.setAttribute("data-register-href", a.getAttribute("href"));
+        a.style.display = signedIn ? "none" : "";
+        // Signed out: same ?next= treatment as the "Sign In" links —
+        // this covers the "No account yet?" link on signin.html.
+        if (!signedIn) a.href = hloNextHref(a.getAttribute("data-register-href"));
+      }
     });
     // Sign-in page: say who is signed in, when someone is.
     var signedInNote = document.getElementById("signed-in-note");
@@ -250,14 +308,21 @@ document.addEventListener("DOMContentLoaded", function () {
               if (result.body.user) localStorage.setItem(HLO_USER_KEY, JSON.stringify(result.body.user));
             } catch (e) { /* private mode: the session simply does not persist */ }
             updateSignedInUI();
-            // If a page sent the user here with ?next=..., send them back
-            // there now that they are signed in (e.g. /finance/). Only
-            // same-site relative paths are accepted.
+            // Leave the sign-in page now: back to the page that sent the
+            // user here (?next=...), or home when there is none. Staying
+            // on the sign-in page after signing in felt broken.
             var next = null;
             try { next = new URLSearchParams(window.location.search).get("next"); } catch (e) {}
-            if (next && next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") === -1) {
-              window.location.href = next;
-            }
+            window.location.href = hloSafeNext(next);
+          }
+          // Registration success: the same return trip — back to the
+          // page that sent the user here, or home. (The new account is
+          // not signed in yet; the sign-in link from there carries
+          // ?next=, so one more sign-in lands them back here.)
+          if (form.getAttribute("data-form") === "registration") {
+            var nextReg = null;
+            try { nextReg = new URLSearchParams(window.location.search).get("next"); } catch (e) {}
+            window.location.href = hloSafeNext(nextReg);
           }
           form.reset();
         })
