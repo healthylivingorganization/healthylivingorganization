@@ -7,9 +7,15 @@
 // --- Rules (server decides every amount; the client never sends one) ---
 export const POINTS = {
   REGISTER: 50, // once per account, at registration
-  GAME_DAY: 5, // per completed game, per day
-  GAME_DAY_CAP: 15, // max game points per day
+  GAME_DAY: 5, // per completed brain game, per day
+  GAME_DAY_CAP: 15, // max brain-game points per day
+  BOARD_FINISH: 5, // finish a Smile City game (once per day)
+  BOARD_WIN: 10, // win a Smile City game vs the computer (once per day)
+  GAMES_DAY_CAP: 40, // max points per day from ALL games combined (brain + board)
 };
+
+// Board games that can earn points (Smile City, vs the computer).
+export const BOARD_GAME_SLUGS = ["smile-city"];
 
 // Games that can earn points. Calm Breathing is a relaxation exercise,
 // not a game, so it earns nothing.

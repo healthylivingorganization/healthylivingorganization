@@ -1,0 +1,828 @@
+// Smile City — HLO's own board game about money (assets/smile-city.js).
+// Loaded ONLY by smile-city.html. Plain vanilla JavaScript, no libraries.
+// Bilingual (English / Spanish) using the same strings pattern as the
+// Finance Tracker: pages mark static text with data-i18n, and page
+// scripts use t(key) for anything built in JavaScript. The language
+// choice is saved on this device (localStorage); if the player already
+// picked a language in the Finance Tracker, the game follows it.
+//
+// The server is authoritative: dice rolls, card draws, money and the
+// finance summary all come from /api/smile-city/* — this file only
+// renders what the server returns. Points are paid by /api/points/earn
+// (reason "board_game") after the server checks the finished game row.
+(function () {
+  "use strict";
+
+  var TOKEN_KEY = "hlo-token";
+  var LANG_KEY = "hlo-smile-city-lang";
+  var FIN_LANG_KEY = "hlo-finance-lang";
+
+  // --- Language --------------------------------------------------------------
+  function getLang() {
+    try {
+      var l = localStorage.getItem(LANG_KEY) || localStorage.getItem(FIN_LANG_KEY);
+      return l === "es" ? "es" : "en";
+    } catch (e) { return "en"; }
+  }
+  function setLang(code) {
+    var lang = code === "es" ? "es" : "en";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    window.location.reload();
+  }
+  function t(key, vars) {
+    var lang = getLang();
+    var s = (STRINGS[lang] && STRINGS[lang][key]) || (STRINGS.en && STRINGS.en[key]) || "";
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.split("{" + k + "}").join(String(vars[k]));
+      });
+    }
+    return s;
+  }
+  function applyI18n() {
+    var lang = getLang();
+    try { document.documentElement.setAttribute("lang", lang); } catch (e) {}
+    var i, els;
+    els = document.querySelectorAll("[data-i18n]");
+    for (i = 0; i < els.length; i++) {
+      var s = t(els[i].getAttribute("data-i18n"));
+      if (s) els[i].textContent = s;
+    }
+    els = document.querySelectorAll("[data-fin-lang]");
+    for (i = 0; i < els.length; i++) {
+      var active = els[i].getAttribute("data-fin-lang") === lang;
+      els[i].classList.toggle("active", active);
+      els[i].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  // --- Money -------------------------------------------------------------------
+  // Play money is in US dollars ($), whole dollars only — like the tracker
+  // default. Amounts in the game are approximations, and the page says so.
+  function fmt(cents) {
+    var sign = cents < 0 ? "−$" : "$";
+    var abs = Math.abs(Math.round(cents / 100));
+    return sign + abs;
+  }
+
+  // --- Strings -----------------------------------------------------------------
+  // Source of truth for the learning goals is
+  // hidden_files/smile-city-age-learning-goals-2026-12-10.md — the lines
+  // below are copied from it, in both languages.
+  var STRINGS = {
+    en: {
+      "page.title": "Smile City — a board game about money",
+      "page.lead": "Play with play money, learn real money skills. Free — no real money anywhere.",
+      "select.bandLabel": "Who is playing? Pick the age group closest to you. We do not ask your age or store it — this is just a guide to what each board teaches.",
+      "band.6-9": "Ages 6–9",
+      "band.10-12": "Ages 10–12",
+      "band.13-17": "Ages 13–17",
+      "band.18-29": "Ages 18–29",
+      "band.30-49": "Ages 30–49",
+      "band.50+": "Ages 50+",
+      "board.earth.name": "Earth — Home",
+      "board.earth.desc": "A neighbourhood: houses, a market, a school, a park.",
+      "board.space.name": "Space — Planets",
+      "board.space.desc": "Planets and stations, long journeys between them.",
+      "board.business.name": "Business — Main Street",
+      "board.business.desc": "Shops, a bakery, a repair stand, a market stall.",
+      "board.family.name": "Family — Home Together",
+      "board.family.desc": "A family house: kitchen, garden, savings jar, rainy-day fund.",
+      "board.play": "Play this board",
+      "board.soon": "Coming soon",
+      "board.teaches": "What you learn:",
+      "goal.earth.6-9": "Money is for choosing: needs first, wants after. Saving a little each week adds up to something big.",
+      "goal.earth.10-12": "A budget is a plan: rent, food and bus fares come first, fun money is what is left.",
+      "goal.earth.13-17": "Rent vs. buy, and why saving for a goal beats spending on the moment.",
+      "goal.earth.18-29": "Your first household budget: housing is the biggest cost, and cooking at home is the fastest saving.",
+      "goal.earth.30-49": "Running a household like a small business: fixed costs, variable costs, and a rainy-day fund.",
+      "goal.earth.50+": "Making a fixed income stretch: needs, wants, and leaving something for the next generation.",
+      "goal.space.6-9": "Waiting pays: money set aside grows while you travel.",
+      "goal.space.10-12": "Small amounts, left alone, grow into bigger amounts — that is compound growth.",
+      "goal.space.13-17": "Long journeys need a plan: start early, add a little at a time.",
+      "goal.space.18-29": "Retirement feels far away — starting now is the cheapest way to get there.",
+      "goal.space.30-49": "Long-term thinking: what you set aside today works for you for decades.",
+      "goal.space.50+": "Harvesting what you planted: turning savings into steady income.",
+      "goal.business.6-9": "A sale is not a profit: you only keep what is left after costs.",
+      "goal.business.10-12": "Price what you sell: cover your costs first, then add a little for your work.",
+      "goal.business.13-17": "Keep records: writing down every sale and every expense shows whether the business really earns.",
+      "goal.business.18-29": "Pricing and profit: the exact skills for a first home business or market stall.",
+      "goal.business.30-49": "Running a small business: costs, prices, records, and paying yourself fairly.",
+      "goal.business.50+": "Turning a lifetime of know-how into a small business that pays its way.",
+      "goal.family.6-9": "Saving together: everyone puts a little in the jar, and the family reaches the goal faster.",
+      "goal.family.10-12": "An emergency fund: when a Chance card goes wrong, the family jar saves the day.",
+      "goal.family.13-17": "The household as a team: separating the house money from the business money.",
+      "goal.family.18-29": "Starting a family budget: saving for taxes and hard months before they arrive.",
+      "goal.family.30-49": "The family safety net: taxes, hard months, and growing step by step — together.",
+      "goal.family.50+": "Passing it on: teaching the next generation to save, share, and plan.",
+      "tier.label": "How does your household live? This sets the game's money — pick the one closest to real life.",
+      "tier.modest.name": "Cook at home",
+      "tier.modest.desc": "Modest income. Groceries and cooking at home keep costs low.",
+      "tier.comfortable.name": "A mix of home and eating out",
+      "tier.comfortable.desc": "Comfortable income. Some cooking, some restaurants.",
+      "tier.higher.name": "Dine out often",
+      "tier.higher.desc": "Higher income. Restaurants and takeaway are a regular cost.",
+      "diff.label": "How smart should the computer be?",
+      "diff.friendly.name": "Friendly",
+      "diff.friendly.desc": "Easy. The computer buys little and takes its time.",
+      "diff.smart.name": "Smart",
+      "diff.smart.desc": "A fair challenge.",
+      "diff.expert.name": "Expert",
+      "diff.expert.desc": "Hard. The computer buys almost everything it can afford.",
+      "start.button": "Start game",
+      "start.signin": "Sign in to play",
+      "start.signinNote": "You can look around without signing in, but you need an account to play and earn Smile Points. It is free.",
+      "invite.title": "Invite a friend",
+      "invite.text": "Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)",
+      "invite.copy": "Copy invite link",
+      "invite.copied": "Link copied!",
+      "invite.whatsapp": "Share on WhatsApp",
+      "invite.welcome": "A friend invited you to try Smile City — welcome! Pick a board and play.",
+      "parents.title": "A note for parents",
+      "parents.text": "Smile City uses play money only — no real money, no ads, no chat with strangers, nothing to buy. Children play against the computer, and a parent can play along. Smile Points are not money and cannot be cashed out. Learn more on the Smile Points page.",
+      "disclaimer": "Smile City is an original game by Healthy Living Organization. Not affiliated with or endorsed by Hasbro.",
+      "game.cash": "Cash",
+      "game.properties": "Properties",
+      "game.netWorth": "Net worth",
+      "game.roll": "Roll the dice",
+      "game.buy": "Buy",
+      "game.pass": "Pass",
+      "game.yourTurn": "Your turn",
+      "game.wait": "Please wait…",
+      "game.offer": "Buy {name} for {price}? You have {cash}.",
+      "game.turns": "Turn {n} of 30",
+      "game.you": "You",
+      "game.bot": "Computer",
+      "game.fin.title.win": "You win!",
+      "game.fin.title.lose": "The computer wins this time.",
+      "game.fin.title.draw": "A draw!",
+      "game.fin.reason.properties": "First to 6 properties.",
+      "game.fin.reason.bankrupt": "One player ran out of play money.",
+      "game.fin.reason.turns": "30 turns played — net worth decided it.",
+      "game.points.finish": "You earned 5 Smile Points for finishing!",
+      "game.points.win": "You earned 10 Smile Points for winning!",
+      "game.points.signin": "Sign in to earn Smile Points.",
+      "game.points.done": "You already earned Smile Points for Smile City today.",
+      "game.new": "Play again",
+      "fin.title": "Your money in this game — by category",
+      "fin.approx": "Approximate amounts, like real life: one lap around the board is one week. Salary comes in, housing and utilities go out, and Chance cards are everyday spending.",
+      "fin.moneyIn": "Money in",
+      "fin.moneyOut": "Money out",
+      "fin.savings": "Savings so far",
+      "fin.needs": "Needs (must pay)",
+      "fin.wants": "Wants (choices)",
+      "fin.category": "Category",
+      "fin.tip1": "Cooking at home costs about a third of eating out — watch your Groceries line stay small and your Eating Out line stay low.",
+      "fin.tip2": "Housing is the biggest cost in every household. What is left after housing is what you live on.",
+      "fin.tip3": "Needs first, wants after — and a little set aside every week is the rainy-day fund.",
+      "fin.tracker": "Track your real money the same way — free Finance Tracker",
+      "space.home-base": "Home Base",
+      "space.maple-house": "Maple House",
+      "space.corner-market": "Corner Market",
+      "space.bus-stop": "Bus Stop",
+      "space.school-garden": "School Garden",
+      "space.park-cafe": "Park Café",
+      "space.bike-shop": "Bike Shop",
+      "space.rainy-day": "Rainy Day Rest",
+      "space.library-corner": "Library Corner",
+      "space.bakery": "Bakery",
+      "space.farmers-market": "Farmers Market",
+      "space.repair-stand": "Repair Stand",
+      "space.neighborhood-hall": "Neighborhood Hall",
+      "space.chance": "Chance",
+      "space.side-job": "Side Job Saturday",
+      "card.groceries.text": "Weekly shop at the market.",
+      "card.groceries.lesson": "Groceries are a need — and cooking at home stretches them further.",
+      "card.dining-out.text": "Dinner with friends at a restaurant.",
+      "card.dining-out.lesson": "Eating out is a want: fun, but about three times the cost of cooking the same meal.",
+      "card.bus-pass.text": "Monthly bus pass.",
+      "card.bus-pass.lesson": "Transport is a need — a bus pass costs far less than a car.",
+      "card.electric-bill.text": "Electric bill for the month.",
+      "card.electric-bill.lesson": "Utilities are a need: they arrive every month, whether you plan for them or not.",
+      "card.clinic-visit.text": "Check-up at the clinic.",
+      "card.clinic-visit.lesson": "Health is a need — and a check-up now is cheaper than a problem later.",
+      "card.movie-night.text": "Movie night with friends.",
+      "card.movie-night.lesson": "Entertainment is a want: worth it sometimes, and easy to overspend on.",
+      "card.new-shoes.text": "New shoes for the winter.",
+      "card.new-shoes.lesson": "Shopping can be a need or a want — ask: do I need this, or do I want it?",
+      "card.side-job.text": "Weekend side job.",
+      "card.side-job.lesson": "Extra work is extra income — and it is the fastest way to fill the savings jar.",
+      "card.birthday-gift.text": "Birthday gift from a neighbour.",
+      "card.birthday-gift.lesson": "Unexpected money is still money: put it in savings before it disappears.",
+      "card.flu-medicine.text": "Flu medicine from the pharmacy.",
+      "card.flu-medicine.lesson": "Small health costs add up — this is what the rainy-day fund is for.",
+      "card.book-sale.text": "Library book sale — three books.",
+      "card.book-sale.lesson": "Entertainment does not have to be expensive to be good.",
+      "card.school-supplies.text": "School supplies for the term.",
+      "card.school-supplies.lesson": "Supplies are a need for learning — and buying them on sale is a win.",
+      "log.roll": "{who} rolled {d1} + {d2} and moved to {space}.",
+      "log.salary": "{who} passed Home Base: salary {salary}, housing {housing}, utilities {utilities}.",
+      "log.buy": "{who} bought {space} for {price}.",
+      "log.pass": "{who} passed on {space}.",
+      "log.rent": "{who} paid {amount} rent for {space}.",
+      "log.chance": "{who} drew a Chance card: {card} ({amount}).",
+      "log.fare": "{who} paid the bus fare ({amount}).",
+      "log.payday": "{who} earned {amount} from a side job.",
+      "log.rest": "{who} rested at Rainy Day Rest.",
+      "log.own": "{who} is home at {space}.",
+      "log.bankrupt": "{who} ran out of play money.",
+      "log.end": "Game over.",
+      "who.you": "You",
+      "who.bot": "Computer"
+    },
+    es: {
+      "page.title": "Smile City — un juego de mesa sobre el dinero",
+      "page.lead": "Juega con dinero de juguete y aprende habilidades reales con el dinero. Gratis, sin dinero real en ningún lugar.",
+      "select.bandLabel": "¿Quién va a jugar? Elige el grupo de edad más cercano. No te preguntamos tu edad ni la guardamos — esto solo es una guía de lo que enseña cada tablero.",
+      "band.6-9": "De 6 a 9 años",
+      "band.10-12": "De 10 a 12 años",
+      "band.13-17": "De 13 a 17 años",
+      "band.18-29": "De 18 a 29 años",
+      "band.30-49": "De 30 a 49 años",
+      "band.50+": "De 50 años en adelante",
+      "board.earth.name": "Tierra — Hogar",
+      "board.earth.desc": "Un vecindario: casas, un mercado, una escuela, un parque.",
+      "board.space.name": "Espacio — Planetas",
+      "board.space.desc": "Planetas y estaciones, viajes largos entre ellos.",
+      "board.business.name": "Negocios — Calle Principal",
+      "board.business.desc": "Tiendas, una panadería, un taller de reparaciones, un puesto de mercado.",
+      "board.family.name": "Familia — Hogar Juntos",
+      "board.family.desc": "Una casa familiar: cocina, jardín, frasco de ahorros, fondo para días difíciles.",
+      "board.play": "Jugar en este tablero",
+      "board.soon": "Próximamente",
+      "board.teaches": "Lo que aprendes:",
+      "goal.earth.6-9": "El dinero es para elegir: primero lo necesario, después lo que quieres. Ahorrar un poquito cada semana suma hasta algo grande.",
+      "goal.earth.10-12": "Un presupuesto es un plan: primero el alquiler, la comida y el autobús; el dinero para divertirse es lo que queda.",
+      "goal.earth.13-17": "Alquilar o comprar, y por qué ahorrar para una meta es mejor que gastar en el momento.",
+      "goal.earth.18-29": "Tu primer presupuesto de casa: la vivienda es el gasto más grande, y cocinar en casa es el ahorro más rápido.",
+      "goal.earth.30-49": "Llevar la casa como un pequeño negocio: gastos fijos, gastos variables y un fondo para los días difíciles.",
+      "goal.earth.50+": "Hacer rendir un ingreso fijo: lo necesario, lo que quieres, y dejar algo para la próxima generación.",
+      "goal.space.6-9": "Esperar vale la pena: el dinero guardado crece mientras viajas.",
+      "goal.space.10-12": "Cantidades pequeñas, dejadas en paz, se convierten en cantidades grandes: eso es el interés compuesto.",
+      "goal.space.13-17": "Los viajes largos necesitan un plan: empieza temprano y agrega un poquito cada vez.",
+      "goal.space.18-29": "La jubilación parece lejana: empezar ahora es la forma más barata de llegar.",
+      "goal.space.30-49": "Pensar a largo plazo: lo que apartas hoy trabaja para ti durante décadas.",
+      "goal.space.50+": "Cosechar lo que sembraste: convertir los ahorros en un ingreso constante.",
+      "goal.business.6-9": "Una venta no es una ganancia: solo te quedas con lo que sobra después de los costos.",
+      "goal.business.10-12": "Ponle precio a lo que vendes: cubre tus costos primero, y luego agrega un poco por tu trabajo.",
+      "goal.business.13-17": "Lleva registros: anotar cada venta y cada gasto muestra si el negocio de verdad gana.",
+      "goal.business.18-29": "Precios y ganancias: las habilidades exactas para un primer negocio desde casa o un puesto en el mercado.",
+      "goal.business.30-49": "Llevar un pequeño negocio: costos, precios, registros y pagarte a ti misma lo justo.",
+      "goal.business.50+": "Convertir toda una vida de saber en un pequeño negocio que se paga solo.",
+      "goal.family.6-9": "Ahorrar juntos: cada uno pone un poquito en el frasco, y la familia llega a la meta más rápido.",
+      "goal.family.10-12": "Un fondo de emergencia: cuando una carta de Azar sale mal, el frasco de la familia salva el día.",
+      "goal.family.13-17": "La casa como equipo: separar el dinero de la casa del dinero del negocio.",
+      "goal.family.18-29": "Empezar un presupuesto familiar: ahorrar para los impuestos y los meses difíciles antes de que lleguen.",
+      "goal.family.30-49": "La red de seguridad de la familia: impuestos, meses difíciles y crecer paso a paso, juntos.",
+      "goal.family.50+": "Pasarlo adelante: enseñar a la próxima generación a ahorrar, compartir y planear.",
+      "tier.label": "¿Cómo vive tu hogar? Esto fija el dinero del juego — elige lo más cercano a la vida real.",
+      "tier.modest.name": "Cocinar en casa",
+      "tier.modest.desc": "Ingreso modesto. Las compras y cocinar en casa mantienen los costos bajos.",
+      "tier.comfortable.name": "Una mezcla de casa y restaurantes",
+      "tier.comfortable.desc": "Ingreso cómodo. Algo de cocina, algo de restaurantes.",
+      "tier.higher.name": "Comer fuera a menudo",
+      "tier.higher.desc": "Ingreso más alto. Los restaurantes y la comida para llevar son un gasto regular.",
+      "diff.label": "¿Qué tan lista debe ser la computadora?",
+      "diff.friendly.name": "Amable",
+      "diff.friendly.desc": "Fácil. La computadora compra poco y se toma su tiempo.",
+      "diff.smart.name": "Lista",
+      "diff.smart.desc": "Un reto justo.",
+      "diff.expert.name": "Experta",
+      "diff.expert.desc": "Difícil. La computadora compra casi todo lo que puede pagar.",
+      "start.button": "Empezar el juego",
+      "start.signin": "Inicia sesión para jugar",
+      "start.signinNote": "Puedes mirar sin iniciar sesión, pero necesitas una cuenta para jugar y ganar Smile Points. Es gratis.",
+      "invite.title": "Invita a una amiga o amigo",
+      "invite.text": "Envíales este enlace — ellos también pueden probar Smile City. (Jugar juntos llega en una fase posterior; por ahora cada persona juega contra la computadora.)",
+      "invite.copy": "Copiar el enlace de invitación",
+      "invite.copied": "¡Enlace copiado!",
+      "invite.whatsapp": "Compartir por WhatsApp",
+      "invite.welcome": "Una amiga o un amigo te invitó a probar Smile City — ¡bienvenida, bienvenido! Elige un tablero y juega.",
+      "parents.title": "Una nota para los padres",
+      "parents.text": "Smile City usa solo dinero de juguete — sin dinero real, sin anuncios, sin chat con desconocidos, nada que comprar. Los niños juegan contra la computadora, y un padre o madre puede jugar con ellos. Los Smile Points no son dinero y no se pueden cambiar por efectivo. Más información en la página de Smile Points.",
+      "disclaimer": "Smile City es un juego original de Healthy Living Organization. No está afiliado ni respaldado por Hasbro.",
+      "game.cash": "Efectivo",
+      "game.properties": "Propiedades",
+      "game.netWorth": "Patrimonio",
+      "game.roll": "Tirar los dados",
+      "game.buy": "Comprar",
+      "game.pass": "Pasar",
+      "game.yourTurn": "Tu turno",
+      "game.wait": "Espera, por favor…",
+      "game.offer": "¿Comprar {name} por {price}? Tienes {cash}.",
+      "game.turns": "Turno {n} de 30",
+      "game.you": "Tú",
+      "game.bot": "Computadora",
+      "game.fin.title.win": "¡Ganaste!",
+      "game.fin.title.lose": "La computadora gana esta vez.",
+      "game.fin.title.draw": "¡Un empate!",
+      "game.fin.reason.properties": "Primero en llegar a 6 propiedades.",
+      "game.fin.reason.bankrupt": "Una persona se quedó sin dinero de juguete.",
+      "game.fin.reason.turns": "30 turnos jugados — el patrimonio lo decidió.",
+      "game.points.finish": "¡Ganaste 5 Smile Points por terminar!",
+      "game.points.win": "¡Ganaste 10 Smile Points por ganar!",
+      "game.points.signin": "Inicia sesión para ganar Smile Points.",
+      "game.points.done": "Ya ganaste Smile Points por Smile City hoy.",
+      "game.new": "Jugar de nuevo",
+      "fin.title": "Tu dinero en este juego — por categoría",
+      "fin.approx": "Cantidades aproximadas, como en la vida real: una vuelta al tablero es una semana. El salario entra, la vivienda y los servicios salen, y las cartas de Azar son los gastos de todos los días.",
+      "fin.moneyIn": "Dinero que entra",
+      "fin.moneyOut": "Dinero que sale",
+      "fin.savings": "Ahorros hasta ahora",
+      "fin.needs": "Necesidades (hay que pagar)",
+      "fin.wants": "Deseos (elecciones)",
+      "fin.category": "Categoría",
+      "fin.tip1": "Cocinar en casa cuesta como la tercera parte de comer fuera — mira cómo tu línea de Compras se mantiene pequeña y tu línea de Comer Fuera se mantiene baja.",
+      "fin.tip2": "La vivienda es el gasto más grande de cada hogar. Lo que queda después de la vivienda es con lo que vives.",
+      "fin.tip3": "Primero las necesidades, después los deseos — y un poquito apartado cada semana es el fondo para días difíciles.",
+      "fin.tracker": "Lleva tus cuentas reales de la misma manera — Finance Tracker gratis",
+      "space.home-base": "Base",
+      "space.maple-house": "Casa Maple",
+      "space.corner-market": "Mercado de la Esquina",
+      "space.bus-stop": "Parada de Autobús",
+      "space.school-garden": "Huerto Escolar",
+      "space.park-cafe": "Café del Parque",
+      "space.bike-shop": "Taller de Bicicletas",
+      "space.rainy-day": "Descanso de Día Lluvioso",
+      "space.library-corner": "Rincón de la Biblioteca",
+      "space.bakery": "Panadería",
+      "space.farmers-market": "Mercado de Agricultores",
+      "space.repair-stand": "Puesto de Reparaciones",
+      "space.neighborhood-hall": "Salón del Vecindario",
+      "space.chance": "Azar",
+      "space.side-job": "Trabajo de Fin de Semana",
+      "card.groceries.text": "Compras de la semana en el mercado.",
+      "card.groceries.lesson": "Las compras son una necesidad — y cocinar en casa las rinde más.",
+      "card.dining-out.text": "Cena con amigos en un restaurante.",
+      "card.dining-out.lesson": "Comer fuera es un deseo: divertido, pero cuesta como tres veces lo mismo cocinado en casa.",
+      "card.bus-pass.text": "Pase mensual de autobús.",
+      "card.bus-pass.lesson": "El transporte es una necesidad — un pase de autobús cuesta mucho menos que un auto.",
+      "card.electric-bill.text": "Factura de electricidad del mes.",
+      "card.electric-bill.lesson": "Los servicios son una necesidad: llegan cada mes, planees o no.",
+      "card.clinic-visit.text": "Chequeo en la clínica.",
+      "card.clinic-visit.lesson": "La salud es una necesidad — y un chequeo ahora es más barato que un problema después.",
+      "card.movie-night.text": "Noche de cine con amigos.",
+      "card.movie-night.lesson": "El entretenimiento es un deseo: vale la pena a veces, y es fácil gastar de más.",
+      "card.new-shoes.text": "Zapatos nuevos para el invierno.",
+      "card.new-shoes.lesson": "Las compras pueden ser necesidad o deseo — pregunta: ¿lo necesito o lo quiero?",
+      "card.side-job.text": "Trabajo de fin de semana.",
+      "card.side-job.lesson": "El trabajo extra es ingreso extra — y es la forma más rápida de llenar el frasco de ahorros.",
+      "card.birthday-gift.text": "Regalo de cumpleaños de una vecina.",
+      "card.birthday-gift.lesson": "El dinero inesperado sigue siendo dinero: guárdalo antes de que desaparezca.",
+      "card.flu-medicine.text": "Medicina para la gripe de la farmacia.",
+      "card.flu-medicine.lesson": "Los gastos pequeños de salud se suman — para eso es el fondo para días difíciles.",
+      "card.book-sale.text": "Venta de libros de la biblioteca — tres libros.",
+      "card.book-sale.lesson": "El entretenimiento no tiene que ser caro para ser bueno.",
+      "card.school-supplies.text": "Útiles escolares para el semestre.",
+      "card.school-supplies.lesson": "Los útiles son una necesidad para aprender — y comprarlos en oferta es un triunfo.",
+      "log.roll": "{who} sacó {d1} + {d2} y se movió a {space}.",
+      "log.salary": "{who} pasó por la Base: salario {salary}, vivienda {housing}, servicios {utilities}.",
+      "log.buy": "{who} compró {space} por {price}.",
+      "log.pass": "{who} pasó de {space}.",
+      "log.rent": "{who} pagó {amount} de alquiler por {space}.",
+      "log.chance": "{who} sacó una carta de Azar: {card} ({amount}).",
+      "log.fare": "{who} pagó el pasaje de autobús ({amount}).",
+      "log.payday": "{who} ganó {amount} con un trabajo extra.",
+      "log.rest": "{who} descansó en el Descanso de Día Lluvioso.",
+      "log.own": "{who} está en casa en {space}.",
+      "log.bankrupt": "{who} se quedó sin dinero de juguete.",
+      "log.end": "Fin del juego.",
+      "who.you": "Tú",
+      "who.bot": "Computadora"
+    }
+  };
+
+  // --- Board data (mirrors functions/api/smile-city/_game.js BOARD) ---------
+  // The server owns the rules; this copy is only for drawing the board.
+  var BOARD = [
+    { kind: "start", id: "home-base" },
+    { kind: "property", id: "maple-house", price: 12000 },
+    { kind: "chance", id: "chance" },
+    { kind: "property", id: "corner-market", price: 10000 },
+    { kind: "transport", id: "bus-stop", fare: 400 },
+    { kind: "property", id: "school-garden", price: 14000 },
+    { kind: "chance", id: "chance" },
+    { kind: "property", id: "park-cafe", price: 16000 },
+    { kind: "payday", id: "side-job" },
+    { kind: "property", id: "bike-shop", price: 18000 },
+    { kind: "rest", id: "rainy-day" },
+    { kind: "property", id: "library-corner", price: 20000 },
+    { kind: "chance", id: "chance" },
+    { kind: "property", id: "bakery", price: 22000 },
+    { kind: "property", id: "farmers-market", price: 24000 },
+    { kind: "chance", id: "chance" },
+    { kind: "property", id: "repair-stand", price: 26000 },
+    { kind: "chance", id: "chance" },
+    { kind: "property", id: "neighborhood-hall", price: 30000 },
+    { kind: "chance", id: "chance" }
+  ];
+  // Tracker category names, in display order, and their Spanish names.
+  var CATEGORIES = [
+    "Income — Salary", "Income — Other", "Groceries", "Rent & Housing",
+    "Transport", "Utilities", "Health", "Eating Out", "Shopping", "Entertainment"
+  ];
+  var CAT_ES = {
+    "Income — Salary": "Ingreso — Salario",
+    "Income — Other": "Ingreso — Otro",
+    "Groceries": "Mercado",
+    "Rent & Housing": "Alquiler y Vivienda",
+    "Transport": "Transporte",
+    "Utilities": "Servicios",
+    "Health": "Salud",
+    "Eating Out": "Comer Fuera",
+    "Shopping": "Compras",
+    "Entertainment": "Entretenimiento"
+  };
+  var NEEDS = ["Groceries", "Rent & Housing", "Transport", "Utilities", "Health"];
+  var WANTS = ["Eating Out", "Entertainment", "Shopping"];
+  var BANDS = ["6-9", "10-12", "13-17", "18-29", "30-49", "50+"];
+  var BOARDS = ["earth", "space", "business", "family"];
+  var TIERS = ["modest", "comfortable", "higher"];
+  var DIFFS = ["friendly", "smart", "expert"];
+
+  function catName(cat) {
+    return getLang() === "es" ? (CAT_ES[cat] || cat) : cat;
+  }
+  function spaceName(idx) {
+    return t("space." + BOARD[idx].id);
+  }
+
+  // --- State -------------------------------------------------------------------
+  var gameId = null;
+  var state = null;
+  var band = "10-12";
+  var tier = "comfortable";
+  var diff = "smart";
+  var busy = false;
+  var inviteCode = null;
+
+  // --- API ---------------------------------------------------------------------
+  function api(path, body) {
+    var token = null;
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { token = null; }
+    var headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    return fetch(path, { method: "POST", headers: headers, body: JSON.stringify(body || {}) })
+      .then(function (r) {
+        return r.json().then(function (b) { return { status: r.status, body: b }; })
+          .catch(function () { return { status: r.status, body: {} }; });
+      });
+  }
+  function signedIn() {
+    try { return !!localStorage.getItem(TOKEN_KEY); } catch (e) { return false; }
+  }
+
+  // --- Board select --------------------------------------------------------------
+  function renderGoals() {
+    BOARDS.forEach(function (b) {
+      var el = document.getElementById("goal-" + b);
+      if (el) el.textContent = t("goal." + b + "." + band);
+    });
+    document.querySelectorAll("[data-band]").forEach(function (btn) {
+      var active = btn.getAttribute("data-band") === band;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+  function pickOption(kind, value) {
+    if (kind === "tier") tier = value;
+    if (kind === "diff") diff = value;
+    document.querySelectorAll("[data-" + kind + "]").forEach(function (btn) {
+      var active = btn.getAttribute("data-" + kind) === value;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  // --- Board drawing ---------------------------------------------------------------
+  // 20 spaces around a 6x6 grid; the middle 4x4 holds the dice and controls.
+  function cellPos(idx) {
+    if (idx <= 5) return { r: 1, c: idx + 1 };
+    if (idx <= 9) return { r: idx - 4, c: 6 };
+    if (idx <= 15) return { r: 6, c: 16 - idx };
+    return { r: 20 - idx, c: 1 };
+  }
+  function buildBoard() {
+    var board = document.getElementById("sc-board");
+    if (!board || board.children.length) return;
+    BOARD.forEach(function (space, idx) {
+      var pos = cellPos(idx);
+      var cell = document.createElement("div");
+      cell.className = "sc-cell sc-" + space.kind;
+      cell.id = "sc-cell-" + idx;
+      cell.style.gridRow = pos.r;
+      cell.style.gridColumn = pos.c;
+      var html = '<span class="sc-cell-name">' + spaceName(idx) + "</span>";
+      if (space.kind === "property") html += '<span class="sc-cell-price">' + fmt(space.price) + "</span>";
+      html += '<span class="sc-cell-owner" id="sc-owner-' + idx + '"></span>';
+      html += '<span class="sc-cell-tokens" id="sc-tokens-' + idx + '"></span>';
+      cell.innerHTML = html;
+      board.appendChild(cell);
+    });
+  }
+  function netWorth(who) {
+    var p = state.players[who];
+    var props = p.props.reduce(function (sum, idx) { return sum + BOARD[idx].price; }, 0);
+    return p.cash + props;
+  }
+  function renderState() {
+    if (!state) return;
+    BOARD.forEach(function (space, idx) {
+      var ownerEl = document.getElementById("sc-owner-" + idx);
+      var tokEl = document.getElementById("sc-tokens-" + idx);
+      if (ownerEl) {
+        var owner = state.players.you.props.indexOf(idx) >= 0 ? "you"
+          : state.players.bot.props.indexOf(idx) >= 0 ? "bot" : null;
+        ownerEl.textContent = owner ? (owner === "you" ? "●" : "●") : "";
+        ownerEl.className = "sc-cell-owner" + (owner ? " sc-owner-" + owner : "");
+      }
+      if (tokEl) {
+        var toks = "";
+        if (state.players.you.pos === idx) toks += '<span class="sc-tok sc-tok-you" title="' + t("game.you") + '">●</span>';
+        if (state.players.bot.pos === idx) toks += '<span class="sc-tok sc-tok-bot" title="' + t("game.bot") + '">●</span>';
+        tokEl.innerHTML = toks;
+      }
+    });
+    setText("sc-cash-you", fmt(state.players.you.cash));
+    setText("sc-cash-bot", fmt(state.players.bot.cash));
+    setText("sc-props-you", String(state.players.you.props.length));
+    setText("sc-props-bot", String(state.players.bot.props.length));
+    setText("sc-worth-you", fmt(netWorth("you")));
+    setText("sc-worth-bot", fmt(netWorth("bot")));
+    setText("sc-turns", t("game.turns", { n: Math.min(state.turnCount + 1, 30) }));
+    var rollBtn = document.getElementById("sc-roll");
+    var offerBox = document.getElementById("sc-offer");
+    var turnEl = document.getElementById("sc-turn");
+    if (state.status === "finished") {
+      if (rollBtn) rollBtn.disabled = true;
+      if (offerBox) offerBox.style.display = "none";
+      if (turnEl) turnEl.textContent = "";
+      showFinish();
+    } else if (state.pending) {
+      if (rollBtn) rollBtn.disabled = true;
+      if (offerBox) {
+        offerBox.style.display = "block";
+        var space = BOARD[state.pending.space];
+        setText("sc-offer-text", t("game.offer", {
+          name: spaceName(state.pending.space),
+          price: fmt(space.price),
+          cash: fmt(state.players.you.cash)
+        }));
+        var buyBtn = document.getElementById("sc-buy");
+        if (buyBtn) buyBtn.disabled = state.players.you.cash < space.price;
+      }
+      if (turnEl) turnEl.textContent = t("game.yourTurn");
+    } else {
+      if (rollBtn) rollBtn.disabled = busy;
+      if (offerBox) offerBox.style.display = "none";
+      if (turnEl) turnEl.textContent = t("game.yourTurn");
+    }
+    renderFinance();
+  }
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  // --- Finance summary -------------------------------------------------------------
+  // Computed server-side from the same events; this only renders it.
+  function renderFinance() {
+    if (!state) return;
+    var fin = state.finance || { income: {}, expenses: {} };
+    var body = document.getElementById("sc-fin-body");
+    if (!body) return;
+    var rows = "";
+    var moneyIn = 0, moneyOut = 0, needs = 0, wants = 0;
+    CATEGORIES.forEach(function (cat) {
+      var inn = fin.income[cat] || 0;
+      var out = fin.expenses[cat] || 0;
+      if (!inn && !out) return;
+      moneyIn += inn; moneyOut += out;
+      if (NEEDS.indexOf(cat) >= 0) needs += out;
+      if (WANTS.indexOf(cat) >= 0) wants += out;
+      rows += "<tr><td>" + catName(cat) + "</td><td>" + (inn ? fmt(inn) : "—") +
+        "</td><td>" + (out ? fmt(out) : "—") + "</td></tr>";
+    });
+    body.innerHTML = rows || '<tr><td colspan="3">—</td></tr>';
+    setText("sc-fin-in", fmt(moneyIn));
+    setText("sc-fin-out", fmt(moneyOut));
+    setText("sc-fin-save", fmt(moneyIn - moneyOut));
+    setText("sc-fin-needs", fmt(needs));
+    setText("sc-fin-wants", fmt(wants));
+  }
+
+  // --- Game log -----------------------------------------------------------------------
+  function eventText(ev) {
+    var who = t(ev.who === "you" ? "who.you" : "who.bot");
+    switch (ev.type) {
+      case "roll": return t("log.roll", { who: who, d1: ev.dice[0], d2: ev.dice[1], space: spaceName(ev.to) });
+      case "salary": return t("log.salary", { who: who, salary: fmt(ev.salary), housing: fmt(ev.housing), utilities: fmt(ev.utilities) });
+      case "buy": return t("log.buy", { who: who, space: spaceName(ev.space), price: fmt(ev.price) });
+      case "pass": return t("log.pass", { who: who, space: spaceName(ev.space) });
+      case "rent": return t("log.rent", { who: who, amount: fmt(ev.amount), space: spaceName(ev.space) });
+      case "chance": return t("log.chance", { who: who, card: t("card." + ev.card + ".text"), amount: fmt(ev.amount) });
+      case "fare": return t("log.fare", { who: who, amount: fmt(ev.amount) });
+      case "payday": return t("log.payday", { who: who, amount: fmt(ev.amount) });
+      case "rest": return t("log.rest", { who: who });
+      case "own": return t("log.own", { who: who, space: spaceName(ev.space) });
+      case "bankrupt": return t("log.bankrupt", { who: who });
+      case "end": return t("log.end");
+      default: return "";
+    }
+  }
+  function renderEvents(events) {
+    var log = document.getElementById("sc-log");
+    if (!log || !events) return;
+    events.forEach(function (ev) {
+      if (ev.type === "offer") return;
+      var text = eventText(ev);
+      if (!text) return;
+      var li = document.createElement("li");
+      li.textContent = text;
+      if (ev.type === "chance") {
+        var lesson = document.createElement("span");
+        lesson.className = "sc-lesson";
+        lesson.textContent = " " + t("card." + ev.card + ".lesson");
+        li.appendChild(lesson);
+      }
+      log.appendChild(li);
+    });
+    while (log.children.length > 40) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // --- Playing ---------------------------------------------------------------------------
+  function applyResult(result) {
+    state = result.state;
+    renderEvents(result.events);
+    renderState();
+  }
+  function roll() {
+    if (busy || !state || state.status !== "active" || state.pending) return;
+    busy = true;
+    renderState();
+    api("/api/smile-city/move", { game_id: gameId })
+      .then(function (r) {
+        busy = false;
+        if (r.body && r.body.ok) applyResult(r.body);
+        else if (r.body && r.body.error) alert(r.body.error);
+        renderState();
+      })
+      .catch(function () { busy = false; renderState(); });
+  }
+  function decide(decision) {
+    if (busy || !state || !state.pending) return;
+    busy = true;
+    renderState();
+    api("/api/smile-city/buy", { game_id: gameId, decision: decision })
+      .then(function (r) {
+        busy = false;
+        if (r.body && r.body.ok) applyResult(r.body);
+        else if (r.body && r.body.error) alert(r.body.error);
+        renderState();
+      })
+      .catch(function () { busy = false; renderState(); });
+  }
+  function startGame() {
+    if (busy) return;
+    if (!signedIn()) { window.location.href = "signin.html?next=/smile-city/"; return; }
+    busy = true;
+    api("/api/smile-city/new", { difficulty: diff, tier: tier })
+      .then(function (r) {
+        busy = false;
+        if (r.body && r.body.ok) {
+          gameId = r.body.gameId;
+          state = r.body.state;
+          document.getElementById("sc-select").style.display = "none";
+          document.getElementById("sc-game").style.display = "block";
+          buildBoard();
+          renderState();
+          renderEvents([]);
+          updateInviteLink();
+          window.scrollTo(0, 0);
+        } else if (r.body && r.body.error) {
+          alert(r.body.error);
+        }
+      })
+      .catch(function () { busy = false; });
+  }
+
+  // --- Finishing + points -------------------------------------------------------------------
+  function showFinish() {
+    var box = document.getElementById("sc-finish");
+    if (!box || box.dataset.done) return;
+    box.dataset.done = "1";
+    box.style.display = "block";
+    var title = state.winner === "you" ? t("game.fin.title.win")
+      : state.winner === "bot" ? t("game.fin.title.lose") : t("game.fin.title.draw");
+    var reason = state.endReason === "properties" ? t("game.fin.reason.properties")
+      : state.endReason === "bankrupt" ? t("game.fin.reason.bankrupt")
+      : t("game.fin.reason.turns");
+    setText("sc-finish-title", title);
+    setText("sc-finish-reason", reason);
+    awardPoints();
+  }
+  function awardPoints() {
+    var msg = document.getElementById("sc-points-msg");
+    if (!msg) return;
+    if (!signedIn()) { msg.textContent = t("game.points.signin"); return; }
+    api("/api/points/earn", { reason: "board_game", game: "smile-city", game_id: gameId, result: "finish" })
+      .then(function (r) {
+        if (r.body && r.body.ok) {
+          msg.textContent = t("game.points.finish");
+          if (typeof hloRefreshPointsChip === "function") hloRefreshPointsChip(true);
+        } else if (r.body && r.body.error) {
+          msg.textContent = r.body.error;
+        }
+        if (state.winner === "you") {
+          return api("/api/points/earn", { reason: "board_game", game: "smile-city", game_id: gameId, result: "win" })
+            .then(function (r2) {
+              if (r2.body && r2.body.ok) {
+                msg.textContent = msg.textContent + " " + t("game.points.win");
+                if (typeof hloRefreshPointsChip === "function") hloRefreshPointsChip(true);
+              } else if (r2.body && r2.body.error) {
+                msg.textContent = msg.textContent + " " + r2.body.error;
+              }
+            });
+        }
+        return null;
+      })
+      .catch(function () { /* points never break the game */ });
+  }
+
+  // --- Invite ----------------------------------------------------------------------------------
+  function getInviteCode() {
+    if (!inviteCode) {
+      var bytes = new Uint8Array(3);
+      try { crypto.getRandomValues(bytes); } catch (e) { bytes = [1, 2, 3]; }
+      inviteCode = "SC-" + Array.prototype.map.call(bytes, function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("").toUpperCase();
+    }
+    return inviteCode;
+  }
+  function inviteLink() {
+    var base = window.location.origin + window.location.pathname;
+    return base + "?invite=" + encodeURIComponent(gameId || getInviteCode());
+  }
+  function inviteText() {
+    return t("page.title") + " — " + inviteLink();
+  }
+  function updateInviteLink() {
+    var wa = document.getElementById("sc-whatsapp");
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(inviteText());
+  }
+  function copyInvite() {
+    var link = inviteLink();
+    var done = function () {
+      var el = document.getElementById("sc-copy-msg");
+      if (el) el.textContent = t("invite.copied");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { window.prompt(t("invite.copy"), link); });
+    } else {
+      window.prompt(t("invite.copy"), link);
+    }
+  }
+
+  // --- Init ---------------------------------------------------------------------------------------
+  document.addEventListener("DOMContentLoaded", function () {
+    applyI18n();
+    renderGoals();
+    pickOption("tier", tier);
+    pickOption("diff", diff);
+    updateInviteLink();
+    var params = new URLSearchParams(window.location.search || "");
+    if (params.get("invite")) {
+      var banner = document.getElementById("sc-invite-banner");
+      if (banner) banner.style.display = "block";
+    }
+    document.querySelectorAll("[data-fin-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () { setLang(btn.getAttribute("data-fin-lang")); });
+    });
+    document.querySelectorAll("[data-band]").forEach(function (btn) {
+      btn.addEventListener("click", function () { band = btn.getAttribute("data-band"); renderGoals(); });
+    });
+    document.querySelectorAll("[data-tier]").forEach(function (btn) {
+      btn.addEventListener("click", function () { pickOption("tier", btn.getAttribute("data-tier")); });
+    });
+    document.querySelectorAll("[data-diff]").forEach(function (btn) {
+      btn.addEventListener("click", function () { pickOption("diff", btn.getAttribute("data-diff")); });
+    });
+    var startBtn = document.getElementById("sc-start");
+    if (startBtn) {
+      if (!signedIn()) startBtn.textContent = t("start.signin");
+      startBtn.addEventListener("click", startGame);
+    }
+    var rollBtn = document.getElementById("sc-roll");
+    if (rollBtn) rollBtn.addEventListener("click", roll);
+    var buyBtn = document.getElementById("sc-buy");
+    if (buyBtn) buyBtn.addEventListener("click", function () { decide("buy"); });
+    var passBtn = document.getElementById("sc-pass");
+    if (passBtn) passBtn.addEventListener("click", function () { decide("pass"); });
+    var copyBtn = document.getElementById("sc-copy");
+    if (copyBtn) copyBtn.addEventListener("click", copyInvite);
+    var againBtn = document.getElementById("sc-again");
+    if (againBtn) againBtn.addEventListener("click", function () { window.location.href = "smile-city.html"; });
+  });
+})();

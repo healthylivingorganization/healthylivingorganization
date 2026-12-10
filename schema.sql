@@ -192,6 +192,30 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_points_once
 CREATE INDEX IF NOT EXISTS idx_points_supporter ON points_events(supporter_id);
 CREATE INDEX IF NOT EXISTS idx_points_created ON points_events(created_at);
 
+-- Smile City games (board game, v1 — Dec 2026). One row per game vs the
+-- computer. The server is authoritative: the full game state (positions,
+-- cash, properties, finance summary, seed) lives here as JSON, and the
+-- client only renders what the server returns. Dice rolls use the stored
+-- seed + a counter, so the client can never predict or forge a roll.
+-- state never leaves the server except through publicState(), which
+-- strips the seed. Points are paid only by /api/points/earn (reason
+-- 'board_game') after it checks this row: finished, >= 10 turns, and
+-- (for a win) winner = 'you'.
+CREATE TABLE IF NOT EXISTS smile_city_games (
+  id         TEXT PRIMARY KEY,            -- e.g. 'SC-A1B2C3D4E5F6'
+  user_id    INTEGER NOT NULL,
+  difficulty TEXT NOT NULL,              -- 'friendly' | 'smart' | 'expert'
+  tier       TEXT NOT NULL,              -- 'modest' | 'comfortable' | 'higher'
+  state      TEXT NOT NULL,              -- JSON game state
+  status     TEXT NOT NULL DEFAULT 'active', -- 'active' | 'finished'
+  winner     TEXT,                       -- 'you' | 'bot' | 'draw' | NULL
+  turns      INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES supporters(id)
+);
+CREATE INDEX IF NOT EXISTS idx_smile_city_user ON smile_city_games(user_id);
+
 -- Peer-to-peer fundraisers. One row per supporter-hosted campaign
 -- (birthday, gathering, challenge). Like blog submissions and community
 -- ads, a campaign starts as status 'pending' and is only published after

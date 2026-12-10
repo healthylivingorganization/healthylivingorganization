@@ -1,18 +1,24 @@
 // POST /api/points/earn — award Smile Points for an allow-listed reason.
 // Header: Authorization: Bearer <token>
-// Body (JSON): { reason: "register" | "game_day", game?: "memory"|"esp"|"reaction"|"stroop"|"digit" }
+// Body (JSON): { reason: "register" | "game_day" | "board_game",
+//   game?: "memory"|"esp"|"reaction"|"stroop"|"digit",
+//   game_id?: "SC-...", result?: "finish"|"win" }
 // The SERVER decides the amount — the client never sends an amount, and
 // any amount it does send is ignored. Duplicates fail safely via the
 // unique index (supporter_id, reason, ref_type, ref_id): a retry or a
 // double-click pays nothing twice. Game awards use ref_id
 // "<game>:<YYYY-MM-DD>" so the once-per-game-per-day rule works, and a
-// +15/day cap across games is enforced on top of it.
+// +15/day cap across brain games is enforced on top of it. Board-game
+// awards are verified against the finished game row in D1 first — the
+// server checks the game really ended, lasted at least 10 turns, and
+// (for a win) that you won — so a forged request pays nothing.
 // Honest limit (see the design brief): the server can verify that a
 // completion happened, not the score — a client-reported score can be
 // faked from DevTools. So the award is small (+5), capped daily, and
 // tied to completing a full round, not to the score.
 import { ok, fail, readBody, str, dbOrFail, getSessionUser } from "../_lib.js";
-import { POINTS, GAME_SLUGS, todayUtc, getBalance, insertEvent, awardWelcomeBonus } from "./_points.js";
+import { POINTS, GAME_SLUGS, BOARD_GAME_SLUGS, todayUtc, getBalance, insertEvent, awardWelcomeBonus } from "./_points.js";
+import { MIN_TURNS_FOR_POINTS } from "../smile-city/_game.js";
 
 export async function onRequestPost(context) {
   const dbMissing = dbOrFail(context);
@@ -67,6 +73,74 @@ export async function onRequestPost(context) {
     }
     if (!result.ok) return fail("Sorry — something went wrong awarding your points. Please try again.", 500);
     return ok({ awarded: POINTS.GAME_DAY, balance: await getBalance(db, user.id), message: "You earned 5 Smile Points!" });
+  }
+
+  if (reason === "board_game") {
+    const game = str(body.game, 50);
+    const gameId = str(body.game_id, 40);
+    const result = str(body.result, 10);
+    if (!BOARD_GAME_SLUGS.includes(game)) {
+      return fail("Please tell us which board game you finished.", 400);
+    }
+    if (!gameId) return fail("Please tell us which Smile City game this is.", 400);
+    if (result !== "finish" && result !== "win") {
+      return fail("Please tell us whether you finished or won the game.", 400);
+    }
+    // Verify against the finished game row — the client cannot award
+    // itself points for a game that never happened, ended early, or
+    // was lost (for a win bonus). The row must belong to this user.
+    const gameRow = await db
+      .prepare("SELECT id, user_id, status, winner, turns FROM smile_city_games WHERE id = ?")
+      .bind(gameId)
+      .first();
+    if (!gameRow || gameRow.user_id !== user.id) {
+      return fail("We could not find that Smile City game.", 404);
+    }
+    if (gameRow.status !== "finished") {
+      return fail("Finish the game first — Smile Points are paid when the game ends.", 409);
+    }
+    if (gameRow.turns < MIN_TURNS_FOR_POINTS) {
+      return fail("That game was too short to earn Smile Points — play at least 10 turns.", 409);
+    }
+    if (result === "win" && gameRow.winner !== "you") {
+      return fail("Only the winner earns the win bonus.", 409);
+    }
+    // Combined games cap: at most +40 game points per day, brain games
+    // (+15/day sub-cap, enforced above) and board games together.
+    const today = todayUtc();
+    const amount = result === "win" ? POINTS.BOARD_WIN : POINTS.BOARD_FINISH;
+    const dayRow = await db
+      .prepare(
+        "SELECT COALESCE(SUM(delta), 0) AS day_total FROM points_events " +
+          "WHERE supporter_id = ? AND reason IN ('game_day', 'board_game') AND substr(created_at, 1, 10) = ?"
+      )
+      .bind(user.id, today)
+      .first();
+    const dayTotal = dayRow ? dayRow.day_total : 0;
+    if (dayTotal + amount > POINTS.GAMES_DAY_CAP) {
+      return fail("You have already earned the most Smile Points you can from games today (40). Come back tomorrow!", 409);
+    }
+    const award = await insertEvent(db, {
+      supporterId: user.id,
+      delta: amount,
+      reason: "board_game",
+      refType: "smile-city",
+      refId: `smile-city:${result}:${today}`,
+      note:
+        result === "win"
+          ? "You won a game of Smile City (+10 Smile Points)"
+          : "You finished a game of Smile City (+5 Smile Points)",
+      createdBy: "system",
+    });
+    if (award.duplicate) {
+      return fail("You already earned Smile Points for that Smile City result today.", 409);
+    }
+    if (!award.ok) return fail("Sorry — something went wrong awarding your points. Please try again.", 500);
+    return ok({
+      awarded: amount,
+      balance: await getBalance(db, user.id),
+      message: result === "win" ? "You won! +10 Smile Points!" : "You earned 5 Smile Points!",
+    });
   }
 
   return fail("That is not a way to earn Smile Points.", 400);
