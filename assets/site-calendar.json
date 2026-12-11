@@ -64,7 +64,7 @@
       "kind": "launch",
       "liveCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. All three videos are live now.",
       "page": "loyal-circle",
-      "soonCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Video 1 is live now; Videos 2 and 3 follow in December.",
+      "soonCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Videos 1 and 2 are live now; Video 3 follows in December.",
       "status": "planned",
       "title": "AI literacy videos 2 and 3 live (Loyal Circle door card)"
     },
@@ -97,16 +97,17 @@
     },
     {
       "check": "Is the recorded video file committed and playing on ai-literacy.html? Mark done ONLY with videoSrc set to the real file. If Dec 12 passes unrecorded, status becomes check-needed — never pretend it is live.",
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "dateNote": "Target date from the internal schedule (~Dec 12); the site only promises 'December 2026'.",
       "id": "ai-video-2",
       "kind": "launch",
       "page": "ai-literacy",
       "pillLive": "Video 2 · December 2026",
       "pillSoon": "Video 2 · December 2026 · Coming soon",
-      "status": "planned",
+      "status": "done",
       "title": "AI literacy Video 2: Spotting AI Scams & Deepfakes",
-      "videoSrc": null
+      "videoSrc": "assets/ai-literacy-video2.mp4",
+      "doneNote": "Released Dec 11, 2026: ai-literacy-video2.mp4 (3 min 57 sec, captions) published on ai-literacy.html."
     },
     {
       "check": "Is the recorded video file committed and playing on ai-literacy.html? Mark done ONLY with videoSrc set to the real file.",
@@ -360,5 +361,5 @@
       "title": "Quincy resources listings re-check (verified December 2026)"
     }
   ],
-  "updated": "2026-12-10"
+  "updated": "2026-12-11"
 }
