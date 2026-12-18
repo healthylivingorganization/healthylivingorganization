@@ -123,7 +123,7 @@
       "kind": "launch",
       "page": "donate",
       "status": "check-needed",
-      "title": "Card payments go live (Zeffy chosen over Stripe, Dec 5, 2026 — account not yet created)"
+      "title": "Card giving route"
     },
     {
       "date": "2027-01-05",
@@ -131,7 +131,7 @@
       "kind": "watch",
       "page": "free-tax-help",
       "status": "planned",
-      "title": "QCAP VITA appointments open (January 2027) — update free-tax-help page"
+      "title": "QCAP free tax help information check"
     },
     {
       "date": "2027-04-15",
