@@ -21,7 +21,7 @@
  * data-share-base (path prefix for pill links, e.g. "../" from /blog/),
  * data-share-variant="compact" + data-share-heading="..." renders ONLY
  * that heading and the tiles (no "Spread the word" title, subtitle, or
- * pills) — for pages like the Smile City game where the full block is
+ * pills) — for pages like the Alegra City game where the full block is
  * unnecessary. Tiles/buttons stay canonical either way.
  * Pages with hand-written share markup (home, blog posts, fundraiser)
  * are checked against this design by

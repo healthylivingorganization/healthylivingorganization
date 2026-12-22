@@ -1,4 +1,4 @@
-// Smile City — HLO's own board game about money (assets/smile-city.js).
+// Alegra City — HLO's own board game about money (assets/smile-city.js).
 // Loaded ONLY by smile-city.html. Plain vanilla JavaScript, no libraries.
 // Bilingual (English / Spanish) using the same strings pattern as the
 // Finance Tracker: pages mark static text with data-i18n, and page
@@ -71,7 +71,7 @@
   // below are copied from it, in both languages.
   var STRINGS = {
     en: {
-      "page.title": "Smile City — a board game about money",
+      "page.title": "Alegra City — a board game about money",
       "page.lead": "Play with play money, learn real money skills. Free — no real money anywhere.",
       "select.bandLabel": "Who is playing? Pick the age group closest to you. We do not ask your age or store it — this is just a guide to what each board teaches.",
       "band.6-9": "Ages 6–9",
@@ -136,14 +136,14 @@
       "start.error": "Something went wrong starting the game. Please try again.",
       "game.points.local": "On-device game: finishing earns +5 Smile Points once a day.",
       "invite.title": "Invite a friend",
-      "invite.text": "Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)",
+      "invite.text": "Send them this link — they can try Alegra City too. (Playing together is coming in a later phase; for now each player plays against the computer.)",
       "invite.copy": "Copy invite link",
       "invite.copied": "Link copied!",
       "invite.whatsapp": "Share on WhatsApp",
-      "invite.welcome": "A friend invited you to try Smile City — welcome! Pick a board and play.",
+      "invite.welcome": "A friend invited you to try Alegra City — welcome! Pick a board and play.",
       "parents.title": "A note for parents",
-      "parents.text": "Smile City uses play money only — no real money, no ads, no chat with strangers, nothing to buy. Children play against the computer, and a parent can play along. Smile Points are not money and cannot be cashed out. Learn more on the Smile Points page.",
-      "disclaimer": "Smile City is an original game by Healthy Living Organization. Not affiliated with or endorsed by Hasbro.",
+      "parents.text": "Alegra City uses play money only — no real money, no ads, no chat with strangers, nothing to buy. Children play against the computer, and a parent can play along. Smile Points are not money and cannot be cashed out. Learn more on the Smile Points page.",
+      "disclaimer": "Alegra City is an original game by Healthy Living Organization. ",
       "game.cash": "Cash",
       "game.properties": "Properties",
       "game.netWorth": "Net worth",
@@ -165,7 +165,7 @@
       "game.points.finish": "You earned 5 Smile Points for finishing!",
       "game.points.win": "You earned 10 Smile Points for winning!",
       "game.points.signin": "Sign in to earn Smile Points.",
-      "game.points.done": "You already earned Smile Points for Smile City today.",
+      "game.points.done": "You already earned Smile Points for Alegra City today.",
       "game.new": "Play again",
       "fin.title": "Your money in this game — by category",
       "fin.approx": "Approximate amounts, like real life: one lap around the board is one week. Salary comes in, housing and utilities go out, and Chance cards are everyday spending.",
@@ -239,12 +239,12 @@
       "clock.midday": "Midday — errands, work, and lunch in the sun.",
       "clock.evening": "Evening — dinner time; lights come on in the windows.",
       "clock.night": "Night — the city sleeps; a new day is coming.",
-      "clock.newDay": "A new day begins in Smile City.",
+      "clock.newDay": "A new day begins in Alegra City.",
       "clock.weekend": "Weekend — the farmers market is busy today.",
       "clock.rentDay": "Rent day on the calendar — a good moment to check what is left after housing."
     },
     es: {
-      "page.title": "Smile City — un juego de mesa sobre el dinero",
+      "page.title": "Ciudad Alegra — un juego de mesa sobre el dinero",
       "page.lead": "Juega con dinero de juguete y aprende habilidades reales con el dinero. Gratis, sin dinero real en ningún lugar.",
       "select.bandLabel": "¿Quién va a jugar? Elige el grupo de edad más cercano. No te preguntamos tu edad ni la guardamos — esto solo es una guía de lo que enseña cada tablero.",
       "band.6-9": "De 6 a 9 años",
@@ -309,14 +309,14 @@
       "start.error": "Algo salió mal al empezar el juego. Inténtalo de nuevo.",
       "game.points.local": "Partida en tu dispositivo: terminar gana +5 Smile Points una vez al día.",
       "invite.title": "Invita a una amiga o amigo",
-      "invite.text": "Envíales este enlace — ellos también pueden probar Smile City. (Jugar juntos llega en una fase posterior; por ahora cada persona juega contra la computadora.)",
+      "invite.text": "Envíales este enlace — ellos también pueden probar Ciudad Alegra. (Jugar juntos llega en una fase posterior; por ahora cada persona juega contra la computadora.)",
       "invite.copy": "Copiar el enlace de invitación",
       "invite.copied": "¡Enlace copiado!",
       "invite.whatsapp": "Compartir por WhatsApp",
-      "invite.welcome": "Una amiga o un amigo te invitó a probar Smile City — ¡bienvenida, bienvenido! Elige un tablero y juega.",
+      "invite.welcome": "Una amiga o un amigo te invitó a probar Ciudad Alegra — ¡bienvenida, bienvenido! Elige un tablero y juega.",
       "parents.title": "Una nota para los padres",
-      "parents.text": "Smile City usa solo dinero de juguete — sin dinero real, sin anuncios, sin chat con desconocidos, nada que comprar. Los niños juegan contra la computadora, y un padre o madre puede jugar con ellos. Los Smile Points no son dinero y no se pueden cambiar por efectivo. Más información en la página de Smile Points.",
-      "disclaimer": "Smile City es un juego original de Healthy Living Organization. No está afiliado ni respaldado por Hasbro.",
+      "parents.text": "Ciudad Alegra usa solo dinero de juguete — sin dinero real, sin anuncios, sin chat con desconocidos, nada que comprar. Los niños juegan contra la computadora, y un padre o madre puede jugar con ellos. Los Smile Points no son dinero y no se pueden cambiar por efectivo. Más información en la página de Smile Points.",
+      "disclaimer": "Ciudad Alegra es un juego original de Healthy Living Organization. ",
       "game.cash": "Efectivo",
       "game.properties": "Propiedades",
       "game.netWorth": "Patrimonio",
@@ -338,7 +338,7 @@
       "game.points.finish": "¡Ganaste 5 Smile Points por terminar!",
       "game.points.win": "¡Ganaste 10 Smile Points por ganar!",
       "game.points.signin": "Inicia sesión para ganar Smile Points.",
-      "game.points.done": "Ya ganaste Smile Points por Smile City hoy.",
+      "game.points.done": "Ya ganaste Smile Points por Ciudad Alegra hoy.",
       "game.new": "Jugar de nuevo",
       "fin.title": "Tu dinero en este juego — por categoría",
       "fin.approx": "Cantidades aproximadas, como en la vida real: una vuelta al tablero es una semana. El salario entra, la vivienda y los servicios salen, y las cartas de Azar son los gastos de todos los días.",
@@ -412,7 +412,7 @@
       "clock.midday": "Mediodía — diligencias, trabajo y almuerzo al sol.",
       "clock.evening": "Tarde-noche — hora de cenar; se encienden las luces de las ventanas.",
       "clock.night": "Noche — la ciudad duerme; viene un día nuevo.",
-      "clock.newDay": "Empieza un día nuevo en Smile City.",
+      "clock.newDay": "Empieza un día nuevo en Ciudad Alegra.",
       "clock.weekend": "Fin de semana — hoy el mercado de agricultores está lleno.",
       "clock.rentDay": "Día de alquiler en el calendario — buen momento para revisar lo que queda después de la vivienda."
     }
@@ -538,7 +538,7 @@
   // hills, a winding river, tiny houses, and a sun/moon that travels
   // with the in-game clock. Gradients + glow give the painted look.
   var CENTER_SVG =
-    '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Smile City landscape">' +
+    '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ciudad Alegra landscape">' +
     '<defs>' +
     '<linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#8ec9e8"/><stop offset=".55" stop-color="#cdeac0"/>' +
@@ -575,7 +575,7 @@
     '<circle cx="330" cy="205" r="15"/><circle cx="66" cy="205" r="13"/><circle cx="300" cy="120" r="11"/></g>' +
     '<g stroke="#5b3a1a" stroke-width="5"><path d="M128 342 V362"/><path d="M330 216 V234"/><path d="M66 214 V230"/></g>' +
     '<text x="200" y="382" text-anchor="middle" font-family="Georgia, serif" font-size="25" ' +
-    'font-weight="700" fill="#ffffff" stroke="rgba(15,77,56,.55)" stroke-width="4" paint-order="stroke">Smile City</text>' +
+    'font-weight="700" fill="#ffffff" stroke="rgba(15,77,56,.55)" stroke-width="4" paint-order="stroke">Ciudad Alegra</text>' +
     '</svg>';
   function buildBoard() {
     var board = document.getElementById("sc-board");
@@ -1121,7 +1121,7 @@
   }
   function startGame() {
     if (busy) return;
-    if (!signedIn()) { window.location.href = "signin.html?next=/smile-city/"; return; }
+    if (!signedIn()) { window.location.href = "signin.html?next=/alegra-city/"; return; }
     busy = true;
     api("/api/smile-city/new", { difficulty: diff, tier: tier })
       .then(function (r) {
@@ -1132,7 +1132,7 @@
           state = r.body.state;
           showGame();
         } else if (r.status === 401) {
-          window.location.href = "signin.html?next=/smile-city/";
+          window.location.href = "signin.html?next=/alegra-city/";
         } else {
           // Server game unavailable (e.g. its table is not switched on
           // yet): play the full game on this device instead of failing
@@ -1263,6 +1263,6 @@
     if (passBtn) passBtn.addEventListener("click", function () { decide("pass"); });
     window.addEventListener("resize", placeTokens);
     var againBtn = document.getElementById("sc-again");
-    if (againBtn) againBtn.addEventListener("click", function () { window.location.href = "smile-city.html"; });
+    if (againBtn) againBtn.addEventListener("click", function () { window.location.href = "alegra-city.html"; });
   });
 })();

@@ -1,6 +1,6 @@
-// Shared helpers for the Smile City game (functions/api/smile-city/).
+// Shared helpers for the Alegra City game (functions/api/smile-city/).
 // Not an endpoint itself — files starting with "_" are not routed.
-// Smile City is HLO's own board game about money: original board, art,
+// Alegra City is HLO's own board game about money: original board, art,
 // properties and card text. It is NOT Monopoly — no Hasbro art, board
 // layout, or rulebook text is used anywhere. Play money only, no real
 // money, no chat with strangers, no loot boxes, nothing for sale.

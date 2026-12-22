@@ -15,7 +15,7 @@ export async function onRequestPost(context) {
   const db = context.env.DB;
 
   const user = await getSessionUser(context.request, db);
-  if (!user) return fail("Please sign in to play Smile City.", 401);
+  if (!user) return fail("Please sign in to play Alegra City.", 401);
 
   const body = await readBody(context.request);
   const gameId = str(body.game_id, 40);

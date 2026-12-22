@@ -1,4 +1,4 @@
-// POST /api/smile-city/new — start a new Smile City game vs the computer.
+// POST /api/smile-city/new — start a new Alegra City game vs the computer.
 // Header: Authorization: Bearer <token>
 // Body (JSON): { difficulty: "friendly"|"smart"|"expert", tier: "modest"|"comfortable"|"higher" }
 // The SERVER creates the game, picks the seed, and stores the state in
@@ -12,7 +12,7 @@ export async function onRequestPost(context) {
   const db = context.env.DB;
 
   const user = await getSessionUser(context.request, db);
-  if (!user) return fail("Please sign in to play Smile City.", 401);
+  if (!user) return fail("Please sign in to play Alegra City.", 401);
 
   const body = await readBody(context.request);
   const checked = validateGameInput(body);

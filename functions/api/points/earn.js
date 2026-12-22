@@ -99,7 +99,7 @@ export async function onRequestPost(context) {
         return fail("That game was too short to earn Smile Points — play at least 10 turns.", 409);
       }
     } else {
-      if (!gameId) return fail("Please tell us which Smile City game this is.", 400);
+      if (!gameId) return fail("Please tell us which Alegra City game this is.", 400);
       // Verify against the finished game row — the client cannot award
       // itself points for a game that never happened, ended early, or
       // was lost (for a win bonus). The row must belong to this user.
@@ -108,7 +108,7 @@ export async function onRequestPost(context) {
         .bind(gameId)
         .first();
       if (!gameRow || gameRow.user_id !== user.id) {
-        return fail("We could not find that Smile City game.", 404);
+        return fail("We could not find that Alegra City game.", 404);
       }
       if (gameRow.status !== "finished") {
         return fail("Finish the game first — Smile Points are paid when the game ends.", 409);
@@ -143,12 +143,12 @@ export async function onRequestPost(context) {
       refId: `smile-city:${result}:${today}`,
       note:
         result === "win"
-          ? "You won a game of Smile City (+10 Smile Points)"
-          : "You finished a game of Smile City (+5 Smile Points)",
+          ? "You won a game of Alegra City (+10 Smile Points)"
+          : "You finished a game of Alegra City (+5 Smile Points)",
       createdBy: "system",
     });
     if (award.duplicate) {
-      return fail("You already earned Smile Points for that Smile City result today.", 409);
+      return fail("You already earned Smile Points for that Alegra City result today.", 409);
     }
     if (!award.ok) return fail("Sorry — something went wrong awarding your points. Please try again.", 500);
     return ok({
