@@ -41,6 +41,14 @@
       color: #1a1a1a; cursor: pointer;
     }
     .sc-opt.active { background: #2e7d5b; color: #fff; }
+    .sc-opt, .sc-lang button { transition: transform .18s ease, box-shadow .18s ease; }
+    .sc-opt:hover, .sc-lang button:hover, .sc-opt:focus-visible, .sc-lang button:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(46,125,91,.35), 0 0 18px rgba(46,125,91,.45);
+    }
+    .sc-opt:active, .sc-lang button:active { transform: translateY(0); }
+    .sc-info-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
+    .sc-info-row .btn { text-decoration: none; }
     .sc-opt small { display: block; font-weight: 400; font-size: 0.85rem; margin-top: 4px; }
     .sc-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
     .sc-board-card {
@@ -284,6 +292,12 @@
           <button type="button" data-fin-lang="en">English</button>
           <button type="button" data-fin-lang="es">Español</button>
         </div>
+        <div class="sc-info-row" role="group" aria-label="Game information">
+          <a class="btn green" href="#how-to-play" data-i18n="info.howToPlay">How to play</a>
+          <a class="btn ghost" href="/points" data-i18n="info.points">Smile Points</a>
+          <a class="btn ghost" href="/games" data-i18n="info.allGames">All brain games</a>
+          <a class="btn ghost" href="finance/" data-i18n="info.tracker">Free Finance Tracker</a>
+        </div>
         <p class="sc-banner" id="sc-invite-banner" data-i18n="invite.welcome">A friend invited you to try Alegra City — welcome! Pick a board and play.</p>
       </div>
     </section>
@@ -341,6 +355,12 @@
           <button class="sc-opt" type="button" data-diff="friendly"><span data-i18n="diff.friendly.name">Friendly</span><small data-i18n="diff.friendly.desc">Easy. The computer buys little and takes its time.</small></button>
           <button class="sc-opt" type="button" data-diff="smart"><span data-i18n="diff.smart.name">Smart</span><small data-i18n="diff.smart.desc">A fair challenge.</small></button>
           <button class="sc-opt" type="button" data-diff="expert"><span data-i18n="diff.expert.name">Expert</span><small data-i18n="diff.expert.desc">Hard. The computer buys almost everything it can afford.</small></button>
+        </div>
+
+        <div class="sc-note" id="how-to-play">
+          <h3 data-i18n="how.title">How to play</h3>
+          <p data-i18n="how.text">Pick your age group, household, and computer level, then press Start game. Roll the dice: the number is hours passing in Alegra City, so morning becomes evening and days go by. Move around the map, buy places you land on if you can afford them, and watch your cash. First to 6 properties wins, or the richest player after 30 turns. Finishing signed in earns +5 Smile Points once a day; a verified win earns +10.</p>
+          <p><a href="/points" data-i18n="info.pointsLink">How Smile Points work</a> &middot; <a href="/games" data-i18n="info.allGames">All brain games</a></p>
         </div>
 
         <!-- Sitewide share block: rendered by assets/share.js (single source

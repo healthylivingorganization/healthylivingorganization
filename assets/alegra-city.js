@@ -1,5 +1,5 @@
-// Alegra City — HLO's own board game about money (assets/smile-city.js).
-// Loaded ONLY by smile-city.html. Plain vanilla JavaScript, no libraries.
+// Alegra City — HLO's own board game about money (assets/alegra-city.js).
+// Loaded ONLY by alegra-city.html. Plain vanilla JavaScript, no libraries.
 // Bilingual (English / Spanish) using the same strings pattern as the
 // Finance Tracker: pages mark static text with data-i18n, and page
 // scripts use t(key) for anything built in JavaScript. The language
@@ -141,6 +141,13 @@
       "invite.copied": "Link copied!",
       "invite.whatsapp": "Share on WhatsApp",
       "invite.welcome": "A friend invited you to try Alegra City — welcome! Pick a board and play.",
+      "info.howToPlay": "How to play",
+      "info.points": "Smile Points",
+      "info.allGames": "All brain games",
+      "info.tracker": "Free Finance Tracker",
+      "info.pointsLink": "How Smile Points work",
+      "how.title": "How to play",
+      "how.text": "Pick your age group, household, and computer level, then press Start game. Roll the dice: the number is hours passing in Alegra City, so morning becomes evening and days go by. Move around the map, buy places you land on if you can afford them, and watch your cash. First to 6 properties wins, or the richest player after 30 turns. Finishing signed in earns +5 Smile Points once a day; a verified win earns +10.",
       "parents.title": "A note for parents",
       "parents.text": "Alegra City uses play money only — no real money, no ads, no chat with strangers, nothing to buy. Children play against the computer, and a parent can play along. Smile Points are not money and cannot be cashed out. Learn more on the Smile Points page.",
       "disclaimer": "Alegra City is an original game by Healthy Living Organization. ",
@@ -314,6 +321,13 @@
       "invite.copied": "¡Enlace copiado!",
       "invite.whatsapp": "Compartir por WhatsApp",
       "invite.welcome": "Una amiga o un amigo te invitó a probar Ciudad Alegra — ¡bienvenida, bienvenido! Elige un tablero y juega.",
+      "info.howToPlay": "Cómo jugar",
+      "info.points": "Smile Points",
+      "info.allGames": "Todos los juegos",
+      "info.tracker": "Finance Tracker gratis",
+      "info.pointsLink": "Cómo funcionan los Smile Points",
+      "how.title": "Cómo jugar",
+      "how.text": "Elige tu edad, tu hogar y el nivel de la computadora, y pulsa Empezar. Tira los dados: el número son horas que pasan en Ciudad Alegra, así la mañana se vuelve tarde y pasan los días. Muévete por el mapa, compra los lugares donde caes si puedes pagarlos y cuida tu dinero. Gana quien tenga 6 propiedades primero, o la persona más rica después de 30 turnos. Terminar con sesión iniciada gana +5 Smile Points una vez al día; ganar verificado gana +10.",
       "parents.title": "Una nota para los padres",
       "parents.text": "Ciudad Alegra usa solo dinero de juguete — sin dinero real, sin anuncios, sin chat con desconocidos, nada que comprar. Los niños juegan contra la computadora, y un padre o madre puede jugar con ellos. Los Smile Points no son dinero y no se pueden cambiar por efectivo. Más información en la página de Smile Points.",
       "disclaimer": "Ciudad Alegra es un juego original de Healthy Living Organization. ",
