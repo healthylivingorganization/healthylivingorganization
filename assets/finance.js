@@ -18,7 +18,7 @@
   // Hash verified 2026-12-20 against the served 7.0.0 file
   // (62,961 bytes; SHA-256 matches jsDelivr's data API listing).
   var TESSERACT_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
-  var TESSERACT_SRI = "sha384-2BQ3U30dK0b0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
+  var TESSERACT_SRI = "sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
 
   // --- Auth ---------------------------------------------------------------
   function getToken() {
