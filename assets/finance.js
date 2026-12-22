@@ -13,7 +13,12 @@
 
   var TOKEN_KEY = "hlo-token";
   var CURRENCY_KEY = "hlo-finance-currency";
-  var TESSERACT_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js";
+  // Exact-version pin + SRI: a floating "@7" would silently run any
+  // future 7.x release (or a compromised CDN file) in these pages.
+  // Hash verified 2026-12-20 against the served 7.0.0 file
+  // (62,961 bytes; SHA-256 matches jsDelivr's data API listing).
+  var TESSERACT_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+  var TESSERACT_SRI = "sha384-2BQ3U30dK0b0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
 
   // --- Auth ---------------------------------------------------------------
   function getToken() {
@@ -99,10 +104,31 @@
       return (cents / 100).toFixed(2) + " " + cur;
     }
   }
-  // "12.34" (or "12,34" / "$12.34") -> 1234 cents, or null when invalid.
+  // "12.34", "12,34", "$12.34", US "1,234.56" and European
+  // "1.234,56" -> cents, or null when invalid. When both separators
+  // appear the last one is the decimal point and the other must be
+  // valid thousands grouping. A lone separator with exactly three
+  // digits after it ("1,234" / "1.234") stays invalid: ambiguous
+  // between thousands and a 3-decimal fraction.
   function parseAmountToCents(text) {
     if (text === undefined || text === null) return null;
-    var s = String(text).trim().replace(/[$€£¥\s]/g, "").replace(",", ".");
+    var s = String(text).trim().replace(/[$€£¥\s]/g, "");
+    var hasDot = s.indexOf(".") !== -1;
+    var hasComma = s.indexOf(",") !== -1;
+    if (hasDot && hasComma) {
+      var dec = s.lastIndexOf(".") > s.lastIndexOf(",") ? "." : ",";
+      var thou = dec === "." ? "," : ".";
+      var parts = s.split(dec);
+      if (parts.length !== 2) return null;
+      var groups = parts[0].split(thou);
+      if (!/^\d{1,3}$/.test(groups[0])) return null;
+      for (var i = 1; i < groups.length; i++) {
+        if (!/^\d{3}$/.test(groups[i])) return null;
+      }
+      s = groups.join("") + "." + parts[1];
+    } else if (hasComma) {
+      s = s.replace(",", ".");
+    }
     if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
     var cents = Math.round(parseFloat(s) * 100);
     return cents > 0 && cents <= 1000000000000 ? cents : null;
@@ -202,6 +228,8 @@
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = TESSERACT_CDN;
+      s.integrity = TESSERACT_SRI;
+      s.crossOrigin = "anonymous";
       s.onload = function () { resolve(window.Tesseract); };
       s.onerror = function () { reject(new Error("Could not load the OCR library. Check your connection and try again.")); };
       document.head.appendChild(s);
@@ -212,7 +240,13 @@
   // — SUGGESTIONS ONLY. The user must review and correct before saving.
   async function scanReceipt(file, onProgress) {
     var Tesseract = await loadTesseract();
-    var worker = await Tesseract.createWorker("eng");
+    // Exact-version paths for the parts SRI cannot cover (worker,
+    // WASM core, language data): pinned, though not hash-verified.
+    var worker = await Tesseract.createWorker("eng", 1, {
+      workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
+      corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
+      langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"
+    });
     try {
       var result = await worker.recognize(file);
       var text = (result.data && result.data.text) || "";
@@ -244,7 +278,9 @@
       var iso = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
       if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
         var dt = new Date(iso + "T00:00:00Z");
-        if (!isNaN(dt.getTime())) out.date = iso;
+        // Round-trip check: Date rolls Feb 31 over to Mar 3
+        // instead of failing, so compare the parsed date back.
+        if (!isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === iso) out.date = iso;
       }
     }
 
@@ -257,11 +293,18 @@
       var cents = Math.round(parseFloat(match[1].replace(/[,\s]/g, "") + "." + match[2]) * 100);
       if (cents > 0) amounts.push({ cents: cents, idx: match.index });
     }
+    // European style: dot thousands, comma decimal ("1.234,56").
+    var moneyReEu = /[€$£]?\s*(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})\b/g;
+    while ((match = moneyReEu.exec(text)) !== null) {
+      var centsEu = Math.round(parseFloat(match[1].replace(/\./g, "") + "." + match[2]) * 100);
+      if (centsEu > 0) amounts.push({ cents: centsEu, idx: match.index });
+    }
     if (amounts.length) {
       var lower = text.toLowerCase();
       var totalAt = Math.max(
         lower.lastIndexOf("total"), lower.lastIndexOf("amount due"),
-        lower.lastIndexOf("balance due"), lower.lastIndexOf("grand total")
+        lower.lastIndexOf("balance due"), lower.lastIndexOf("grand total"),
+        lower.lastIndexOf("importe")
       );
       var nearTotal = amounts.filter(function (a) { return totalAt >= 0 && a.idx >= totalAt - 40 && a.idx <= totalAt + 200; });
       var pick = nearTotal.length

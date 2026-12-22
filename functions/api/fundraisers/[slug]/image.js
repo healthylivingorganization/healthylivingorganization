@@ -96,7 +96,14 @@ export async function onRequestGet(context) {
     status: 200,
     headers: {
       "Content-Type": row.content_type || "image/jpeg",
-      "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      // Approved pictures are public; a pending/rejected one was served
+      // only to the admin above and must never enter a shared cache.
+      "Cache-Control":
+        campaign.status === "approved"
+          ? "public, max-age=86400"
+          : "private, no-store",
     },
   });
 }

@@ -7,6 +7,19 @@
 // No payments here: the Donate button links to the Donate page.
 import { str, dbOrFail } from "../api/_lib.js";
 
+// _headers does not apply to Pages Functions; mirror the static baseline.
+// CSP stays report-only (inline copy-link script); no-store keeps approval
+// or status changes from being served stale.
+const HTML_SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=(self)",
+  "Content-Security-Policy-Report-Only":
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+};
+
 const SITE = "https://healthylivingorganization.pages.dev";
 const IMAGES = {
   birthday: { file: "fundraiser-birthday.jpg", alt: "Friends laughing around a birthday cake with candles" },
@@ -90,7 +103,7 @@ export async function onRequestGet(context) {
       "      </div>\n    </section>\n  </main>\n";
     return new Response(pageShell(head, body), {
       status: 404,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
+      headers: { ...HTML_SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" },
     });
   }
 
@@ -241,6 +254,6 @@ export async function onRequestGet(context) {
 
   return new Response(pageShell(head, body), {
     status: 200,
-    headers: { "Content-Type": "text/html; charset=utf-8" },
+    headers: { ...HTML_SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" },
   });
 }

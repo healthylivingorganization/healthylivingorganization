@@ -8,6 +8,15 @@
 import { ok, dbOrFail } from "./_lib.js";
 
 const PROJECTS = ["general", "sauna", "teachings", "law", "scholarships", "housing", "hud"];
+// The admin ledger stores long project slugs (see admin/ledger.js);
+// map them to the short keys the Transparency page renders.
+const PROJECT_ALIASES = {
+  "mobile-sauna": "sauna",
+  "health-teachings": "teachings",
+  "law-clinic": "law",
+  "rural-housing": "housing",
+  "hud-housing": "hud",
+};
 
 export async function onRequestGet(context) {
   const dbMissing = dbOrFail(context);
@@ -24,7 +33,8 @@ export async function onRequestGet(context) {
   for (const p of PROJECTS) byProject[p] = 0;
   for (const r of rows.results || []) {
     const total = Number(r.total) || 0;
-    const project = PROJECTS.includes(r.project) ? r.project : "general";
+    const key = PROJECT_ALIASES[r.project] || r.project;
+    const project = PROJECTS.includes(key) ? key : "general";
     if (r.type === "donation") {
       donations += total;
       byProject[project] += total;

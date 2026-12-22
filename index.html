@@ -11,12 +11,20 @@
   <meta property="og:description" content="Healthy Living Organization (HLO) is a Massachusetts nonprofit corporation in Quincy, MA — an umbrella for charitable projects in health, education, housing, and community support.">
   <meta property="og:url" content="https://healthylivingorganization.pages.dev/">
   <meta property="og:site_name" content="Healthy Living Organization">
-  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Healthy Living Organization logo — green heart-shaped leaves under an orange sun">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Healthy Living Organization (HLO) — Quincy, MA | Smile for the best today is the good day!">
   <meta name="twitter:description" content="Healthy Living Organization (HLO) is a Massachusetts nonprofit corporation in Quincy, MA — an umbrella for charitable projects in health, education, housing, and community support.">
-  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/logo.webp">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="Healthy Living Organization logo — green heart-shaped leaves under an orange sun">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="preload" href="assets/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,12 +42,15 @@
   }
   </script>
   <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/logo.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun">
+      <a class="brand" href="index">
+        <img src="assets/logo-small.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun" width="56" height="56">
         <span>
           <span class="brand-name">Healthy Living Organization</span><br>
           <span class="brand-tag">Smile for the best today is the good day!</span>
@@ -47,20 +58,20 @@
       </a>
       <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html" class="active">Home</a>
-        <a href="our-mission.html">Our Mission</a>
-        <a href="projects.html">Explore Projects</a>
-        <a href="blog.html">Blog</a>
-        <a href="donate.html" class="donate-btn">Donate</a>
-        <a href="games.html">Brain Games</a>
-        <a href="register.html">Register</a>
-        <a href="signin.html">Sign In</a>
-        <a href="projects.html#propose" class="launch-btn">Launch Health Initiative</a>
+        <a href="index" class="active">Home</a>
+        <a href="our-mission">Our Mission</a>
+        <a href="projects">Explore Projects</a>
+        <a href="blog">Blog</a>
+        <a href="donate" class="donate-btn">Donate</a>
+        <a href="games">Brain Games</a>
+        <a href="register">Register</a>
+        <a href="signin">Sign In</a>
+        <a href="projects#propose" class="launch-btn">Launch Health Initiative</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero">
       <div class="wrap">
         <p class="eyebrow">Dedicated to beauty and longevity</p>
@@ -68,9 +79,9 @@
         <p class="lead">Welcome to the Healthy Living Organization (HLO) — empowering communities through alternative health, education, and support, so everyone can live well.</p>
         <p class="tagline">Smile for the best today is the good day!</p>
         <div class="btn-row" style="margin-top: 24px;">
-          <a class="btn" href="donate.html">Support a Project</a>
-          <a class="btn ghost" href="projects.html#propose">Launch Health Initiative</a>
-          <a class="btn ghost" href="our-mission.html">Our Mission</a>
+          <a class="btn" href="donate">Support a Project</a>
+          <a class="btn ghost" href="projects#propose">Launch Health Initiative</a>
+          <a class="btn ghost" href="our-mission">Our Mission</a>
         </div>
       </div>
     </section>
@@ -80,13 +91,13 @@
         <h2>I want to…</h2>
         <p class="section-intro">Not sure where to start? Pick what you came here to do and we will take you straight there.</p>
         <div class="picker-grid">
-          <a class="picker-card" href="donate.html">
+          <a class="picker-card" href="donate">
             <span class="picker-glyph" aria-hidden="true">♥</span>
             <strong>Donate</strong>
             <span class="picker-desc">Give once or monthly to HLO generally or to one of our six projects.</span>
             <span class="picker-go">Give →</span>
           </a>
-          <a class="picker-card" href="volunteer.html">
+          <a class="picker-card" href="volunteer">
             <span class="picker-glyph" aria-hidden="true">✚</span>
             <strong>Volunteer / join the board</strong>
             <span class="picker-desc">Sign up to volunteer — or to serve on our board of directors.</span>
@@ -104,7 +115,7 @@
             <span class="picker-desc">Ask friends to give to HLO for your birthday or gathering — you host, we provide the page.</span>
             <span class="picker-go">Start →</span>
           </a>
-          <a class="picker-card" href="games.html">
+          <a class="picker-card" href="games">
             <span class="picker-glyph" aria-hidden="true">★</span>
             <strong>Play brain games</strong>
             <span class="picker-desc">Five free brain games and a calm-breathing exercise — no account needed.</span>
@@ -116,19 +127,19 @@
             <span class="picker-desc">Free finance tracker — photograph receipts, record income and expenses, and organize records for taxes. Your photos stay on your device.</span>
             <span class="picker-go">Track →</span>
           </a>
-          <a class="picker-card" href="our-mission.html">
+          <a class="picker-card" href="our-mission">
             <span class="picker-glyph" aria-hidden="true">✦</span>
             <strong>Learn</strong>
             <span class="picker-desc">Read about our mission, our story, and the projects under the HLO umbrella.</span>
             <span class="picker-go">Read →</span>
           </a>
-          <a class="picker-card" href="ai-literacy.html">
+          <a class="picker-card" href="ai-literacy">
             <span class="picker-glyph" aria-hidden="true">◉</span>
             <strong>Learn AI, free</strong>
             <span class="picker-desc">Short videos in plain words — Video 2, “Spotting AI Scams &amp; Deepfakes,” is out now — and a free workshop in Quincy.</span>
             <span class="picker-go">Watch →</span>
           </a>
-          <a class="picker-card" href="quincy-resources.html">
+          <a class="picker-card" href="quincy-resources">
             <span class="picker-glyph" aria-hidden="true">☰</span>
             <strong>Find free help in Quincy</strong>
             <span class="picker-desc">Food, housing, legal aid, health, seniors, jobs — free local services, all in one place.</span>
@@ -146,8 +157,8 @@
           <p class="goal">Goal: $50,000 — Be a founding donor. Help us get started.</p>
           <p>Tags: Alternative Health Teachings · Mobile Sauna Franchise · Pro-Bono Law Clinic · Youth Scholarships · Homeless Prevention</p>
           <div class="btn-row">
-            <a class="btn" href="donate.html?project=mobile-sauna">Support this Initiative</a>
-            <a class="btn ghost" href="sauna.html">Mobile Sauna Shop &amp; Reservations</a>
+            <a class="btn" href="donate?project=mobile-sauna">Support this Initiative</a>
+            <a class="btn ghost" href="sauna">Mobile Sauna Shop &amp; Reservations</a>
           </div>
         </div>
       </div>
@@ -164,47 +175,47 @@
             <p>Wellness, socialization, and companionship for communities in Boston &amp; Avon, MA.</p>
             <p class="goal">Goal: $25,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=mobile-sauna">Support this project</a>
+            <a class="btn green" href="donate?project=mobile-sauna" aria-label="Support this project: Mobile Sauna Community Hydrotherapy">Support this project</a>
           </article>
           <article class="card">
             <span class="pill">Education</span>
-            <h3><a href="projects/health-teachings.html">Authentic Alternative Health Teachings</a></h3>
+            <h3><a href="projects/health-teachings">Authentic Alternative Health Teachings</a></h3>
             <p>Education on natural healing approaches and holistic wellness, for everyone — in-person teaching in Quincy and across Massachusetts.</p>
             <p class="goal">Goal: $15,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=health-teachings">Support this project</a>
+            <a class="btn green" href="donate?project=health-teachings" aria-label="Support this project: Authentic Alternative Health Teachings">Support this project</a>
           </article>
           <article class="card">
             <span class="pill">Social Services</span>
-            <h3><a href="projects/law-clinic.html">Pro-Bono Law Clinic &amp; CNAP Program</a></h3>
+            <h3><a href="projects/law-clinic">Pro-Bono Law Clinic &amp; CNAP Program</a></h3>
             <p>Free legal advice, employment services, and citizenship interview preparation for new Americans, across Massachusetts.</p>
             <p class="goal">Goal: $35,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=law-clinic">Support this project</a>
+            <a class="btn green" href="donate?project=law-clinic" aria-label="Support this project: Pro-Bono Law Clinic and CNAP Program">Support this project</a>
           </article>
           <article class="card">
             <span class="pill">Education</span>
-            <h3><a href="projects/scholarships.html">Yanik Memorial Day Student Scholarships</a></h3>
+            <h3><a href="projects/scholarships">Yanik Memorial Day Student Scholarships</a></h3>
             <p>Educational grants for students in Nahant, MA.</p>
             <p class="goal">Goal: $20,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=scholarships">Support this project</a>
+            <a class="btn green" href="donate?project=scholarships" aria-label="Support this project: Yanik Memorial Day Student Scholarships">Support this project</a>
           </article>
           <article class="card">
             <span class="pill">Healthcare</span>
-            <h3><a href="projects/rural-housing.html">Rural Housing &amp; Home Health Agency Care</a></h3>
+            <h3><a href="projects/rural-housing">Rural Housing &amp; Home Health Agency Care</a></h3>
             <p>Supportive care for seniors and families on the South Shore, MA.</p>
             <p class="goal">Goal: $30,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=rural-housing">Support this project</a>
+            <a class="btn green" href="donate?project=rural-housing" aria-label="Support this project: Rural Housing and Home Health Agency Care">Support this project</a>
           </article>
           <article class="card">
             <span class="pill">Community</span>
-            <h3><a href="projects/hud-housing.html">HUD Housing Agency &amp; Homeless Prevention</a></h3>
+            <h3><a href="projects/hud-housing">HUD Housing Agency &amp; Homeless Prevention</a></h3>
             <p>Group homes, day support, and homeless prevention help in Newtonville, MA.</p>
             <p class="goal">Goal: $25,000</p>
             <p class="goal-note">Be a founding donor — help us get started.</p>
-            <a class="btn green" href="donate.html?project=hud-housing">Support this project</a>
+            <a class="btn green" href="donate?project=hud-housing" aria-label="Support this project: HUD Housing Agency and Homeless Prevention">Support this project</a>
           </article>
         </div>
       </div>
@@ -234,8 +245,8 @@
         <h2>Join the Movement for Healthy Living</h2>
         <p class="section-intro">Become a member, support charitable initiatives, and help underserved communities thrive — starting in Quincy, growing across Massachusetts. There are three ways to help: donate, volunteer, or spread the word.</p>
         <div class="btn-row">
-          <a class="btn" href="register.html">Join the Movement</a>
-          <a class="btn green" href="blog.html">Read Our Blog</a>
+          <a class="btn" href="register">Join the Movement</a>
+          <a class="btn green" href="blog">Read Our Blog</a>
         </div>
         <div class="honest-note" style="margin-top: 32px;">
           Our website runs on free hosting, on purpose — so every dollar donated goes to the cause.
@@ -280,43 +291,43 @@
   <footer class="site-footer">
     <div class="footer-grid">
       <div>
-        <h3>About HLO</h3>
+        <h2 class="footer-heading">About HLO</h2>
         <ul>
-          <li><a href="our-mission.html">Our Mission</a></li>
-          <li><a href="patents.html">Mobile Sauna&trade; Patents</a></li>
-          <li><a href="leadership.html">Leadership &amp; Team</a></li>
-          <li><a href="giving-guarantee.html">Giving Guarantee</a></li>
-          <li><a href="nondiscrimination.html">Nondiscrimination</a></li>
+          <li><a href="our-mission">Our Mission</a></li>
+          <li><a href="patents">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="leadership">Leadership &amp; Team</a></li>
+          <li><a href="giving-guarantee">Giving Guarantee</a></li>
+          <li><a href="nondiscrimination">Nondiscrimination</a></li>
         </ul>
       </div>
       <div>
-        <h3>Services &amp; Programs</h3>
+        <h2 class="footer-heading">Services &amp; Programs</h2>
         <ul>
-          <li><a href="services/alternative-health.html">Alternative Health Teachings</a></li>
-          <li><a href="services/law-clinic.html">Pro-Bono Law Clinic</a></li>
-          <li><a href="services/law-clinic.html#cnap">CNAP Citizenship Program</a></li>
-          <li><a href="services/senior-care.html">Senior Long-Term Care</a></li>
+          <li><a href="services/alternative-health">Alternative Health Teachings</a></li>
+          <li><a href="services/law-clinic">Pro-Bono Law Clinic</a></li>
+          <li><a href="services/law-clinic#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="services/senior-care">Senior Long-Term Care</a></li>
         </ul>
       </div>
       <div>
-        <h3>Franchise &amp; Partners</h3>
+        <h2 class="footer-heading">Franchise &amp; Partners</h2>
         <ul>
-          <li><a href="franchise.html">Mobile Sauna Franchise</a></li>
-          <li><a href="vendors.html">Vendor Support</a></li>
-          <li><a href="corporate-wellness.html">Corporate Wellness</a></li>
-          <li><a href="partners.html">Community Partnerships</a></li>
+          <li><a href="franchise">Mobile Sauna Franchise</a></li>
+          <li><a href="vendors">Vendor Support</a></li>
+          <li><a href="corporate-wellness">Corporate Wellness</a></li>
+          <li><a href="partners">Community Partnerships</a></li>
         </ul>
       </div>
       <div>
-        <h3>Contact</h3>
+        <h2 class="footer-heading">Contact</h2>
         <p>24 Beach St, Unit 3, Quincy, MA 02170</p>
         <p>Phone: (781) 654-5522</p>
         <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>
-        <p><a href="contact.html">Contact us</a> &middot; <a href="sauna.html">Mobile Sauna Shop</a></p>
+        <p><a href="contact">Contact us</a> &middot; <a href="sauna">Mobile Sauna Shop</a></p>
       </div>
     </div>
     <div class="footer-bottom">
-      <p><a href="blog.html">Blog</a> &middot; <a href="press.html">Press</a> &middot; <a href="volunteer.html">Volunteer</a> &middot; <a href="loyal-circle">Loyal Circle</a> &middot; <a href="fundraise">Fundraise</a> &middot; <a href="ai-literacy.html">AI Literacy</a> &middot; <a href="games.html">Games</a> &middot; <a href="donate.html">Donate</a> &middot; <a href="transparency.html">Transparency</a> &middot; <a href="quincy-resources.html">Free Help in Quincy</a> &middot; <a href="free-tax-help.html">Free Tax Help</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a> &middot; <a href="legal.html">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
+      <p><a href="blog">Blog</a> &middot; <a href="press">Press</a> &middot; <a href="volunteer">Volunteer</a> &middot; <a href="loyal-circle">Loyal Circle</a> &middot; <a href="fundraise">Fundraise</a> &middot; <a href="ai-literacy">AI Literacy</a> &middot; <a href="games">Games</a> &middot; <a href="donate">Donate</a> &middot; <a href="transparency">Transparency</a> &middot; <a href="quincy-resources">Free Help in Quincy</a> &middot; <a href="free-tax-help">Free Tax Help</a> &middot; <a href="privacy">Privacy Policy</a> &middot; <a href="terms">Terms &amp; Conditions</a> &middot; <a href="legal">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
       <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a Massachusetts nonprofit corporation. Contributions receive a written receipt; please check with your tax adviser about deductibility.</p>
       <p>Smile for the best today is the good day!</p>
     </div>
