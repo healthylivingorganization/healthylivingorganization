@@ -426,34 +426,27 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .btn.green:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 8px 20px rgba(20, 104, 74, 0.35); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ---------- "Spread the Word" share card (Dec 2026, Nikita's design)
-   Cream rounded card, centered serif title, three pill actions
-   (terracotta / teal / dark), divider, then small beige icon tiles.
-   Used on the home page, every blog post, and fundraiser campaign
-   pages. The card is cream in both themes, so its text colours are
-   fixed dark-on-cream (all AA on #fdfaf3) rather than theme vars.
+/* ---------- "Spread the word" share section (Dec 2026, Nikita's design)
+   Left-aligned like the rest of the site: dark-green serif heading,
+   muted intro, three pill actions (terracotta / teal / dark), then
+   small icon tiles. Used on the home page (heading + pills on top,
+   copy-message boxes, then "Share this page" tiles at the bottom),
+   every blog post, and fundraiser campaign pages.
    Only real share destinations are tiled — no Instagram/TikTok/
    YouTube tiles, because those have no web share composer. */
 .share-card {
-  background: #fdfaf3;
-  border: 1px solid #e8ddc9;
-  border-radius: 20px;
-  padding: 36px 28px 28px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
   margin: 28px 0;
-  text-align: center;
-  color: #2b2118;
+  text-align: left;
+  color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
-.share-card .share-card-title {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.15;
-  color: #33261a;
-  margin: 0 0 10px;
-}
-.share-card .share-card-sub { color: #5f5344; margin: 0 auto 22px; max-width: 560px; }
-.share-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.share-card .share-card-title { margin: 0 0 10px; }
+.share-card .share-card-sub { color: var(--muted); margin: 0 0 22px; max-width: 720px; font-size: 1.05rem; }
+.share-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; }
 .share-pill {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 12px 26px;
@@ -472,25 +465,25 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .share-pill-teal:hover, .share-pill-teal:focus-visible { background: linear-gradient(135deg, #0f766e, #094f4a); box-shadow: 0 8px 22px rgba(15, 118, 110, 0.5), 0 0 18px rgba(29, 133, 96, 0.45); }
 .share-pill-dark { background: linear-gradient(135deg, #2b332e, #1f2421); box-shadow: 0 4px 14px rgba(31, 36, 33, 0.36); }
 .share-pill-dark:hover, .share-pill-dark:focus-visible { background: linear-gradient(135deg, #1f2421, #000000); box-shadow: 0 8px 22px rgba(31, 36, 33, 0.5), 0 0 18px rgba(217, 106, 13, 0.38); }
-.share-divider { border-top: 1px solid #e8ddc9; margin: 28px 0 20px; }
-.share-card .share-tiles-label { font-weight: 600; color: #33261a; margin: 0 0 16px; }
-.share-tiles { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; }
+.share-divider { border-top: 1px solid var(--line); margin: 28px 0 20px; }
+.share-card .share-tiles-label { font-weight: 700; color: var(--green-800); margin: 0 0 16px; }
+.share-tiles { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-start; }
 .share-tile {
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   min-width: 64px; min-height: 44px; padding: 4px 2px;
   background: none; border: none; font: inherit; cursor: pointer;
-  color: #4a3f30; text-decoration: none;
+  color: var(--muted); text-decoration: none;
 }
 .share-tile-icon {
   display: flex; align-items: center; justify-content: center;
   width: 52px; height: 52px; border-radius: 14px;
-  background: #f3ead9; color: #33261a;
+  background: var(--green-50); color: var(--green-800);
   box-shadow: 0 3px 10px rgba(51, 38, 26, 0.14);
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 .share-tile-icon svg { width: 24px; height: 24px; }
-.share-tile:hover { color: #33261a; }
-.share-tile:hover .share-tile-icon, .share-tile:focus-visible .share-tile-icon { background: #eadfc8; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.38), 0 0 16px rgba(239, 125, 26, 0.4); }
+.share-tile:hover { color: var(--green-800); }
+.share-tile:hover .share-tile-icon, .share-tile:focus-visible .share-tile-icon { background: var(--green-100); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.38), 0 0 16px rgba(239, 125, 26, 0.4); }
 .share-tile:active .share-tile-icon { transform: translateY(1px) scale(0.97); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.3); }
 .share-tile:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) {
@@ -498,10 +491,9 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
   .share-pill:hover, .share-pill:focus-visible, .share-tile:hover .share-tile-icon, .share-tile:focus-visible .share-tile-icon { transform: none; }
 }
 .share-tile-label { font-size: 0.85rem; line-height: 1.2; }
-.share-card .share-card-note { color: #5f5344; font-size: 0.9rem; margin: 20px auto 0; max-width: 560px; }
+.share-card .share-card-note { color: var(--muted); font-size: 0.9rem; margin: 20px 0 0; max-width: 720px; }
 @media (max-width: 480px) {
-  .share-card { padding: 28px 16px 22px; }
-  .share-card .share-card-title { font-size: 1.65rem; }
+  .share-card { padding: 22px 18px; }
   .share-pill { padding: 12px 20px; }
   .share-tile { min-width: 58px; }
 }

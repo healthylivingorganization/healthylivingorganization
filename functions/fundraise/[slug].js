@@ -200,7 +200,7 @@ export async function onRequestGet(context) {
     "          <p class=\"small\">Gifts go to HLO through our <a href=\"/donate\">Donate page</a>. To count your gift toward this fundraiser, email us at <a href=\"mailto:healthylivingorganization@outlook.com\">healthylivingorganization@outlook.com</a> with the fundraiser name — we record it by hand.</p>\n" +
     "        </div>\n" +
     '        <div class="share-card">\n' +
-    '          <h2 class="share-card-title">Spread the Word</h2>\n' +
+    '          <h2 class="share-card-title">Spread the word</h2>\n' +
     '          <p class="share-card-sub">Share this fundraiser on your own account — the link, the title and the picture travel with it. Sharing works for everyone, signed in or not.</p>\n' +
     '          <div class="share-pills">\n' +
     '            <button class="share-pill share-pill-terra" type="button" data-share data-share-title="' + esc(row.title + " — Healthy Living Organization") + '" data-share-text="' + esc(shareText) + '" data-share-url="' + pageUrl + '"><span>Share this fundraiser</span></button>\n' +
