@@ -2,10 +2,22 @@
 // Not an endpoint itself — files starting with "_" are not routed by Pages.
 
 // --- JSON responses ---------------------------------------------------------
+// _headers does not apply to Pages Functions, so API replies carry their
+// own headers. no-store: replies include session tokens, admin data and
+// Finance Tracker records -- none of it may sit in any cache. The CSP
+// sandbox only matters if someone navigates straight to an API URL.
+export const API_SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "default-src 'none'; sandbox",
+};
+
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...API_SECURITY_HEADERS, "Content-Type": "application/json" },
   });
 }
 

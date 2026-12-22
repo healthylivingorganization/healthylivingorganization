@@ -2,10 +2,123 @@
    Modern, polished design system on the HLO brand:
    deep emerald green + warm orange, cream background.
    Plain CSS, no frameworks, no build step, no external assets
-   beyond an optional free Google Fonts import (graceful fallback
-   to system fonts if it cannot load). */
+   Self-hosted fonts in assets/fonts/ (graceful fallback
+   to system fonts if they cannot load). */
 
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap");
+/* Self-hosted Fraunces + Inter (SIL OFL 1.1, licences in assets/fonts/).
+   Same WOFF2 subsets Google Fonts served; Latin + Latin Extended. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/fraunces-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/fraunces-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/fraunces-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/fraunces-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/inter-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/inter-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/inter-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/inter-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/inter-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/inter-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/inter-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/inter-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('fonts/inter-800-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('fonts/inter-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   --green-950: #04231a;
@@ -51,7 +164,7 @@ body {
 }
 
 a { color: var(--green-600); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-a:hover { color: var(--orange-dark); }
+a:hover { color: #b45309; }
 
 img { max-width: 100%; height: auto; }
 
@@ -59,12 +172,35 @@ img { max-width: 100%; height: auto; }
 
 /* Accessible keyboard focus, visible everywhere */
 :focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid #b45309;
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* Skip-to-content link (accessibility audit 2026-12-18): off-screen until
+   keyboard focus, then pinned top-left above the header. */
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 1000;
+  background: var(--green-800); color: var(--white); font-weight: 700;
+  padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 0; color: var(--white); }
+
+/* Heading-order fix (same audit): these h2s carry the exact computed
+   styles of the h3s they replace, so the outline is correct for screen
+   readers and the visual design is unchanged. */
+h2.card-heading {
+  font-family: var(--font-body); color: var(--green-800);
+  font-size: 1.15rem; line-height: 1.35; margin: 0 0 6px;
+}
+.site-footer h2.footer-heading {
+  font-family: var(--font-body); color: var(--white); font-size: 1rem;
+  line-height: 1.35; margin: 0 0 12px; letter-spacing: 0.02em;
+}
+[data-theme="light"] .site-footer h2.footer-heading { color: var(--green-800); }
 
 /* ---------- Entrance animation (pure CSS) ----------
    NOTE (audit 2026-12-05): the hero used to fade in over ~1s, which on
@@ -158,11 +294,11 @@ section.block.reveal, .card.reveal, .pillar.reveal, .post-card.reveal,
 .nav-toggle:hover { background: var(--green-600); }
 .nav-toggle:active { transform: scale(0.97); }
 .donate-btn {
-  background: linear-gradient(135deg, #f68b2e, var(--orange-dark)) !important;
+  background: linear-gradient(135deg, #b45309, #9a4a06) !important;
   color: var(--white) !important;
   box-shadow: 0 3px 10px rgba(239, 125, 26, 0.45);
 }
-.donate-btn:hover { background: linear-gradient(135deg, #ff9a3d, #e07a10) !important; box-shadow: 0 5px 14px rgba(239, 125, 26, 0.55); }
+.donate-btn:hover { background: linear-gradient(135deg, #aa540a, #8f4305) !important; box-shadow: 0 5px 14px rgba(239, 125, 26, 0.55); }
 .launch-btn {
   border: 2px solid #ffc27a !important;
   color: #ffe1bd !important;
@@ -294,7 +430,7 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 
 .btn {
   display: inline-block;
-  background: linear-gradient(135deg, #f68b2e, var(--orange-dark));
+  background: linear-gradient(135deg, #b45309, #9a4a06);
   color: var(--white);
   text-decoration: none;
   font-weight: 700;
@@ -307,7 +443,7 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
   box-shadow: 0 4px 14px rgba(217, 106, 13, 0.35);
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, filter 0.18s ease;
 }
-.btn:hover { background: linear-gradient(135deg, #ff9a3d, #e07a10); color: var(--white); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.4); }
+.btn:hover { background: linear-gradient(135deg, #aa540a, #8f4305); color: var(--white); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.4); }
 .btn:active { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.3); }
 /* Ghost buttons default to the dark-text version, which is readable on
    the site's light surfaces (sections, cards). The white-text version
@@ -340,34 +476,76 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .btn.green:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 8px 20px rgba(20, 104, 74, 0.35); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ---------- Home page "Spread the word": variant C share buttons (Dec 2026)
-   Hero button + ghost pills. Scoped to #spread-the-word so the fundraise
-   page's .share-row is untouched. The section is a white band (.block.alt),
-   so the ghost pills use dark green text with brand-coloured icons — white
-   text would vanish on white (the old .btn.ghost trap). The section stays
-   white in the light theme too, so this works in both themes. */
-#spread-the-word .share-row { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-#spread-the-word .share-row .btn { display: inline-flex; align-items: center; gap: 8px; }
-#spread-the-word .share-row .btn svg { width: 18px; height: 18px; flex: none; }
-#spread-the-word .btn.hero-share {
-  background: linear-gradient(135deg, var(--green-500), var(--green-700));
-  font-size: 1.05rem; padding: 15px 28px;
-  box-shadow: 0 8px 26px rgba(20, 104, 74, 0.45);
+/* ---------- "Spread the word" share section (Dec 2026, Nikita's design)
+   Left-aligned like the rest of the site: dark-green serif heading,
+   muted intro, three pill actions (terracotta / teal / dark), then
+   small icon tiles. Used on the home page (heading + pills on top,
+   copy-message boxes, then "Share this page" tiles at the bottom),
+   every blog post, and fundraiser campaign pages.
+   Only real share destinations are tiled — no Instagram/TikTok/
+   YouTube tiles, because those have no web share composer. */
+.share-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin: 28px 0;
+  text-align: left;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
-#spread-the-word .btn.hero-share:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 12px 32px rgba(20, 104, 74, 0.5); }
-#spread-the-word .btn.ghost-share {
-  background: transparent; color: var(--green-800);
-  border: 2px solid var(--green-600); box-shadow: none;
-  padding: 11px 18px; font-size: 0.95rem;
+.share-card .share-card-title { margin: 0 0 10px; }
+.share-card .share-card-sub { color: var(--muted); margin: 0 0 22px; max-width: 720px; font-size: 1.05rem; }
+.share-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; }
+.share-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 12px 26px;
+  border: none; border-radius: 999px;
+  font: inherit; font-weight: 600; font-size: 1rem; line-height: 1.2;
+  color: #ffffff; text-decoration: none; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(51, 38, 26, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, filter 0.18s ease;
 }
-#spread-the-word .btn.ghost-share:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); box-shadow: none; }
-#spread-the-word .btn.ghost-share.link svg { color: var(--green-600); }
-#spread-the-word .btn.ghost-share.fb svg { color: #1877f2; }
-#spread-the-word .btn.ghost-share.x svg { color: #000; }
-#spread-the-word .btn.ghost-share.wa svg { color: #1faa55; }
-#spread-the-word .btn.ghost-share.mail svg { color: var(--orange); }
-@media (max-width: 400px) {
-  #spread-the-word .share-row .btn { justify-content: center; }
+.share-pill:hover { color: #ffffff; transform: translateY(-2px); }
+.share-pill:active { transform: translateY(1px) scale(0.98); }
+.share-pill:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; transform: translateY(-2px); }
+.share-pill-terra { background: linear-gradient(135deg, #c25436, #9c3f26); box-shadow: 0 4px 14px rgba(180, 74, 46, 0.38); }
+.share-pill-terra:hover, .share-pill-terra:focus-visible { background: linear-gradient(135deg, #b44a2e, #8a3720); box-shadow: 0 8px 22px rgba(180, 74, 46, 0.55), 0 0 18px rgba(217, 106, 13, 0.45); }
+.share-pill-teal { background: linear-gradient(135deg, #128277, #0b5f59); box-shadow: 0 4px 14px rgba(15, 118, 110, 0.34); }
+.share-pill-teal:hover, .share-pill-teal:focus-visible { background: linear-gradient(135deg, #0f766e, #094f4a); box-shadow: 0 8px 22px rgba(15, 118, 110, 0.5), 0 0 18px rgba(29, 133, 96, 0.45); }
+.share-pill-dark { background: linear-gradient(135deg, #2b332e, #1f2421); box-shadow: 0 4px 14px rgba(31, 36, 33, 0.36); }
+.share-pill-dark:hover, .share-pill-dark:focus-visible { background: linear-gradient(135deg, #1f2421, #000000); box-shadow: 0 8px 22px rgba(31, 36, 33, 0.5), 0 0 18px rgba(217, 106, 13, 0.38); }
+.share-divider { border-top: 1px solid var(--line); margin: 28px 0 20px; }
+.share-card .share-tiles-label { font-weight: 700; color: var(--green-800); margin: 0 0 16px; }
+.share-tiles { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-start; }
+.share-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  min-width: 64px; min-height: 44px; padding: 4px 2px;
+  background: none; border: none; font: inherit; cursor: pointer;
+  color: var(--muted); text-decoration: none;
+}
+.share-tile-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--green-50); color: var(--green-800);
+  box-shadow: 0 3px 10px rgba(51, 38, 26, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.share-tile-icon svg { width: 24px; height: 24px; }
+.share-tile:hover { color: var(--green-800); }
+.share-tile:hover .share-tile-icon, .share-tile:focus-visible .share-tile-icon { background: var(--green-100); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(217, 106, 13, 0.38), 0 0 16px rgba(239, 125, 26, 0.4); }
+.share-tile:active .share-tile-icon { transform: translateY(1px) scale(0.97); box-shadow: 0 2px 8px rgba(217, 106, 13, 0.3); }
+.share-tile:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .share-pill, .share-tile-icon { transition: none; }
+  .share-pill:hover, .share-pill:focus-visible, .share-tile:hover .share-tile-icon, .share-tile:focus-visible .share-tile-icon { transform: none; }
+}
+.share-tile-label { font-size: 0.85rem; line-height: 1.2; }
+.share-card .share-card-note { color: var(--muted); font-size: 0.9rem; margin: 20px 0 0; max-width: 720px; }
+@media (max-width: 480px) {
+  .share-card { padding: 22px 18px; }
+  .share-pill { padding: 12px 20px; }
+  .share-tile { min-width: 58px; }
 }
 
 /* ---------- Cards ---------- */
@@ -454,7 +632,6 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
   margin: 0 auto;
   padding: 0 20px;
 }
-.site-footer h3 { color: var(--white); font-size: 1rem; margin-bottom: 12px; letter-spacing: 0.02em; }
 .site-footer a { color: #ffd9ad; transition: color 0.2s ease; }
 .site-footer a:hover { color: #fff; }
 .site-footer p, .site-footer li { font-size: 0.95rem; margin: 5px 0; }
@@ -476,6 +653,8 @@ form.site-form { max-width: 640px; }
 form.site-form.wide { max-width: 880px; }
 .field { margin-bottom: 18px; }
 .field label { display: block; font-weight: 700; margin-bottom: 7px; color: var(--green-800); }
+fieldset.field { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.field legend { display: block; font-weight: 700; margin-bottom: 7px; padding: 0; color: var(--green-800); }
 .field input[type="text"],
 .field input[type="email"],
 .field input[type="password"],
@@ -769,7 +948,6 @@ blockquote.quote {
 [data-theme="light"] .featured .btn.ghost { color: var(--green-800); border-color: var(--green-600); }
 [data-theme="light"] .featured .btn.ghost:hover { background: var(--white); color: var(--green-800); border-color: var(--green-700); }
 [data-theme="light"] .site-footer { background: var(--green-50); color: var(--muted); border-top: 1px solid var(--line); }
-[data-theme="light"] .site-footer h3 { color: var(--green-800); }
 [data-theme="light"] .site-footer a { color: var(--green-700); }
 [data-theme="light"] .site-footer a:hover { color: var(--orange-dark); }
 [data-theme="light"] .footer-bottom { border-top-color: var(--line); color: var(--muted); }
@@ -794,7 +972,7 @@ blockquote.quote {
   height: 48px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(135deg, #f68b2e, var(--orange-dark));
+  background: linear-gradient(135deg, #b45309, #9a4a06);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1009,10 +1187,6 @@ details.step p { margin: 8px 0; }
 .campaign-raised { font-size: 1.25rem; margin: 0 0 4px; }
 .campaign-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 12px 0; }
 .campaign-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--green-500), var(--green-700)); }
-.share-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
-.share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--green-600); color: var(--green-800); background: var(--white); font: inherit; font-size: .95rem; line-height: 1.2; cursor: pointer; text-decoration: none; }
-.share-btn:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); }
-.share-btn svg { width: 18px; height: 18px; flex: none; }
 .campaign-card img { width: 100%; border-radius: var(--radius-sm); display: block; margin-bottom: 14px; }
 .campaign-card h3 { margin-bottom: 4px; }
 .campaign-card .campaign-byline { margin-bottom: 10px; }
@@ -1229,4 +1403,313 @@ body.fin-page .txn-row {
      settings), so the two never overlap on phones. */
   body.fin-page.has-fab #to-top { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .fin-total strong { font-size: 1.7rem; }
+}
+
+/* ---------- Print + anchor offset (bundle item 18) ---------- */
+/* Sticky header is at least 76px tall; keep jumped-to anchors
+   (incl. the skip-link target) clear of it. */
+html { scroll-padding-top: 96px; }
+
+@media print {
+  /* Screen-only chrome never prints. */
+  .site-header, #scroll-progress, #to-top, .fin-fab, .skip-link,
+  .share-card { display: none !important; }
+  body { background: #fff; color: #1d2621; }
+  /* Dark sections: backgrounds are dropped in print, so force
+     dark text instead of white-on-white. */
+  .hero, .featured, .numbers-strip, .site-footer {
+    background: #fff !important;
+    color: #1d2621 !important;
+    padding: 24px 0;
+  }
+  .hero h1, .hero p.lead, .hero .eyebrow, .hero .tagline,
+  .hero blockquote.quote, .featured h2, .featured p, .featured .goal,
+  .numbers-strip .stat-label, .site-footer h2.footer-heading, .site-footer p,
+  .site-footer li, .site-footer a { color: #1d2621 !important; }
+  .hero::before, .hero::after { display: none !important; }
+  a { color: #0b3d2e; }
+  /* Show where external links go on paper. */
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+  .card, .pillar, .post-card, .give-box, .featured { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+
+/* ---------- Forced colors / High Contrast (bundle item 22) ---------- */
+/* Windows High Contrast / forced-colors: backgrounds, gradients and
+   box-shadows are stripped and system colors forced, so anything
+   conveyed by background or shadow alone needs a border/outline in
+   a system color. No effect outside forced-colors mode. */
+@media (forced-colors: active) {
+  /* Borderless gradient buttons keep a visible edge. */
+  .btn, .donate-btn, #to-top, .fin-fab, .memory-card, .rt-pad {
+    border: 2px solid ButtonText;
+  }
+  /* Form focus was outline:none + shadow ring; restore an outline. */
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  :focus-visible { outline-color: Highlight; }
+  /* Selected states were background+color only. */
+  .amount-btn.selected, .filter-chip.active,
+  .fin-kind > label:not(:first-child).fin-kind-on {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .toggle-row button.selected {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .site-nav a.active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    text-decoration: underline;
+  }
+  .picker-card.picked { outline: 3px solid Highlight; outline-offset: 2px; }
+  /* Background-only bars and labels. */
+  .fin-bar-track { border: 1px solid CanvasText; }
+  .fin-bar-fill, #scroll-progress { background: Highlight; }
+  .card .pill { border: 1px solid CanvasText; }
+  /* Header/footer separation was shadow/gradient only. */
+  .site-header { border-bottom: 1px solid CanvasText; }
+  .site-footer { border-top: 1px solid CanvasText; }
+}
+
+/* ---------- Text spacing / reflow (bundle item 23) ---------- */
+/* WCAG 1.4.10 reflow / 1.4.12 text spacing: wrap, never clip. */
+/* Donate One-time/Monthly pill: labels wrap instead of being cut
+   off by the pill's overflow:hidden at 320px / wide letter-spacing. */
+.toggle-row { flex-wrap: wrap; }
+.toggle-row button { white-space: normal; flex: 1 1 auto; }
+/* Finance category labels: full name wraps instead of ellipsis
+   truncation (no title attribute exists to recover it). The label
+   may shrink so the bar track keeps room on narrow screens. */
+.fin-bar-label {
+  flex: 0 1 200px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .fin-bar-label { flex-basis: 130px; }
+}
+
+/* ---------- Target size (bundle item 24) ---------- */
+/* WCAG 2.5.5 target size: standalone controls get a 44px hit
+   height. Negative vertical margins keep finance rows and step
+   cards the same layout height; only the tappable box grows. */
+.site-nav a { padding-top: 10px; padding-bottom: 10px; }
+.theme-toggle { width: 44px; height: 44px; }
+.txn-actions a, .fin-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 8px;
+  margin: -10px -4px;
+  vertical-align: middle;
+}
+.checks label { padding: 9px 0; margin-bottom: 0; }
+fieldset.field > label { display: block; padding: 9px 0; }
+.checks input, fieldset.field > label input {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+}
+details.step summary { padding: 10px 0; margin: -10px 0; }
+details.step[open] summary { margin-bottom: 8px; }
+
+/* ---------- Sitewide consistency pass (2026-12-22, Nikita) ----------
+   One interactive language everywhere: hover lift + colored glow
+   (the .btn / share-pill treatment), same radii, borders, shadows,
+   focus rings and left-aligned headings on every page type.
+   Appended as shared overrides so all 52 pages + fundraiser
+   templates pick it up from this one file. */
+
+/* Blog post titles were the only h1s outside a hero, so they fell
+   back to the browser's default sans; match the hero display type. */
+.post-body h1 {
+  font-family: var(--font-display);
+  color: var(--green-800);
+  font-size: clamp(1.9rem, 4.6vw, 2.7rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0 0 18px;
+}
+
+/* Links ease between colors like every other control. */
+a { transition: color 0.18s ease; }
+
+/* Primary buttons: add the halo glow the share pills already had. */
+.btn:hover { box-shadow: 0 8px 22px rgba(217, 106, 13, 0.45), 0 0 18px rgba(239, 125, 26, 0.4); }
+.btn.green:hover { box-shadow: 0 8px 22px rgba(20, 104, 74, 0.42), 0 0 18px rgba(29, 133, 96, 0.4); }
+.btn.ghost:hover { box-shadow: 0 8px 20px rgba(20, 104, 74, 0.22), 0 0 16px rgba(29, 133, 96, 0.28); }
+.hero .btn.ghost:hover, .featured .btn.ghost:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 16px rgba(255, 194, 122, 0.35); }
+.btn:focus-visible { transform: translateY(-2px); }
+.btn:disabled, .btn[disabled] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn:disabled:hover, .btn[disabled]:hover { transform: none; box-shadow: none; }
+/* The one red danger button (finance settings) glows red, not orange. */
+#delete-btn:hover { box-shadow: 0 8px 22px rgba(160, 58, 58, 0.45), 0 0 18px rgba(160, 58, 58, 0.4); }
+
+/* Header: nav pills, Donate, Launch, theme + menu toggles, brand. */
+.site-nav a:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.3); }
+.donate-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(239, 125, 26, 0.55), 0 0 16px rgba(239, 125, 26, 0.45); }
+.launch-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.35); }
+.theme-toggle:hover, .nav-toggle:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.3); }
+.theme-toggle:active, .nav-toggle:active { transform: translateY(1px) scale(0.97); }
+.brand img { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.brand:hover img { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 194, 122, 0.45); }
+
+/* Footer links get the same warm glow. */
+.site-footer a:hover { text-shadow: 0 0 12px rgba(255, 217, 173, 0.65); }
+
+/* Back-to-top: lift was there, glow joins it. */
+#to-top { transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, box-shadow 0.18s ease; }
+#to-top:hover { box-shadow: 0 8px 22px rgba(217, 106, 13, 0.5), 0 0 18px rgba(239, 125, 26, 0.45); }
+#to-top:active { transform: translateY(1px) scale(0.96); }
+
+/* Choice controls (donate amounts/toggle, project filters, timeline
+   arrows): same -2px lift + green glow; selected state glows too. */
+.amount-btn:hover, .filter-chip:hover, .timeline-arrow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.amount-btn:active, .filter-chip:active, .timeline-arrow:active { transform: translateY(1px) scale(0.98); }
+.amount-btn.selected, .filter-chip.active { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.4), 0 0 16px rgba(29, 133, 96, 0.4); }
+.toggle-row { transition: box-shadow 0.18s ease; }
+.toggle-row:hover { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.22), 0 0 14px rgba(29, 133, 96, 0.28); }
+.toggle-row button:active { transform: scale(0.98); }
+
+/* Cards: keep each lift height, add the shared halo + border tint. */
+.card:hover, .post-card:hover, .pillar:hover, .picker-card:hover, .timeline-item:hover {
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(29, 133, 96, 0.22);
+  border-color: #c4d8c8;
+}
+.picker-card, .timeline-item { border-color: var(--line); }
+.timeline-item.is-active { box-shadow: var(--shadow-md), 0 0 16px rgba(239, 125, 26, 0.35); }
+
+/* Large containers (share / give / game / featured / honest note):
+   spotlight + shadow deepen on hover, no lift — they hold forms
+   and long text, so moving them would fight reading and typing. */
+.share-card, .give-box, .game-box, .featured, .honest-note {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.share-card:hover, .give-box:hover, .game-box:hover, .honest-note:hover {
+  box-shadow: var(--shadow-md), 0 0 20px rgba(29, 133, 96, 0.18);
+  border-color: #c4d8c8;
+}
+.featured:hover { box-shadow: var(--shadow-lg), 0 0 24px rgba(239, 125, 26, 0.3); }
+/* Spotlight layer for the share card + picker + timeline, matching
+   the card/pillar/post/game/give/featured spotlight above. */
+.share-card, .picker-card, .timeline-item { position: relative; }
+.share-card::after, .picker-card::after, .timeline-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px 260px at var(--mx, 50%) var(--my, 50%), rgba(29, 133, 96, 0.13), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.share-card:hover::after, .picker-card:hover::after, .timeline-item:hover::after { opacity: 1; }
+.share-card > *, .picker-card > *, .timeline-item > * { position: relative; z-index: 1; }
+
+/* Expandable steps (fundraise) behave like small cards. */
+details.step { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+details.step:hover { transform: translateY(-2px); box-shadow: var(--shadow-md), 0 0 16px rgba(29, 133, 96, 0.2); border-color: #c4d8c8; }
+details.step summary { transition: color 0.18s ease; }
+
+/* Forms: inputs warm up on hover, keep the green focus ring;
+   the native file picker button becomes a site pill. */
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--green-500); }
+.field input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700;
+  background: var(--green-50); color: var(--green-800);
+  border: 2px solid var(--green-600); border-radius: 999px;
+  padding: 8px 18px; margin-right: 12px; cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.field input[type="file"]::file-selector-button:hover {
+  background: var(--green-100); transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.preset-picks img { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.preset-picks label:hover img { transform: translateY(-2px); box-shadow: var(--shadow-md), 0 0 16px rgba(29, 133, 96, 0.3); }
+.preset-picks input:checked + img { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.35), 0 0 16px rgba(29, 133, 96, 0.4); }
+.campaign-card img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.campaign-card:hover img { box-shadow: var(--shadow-md); }
+
+/* Games: memory/ESP already lift; add glow. Stroop + reaction pad
+   live in games.html's own style block — these higher-specificity
+   rules bring them to the site radius/border/glow language. The
+   reaction pad gets shadow only, never a lift: it is a fast-click
+   target and must not move under the cursor. */
+.memory-card:hover:not(.matched) { box-shadow: 0 8px 20px rgba(6, 46, 34, 0.35), 0 0 16px rgba(29, 133, 96, 0.45); }
+.esp-btn:hover:not(:disabled) { box-shadow: var(--shadow-sm), 0 0 16px rgba(29, 133, 96, 0.35); }
+.game-box .stroop-btn {
+  font-family: inherit; color: var(--green-800);
+  border: 2px solid var(--green-600); border-radius: var(--radius-sm);
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.game-box .stroop-btn:hover:not(:disabled) {
+  background: var(--green-50); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.game-box .stroop-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.game-box .rt-pad {
+  font-family: inherit; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+.game-box .rt-pad:hover { filter: brightness(1.06); box-shadow: var(--shadow-md), 0 0 18px rgba(29, 133, 96, 0.35); }
+.game-box .digit-answer-row input {
+  font-family: inherit; border: 1.5px solid #b9c9bd; border-radius: var(--radius-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.game-box .digit-answer-row input:hover { border-color: var(--green-500); }
+.game-box .digit-answer-row input:focus {
+  outline: none; border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(20, 104, 74, 0.18);
+}
+.breathe-circle { box-shadow: 0 8px 24px rgba(6, 46, 34, 0.25), 0 0 28px rgba(29, 133, 96, 0.35); }
+
+/* Finance Tracker (look only, no behaviour): totals and transaction
+   cards lift like site cards, kind toggle + FAB + text buttons glow. */
+.fin-total { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.fin-total:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg), 0 0 18px rgba(29, 133, 96, 0.22); border-color: #c4d8c8; }
+body.fin-page .txn-row { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+body.fin-page .txn-row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md), 0 0 14px rgba(29, 133, 96, 0.2); border-color: #c4d8c8; }
+.fin-kind > label:not(:first-child) { transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+.fin-kind > label:not(:first-child):hover { transform: translateY(-2px); border-color: var(--green-500); box-shadow: 0 6px 16px rgba(20, 104, 74, 0.25), 0 0 14px rgba(29, 133, 96, 0.3); }
+.fin-kind > label:not(:first-child).fin-kind-on { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.4), 0 0 16px rgba(29, 133, 96, 0.4); }
+.fin-fab { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.fin-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(6, 46, 34, 0.5), 0 0 20px rgba(29, 133, 96, 0.5); }
+.fin-link-btn { transition: color 0.18s ease; border-radius: 6px; }
+.fin-link-btn:hover { text-shadow: 0 0 10px rgba(239, 125, 26, 0.45); }
+
+/* Reduced motion: glows may stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .btn:focus-visible, .site-nav a:hover, .donate-btn:hover,
+  .launch-btn:hover, .theme-toggle:hover, .nav-toggle:hover,
+  .brand:hover img, #to-top:hover, .amount-btn:hover,
+  .filter-chip:hover, .timeline-arrow:hover, .card:hover,
+  .post-card:hover, .pillar:hover, .picker-card:hover,
+  .timeline-item:hover, details.step:hover,
+  .preset-picks label:hover img, .game-box .stroop-btn:hover:not(:disabled),
+  .fin-total:hover, body.fin-page .txn-row:hover,
+  .fin-kind > label:not(:first-child):hover, .fin-fab:hover {
+    transform: none;
+  }
+}
+
+/* Forced colors: new borderless controls keep a visible edge. */
+@media (forced-colors: active) {
+  .share-pill, .theme-toggle, .nav-toggle, .fin-kind > label:not(:first-child) {
+    border: 2px solid ButtonText;
+  }
+  .share-tile-icon, .picker-glyph, .timeline-date { border: 1px solid CanvasText; }
+  .btn:disabled, .btn[disabled] { color: GrayText; border-color: GrayText; }
 }

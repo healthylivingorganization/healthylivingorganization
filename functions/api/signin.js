@@ -32,8 +32,8 @@ export async function onRequestPost(context) {
   // Verify against a dummy hash when no account exists, so the timing does
   // not reveal whether the email is registered.
   const stored = row ? row.password_hash : "00:0000000000000000000000000000000000000000000000000000000000000000";
-  const valid = row ? await verifyPassword(password, stored) : false;
-  if (!valid) return fail(GENERIC_FAILURE, 401);
+  const valid = await verifyPassword(password, stored);
+  if (!row || !valid) return fail(GENERIC_FAILURE, 401);
 
   const session = await createSession(db, row.id);
   const user = {
