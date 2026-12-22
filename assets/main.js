@@ -531,7 +531,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // The height guard below is the same protection for any other
     // element too tall to ever meet the threshold.
     var revealEls = document.querySelectorAll(
-      ".card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
+      ".card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item, .share-card"
     );
     var toReveal = [];
     revealEls.forEach(function (el) {
@@ -706,7 +706,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // -- Spotlight glow: a soft light follows the mouse over cards.
   // (Pointer devices only; touch screens simply never trigger it.)
   if (window.matchMedia("(pointer: fine)").matches) {
-    document.querySelectorAll(".card, .pillar, .post-card, .game-box, .give-box, .featured").forEach(function (el) {
+    document.querySelectorAll(".card, .pillar, .post-card, .game-box, .give-box, .featured, .share-card, .picker-card, .timeline-item").forEach(function (el) {
       el.addEventListener("mousemove", function (event) {
         var rect = el.getBoundingClientRect();
         el.style.setProperty("--mx", (event.clientX - rect.left) + "px");

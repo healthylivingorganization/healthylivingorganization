@@ -1468,3 +1468,198 @@ fieldset.field > label { display: block; padding: 9px 0; }
 }
 details.step summary { padding: 10px 0; margin: -10px 0; }
 details.step[open] summary { margin-bottom: 8px; }
+
+/* ---------- Sitewide consistency pass (2026-12-22, Nikita) ----------
+   One interactive language everywhere: hover lift + colored glow
+   (the .btn / share-pill treatment), same radii, borders, shadows,
+   focus rings and left-aligned headings on every page type.
+   Appended as shared overrides so all 52 pages + fundraiser
+   templates pick it up from this one file. */
+
+/* Blog post titles were the only h1s outside a hero, so they fell
+   back to the browser's default sans; match the hero display type. */
+.post-body h1 {
+  font-family: var(--font-display);
+  color: var(--green-800);
+  font-size: clamp(1.9rem, 4.6vw, 2.7rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0 0 18px;
+}
+
+/* Links ease between colors like every other control. */
+a { transition: color 0.18s ease; }
+
+/* Primary buttons: add the halo glow the share pills already had. */
+.btn:hover { box-shadow: 0 8px 22px rgba(217, 106, 13, 0.45), 0 0 18px rgba(239, 125, 26, 0.4); }
+.btn.green:hover { box-shadow: 0 8px 22px rgba(20, 104, 74, 0.42), 0 0 18px rgba(29, 133, 96, 0.4); }
+.btn.ghost:hover { box-shadow: 0 8px 20px rgba(20, 104, 74, 0.22), 0 0 16px rgba(29, 133, 96, 0.28); }
+.hero .btn.ghost:hover, .featured .btn.ghost:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 16px rgba(255, 194, 122, 0.35); }
+.btn:focus-visible { transform: translateY(-2px); }
+.btn:disabled, .btn[disabled] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn:disabled:hover, .btn[disabled]:hover { transform: none; box-shadow: none; }
+/* The one red danger button (finance settings) glows red, not orange. */
+#delete-btn:hover { box-shadow: 0 8px 22px rgba(160, 58, 58, 0.45), 0 0 18px rgba(160, 58, 58, 0.4); }
+
+/* Header: nav pills, Donate, Launch, theme + menu toggles, brand. */
+.site-nav a:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.3); }
+.donate-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(239, 125, 26, 0.55), 0 0 16px rgba(239, 125, 26, 0.45); }
+.launch-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.35); }
+.theme-toggle:hover, .nav-toggle:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 194, 122, 0.3); }
+.theme-toggle:active, .nav-toggle:active { transform: translateY(1px) scale(0.97); }
+.brand img { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.brand:hover img { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 194, 122, 0.45); }
+
+/* Footer links get the same warm glow. */
+.site-footer a:hover { text-shadow: 0 0 12px rgba(255, 217, 173, 0.65); }
+
+/* Back-to-top: lift was there, glow joins it. */
+#to-top { transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, box-shadow 0.18s ease; }
+#to-top:hover { box-shadow: 0 8px 22px rgba(217, 106, 13, 0.5), 0 0 18px rgba(239, 125, 26, 0.45); }
+#to-top:active { transform: translateY(1px) scale(0.96); }
+
+/* Choice controls (donate amounts/toggle, project filters, timeline
+   arrows): same -2px lift + green glow; selected state glows too. */
+.amount-btn:hover, .filter-chip:hover, .timeline-arrow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.amount-btn:active, .filter-chip:active, .timeline-arrow:active { transform: translateY(1px) scale(0.98); }
+.amount-btn.selected, .filter-chip.active { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.4), 0 0 16px rgba(29, 133, 96, 0.4); }
+.toggle-row { transition: box-shadow 0.18s ease; }
+.toggle-row:hover { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.22), 0 0 14px rgba(29, 133, 96, 0.28); }
+.toggle-row button:active { transform: scale(0.98); }
+
+/* Cards: keep each lift height, add the shared halo + border tint. */
+.card:hover, .post-card:hover, .pillar:hover, .picker-card:hover, .timeline-item:hover {
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(29, 133, 96, 0.22);
+  border-color: #c4d8c8;
+}
+.picker-card, .timeline-item { border-color: var(--line); }
+.timeline-item.is-active { box-shadow: var(--shadow-md), 0 0 16px rgba(239, 125, 26, 0.35); }
+
+/* Large containers (share / give / game / featured / honest note):
+   spotlight + shadow deepen on hover, no lift — they hold forms
+   and long text, so moving them would fight reading and typing. */
+.share-card, .give-box, .game-box, .featured, .honest-note {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.share-card:hover, .give-box:hover, .game-box:hover, .honest-note:hover {
+  box-shadow: var(--shadow-md), 0 0 20px rgba(29, 133, 96, 0.18);
+  border-color: #c4d8c8;
+}
+.featured:hover { box-shadow: var(--shadow-lg), 0 0 24px rgba(239, 125, 26, 0.3); }
+/* Spotlight layer for the share card + picker + timeline, matching
+   the card/pillar/post/game/give/featured spotlight above. */
+.share-card, .picker-card, .timeline-item { position: relative; }
+.share-card::after, .picker-card::after, .timeline-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px 260px at var(--mx, 50%) var(--my, 50%), rgba(29, 133, 96, 0.13), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.share-card:hover::after, .picker-card:hover::after, .timeline-item:hover::after { opacity: 1; }
+.share-card > *, .picker-card > *, .timeline-item > * { position: relative; z-index: 1; }
+
+/* Expandable steps (fundraise) behave like small cards. */
+details.step { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+details.step:hover { transform: translateY(-2px); box-shadow: var(--shadow-md), 0 0 16px rgba(29, 133, 96, 0.2); border-color: #c4d8c8; }
+details.step summary { transition: color 0.18s ease; }
+
+/* Forms: inputs warm up on hover, keep the green focus ring;
+   the native file picker button becomes a site pill. */
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--green-500); }
+.field input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700;
+  background: var(--green-50); color: var(--green-800);
+  border: 2px solid var(--green-600); border-radius: 999px;
+  padding: 8px 18px; margin-right: 12px; cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.field input[type="file"]::file-selector-button:hover {
+  background: var(--green-100); transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.preset-picks img { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.preset-picks label:hover img { transform: translateY(-2px); box-shadow: var(--shadow-md), 0 0 16px rgba(29, 133, 96, 0.3); }
+.preset-picks input:checked + img { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.35), 0 0 16px rgba(29, 133, 96, 0.4); }
+.campaign-card img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.campaign-card:hover img { box-shadow: var(--shadow-md); }
+
+/* Games: memory/ESP already lift; add glow. Stroop + reaction pad
+   live in games.html's own style block — these higher-specificity
+   rules bring them to the site radius/border/glow language. The
+   reaction pad gets shadow only, never a lift: it is a fast-click
+   target and must not move under the cursor. */
+.memory-card:hover:not(.matched) { box-shadow: 0 8px 20px rgba(6, 46, 34, 0.35), 0 0 16px rgba(29, 133, 96, 0.45); }
+.esp-btn:hover:not(:disabled) { box-shadow: var(--shadow-sm), 0 0 16px rgba(29, 133, 96, 0.35); }
+.game-box .stroop-btn {
+  font-family: inherit; color: var(--green-800);
+  border: 2px solid var(--green-600); border-radius: var(--radius-sm);
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.game-box .stroop-btn:hover:not(:disabled) {
+  background: var(--green-50); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 104, 74, 0.28), 0 0 14px rgba(29, 133, 96, 0.32);
+}
+.game-box .stroop-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.game-box .rt-pad {
+  font-family: inherit; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+.game-box .rt-pad:hover { filter: brightness(1.06); box-shadow: var(--shadow-md), 0 0 18px rgba(29, 133, 96, 0.35); }
+.game-box .digit-answer-row input {
+  font-family: inherit; border: 1.5px solid #b9c9bd; border-radius: var(--radius-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.game-box .digit-answer-row input:hover { border-color: var(--green-500); }
+.game-box .digit-answer-row input:focus {
+  outline: none; border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(20, 104, 74, 0.18);
+}
+.breathe-circle { box-shadow: 0 8px 24px rgba(6, 46, 34, 0.25), 0 0 28px rgba(29, 133, 96, 0.35); }
+
+/* Finance Tracker (look only, no behaviour): totals and transaction
+   cards lift like site cards, kind toggle + FAB + text buttons glow. */
+.fin-total { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.fin-total:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg), 0 0 18px rgba(29, 133, 96, 0.22); border-color: #c4d8c8; }
+body.fin-page .txn-row { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+body.fin-page .txn-row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md), 0 0 14px rgba(29, 133, 96, 0.2); border-color: #c4d8c8; }
+.fin-kind > label:not(:first-child) { transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+.fin-kind > label:not(:first-child):hover { transform: translateY(-2px); border-color: var(--green-500); box-shadow: 0 6px 16px rgba(20, 104, 74, 0.25), 0 0 14px rgba(29, 133, 96, 0.3); }
+.fin-kind > label:not(:first-child).fin-kind-on { box-shadow: 0 6px 16px rgba(20, 104, 74, 0.4), 0 0 16px rgba(29, 133, 96, 0.4); }
+.fin-fab { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.fin-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(6, 46, 34, 0.5), 0 0 20px rgba(29, 133, 96, 0.5); }
+.fin-link-btn { transition: color 0.18s ease; border-radius: 6px; }
+.fin-link-btn:hover { text-shadow: 0 0 10px rgba(239, 125, 26, 0.45); }
+
+/* Reduced motion: glows may stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .btn:focus-visible, .site-nav a:hover, .donate-btn:hover,
+  .launch-btn:hover, .theme-toggle:hover, .nav-toggle:hover,
+  .brand:hover img, #to-top:hover, .amount-btn:hover,
+  .filter-chip:hover, .timeline-arrow:hover, .card:hover,
+  .post-card:hover, .pillar:hover, .picker-card:hover,
+  .timeline-item:hover, details.step:hover,
+  .preset-picks label:hover img, .game-box .stroop-btn:hover:not(:disabled),
+  .fin-total:hover, body.fin-page .txn-row:hover,
+  .fin-kind > label:not(:first-child):hover, .fin-fab:hover {
+    transform: none;
+  }
+}
+
+/* Forced colors: new borderless controls keep a visible edge. */
+@media (forced-colors: active) {
+  .share-pill, .theme-toggle, .nav-toggle, .fin-kind > label:not(:first-child) {
+    border: 2px solid ButtonText;
+  }
+  .share-tile-icon, .picker-glyph, .timeline-date { border: 1px solid CanvasText; }
+  .btn:disabled, .btn[disabled] { color: GrayText; border-color: GrayText; }
+}
