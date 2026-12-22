@@ -426,34 +426,74 @@ h3 { color: var(--green-800); margin: 0 0 6px; font-size: 1.15rem; line-height: 
 .btn.green:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 8px 20px rgba(20, 104, 74, 0.35); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ---------- Home page "Spread the word": variant C share buttons (Dec 2026)
-   Hero button + ghost pills. Scoped to #spread-the-word so the fundraise
-   page's .share-row is untouched. The section is a white band (.block.alt),
-   so the ghost pills use dark green text with brand-coloured icons — white
-   text would vanish on white (the old .btn.ghost trap). The section stays
-   white in the light theme too, so this works in both themes. */
-#spread-the-word .share-row { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-#spread-the-word .share-row .btn { display: inline-flex; align-items: center; gap: 8px; }
-#spread-the-word .share-row .btn svg { width: 18px; height: 18px; flex: none; }
-#spread-the-word .btn.hero-share {
-  background: linear-gradient(135deg, var(--green-500), var(--green-700));
-  font-size: 1.05rem; padding: 15px 28px;
-  box-shadow: 0 8px 26px rgba(20, 104, 74, 0.45);
+/* ---------- "Spread the Word" share card (Dec 2026, Nikita's design)
+   Cream rounded card, centered serif title, three pill actions
+   (terracotta / teal / dark), divider, then small beige icon tiles.
+   Used on the home page, every blog post, and fundraiser campaign
+   pages. The card is cream in both themes, so its text colours are
+   fixed dark-on-cream (all AA on #fdfaf3) rather than theme vars.
+   Only real share destinations are tiled — no Instagram/TikTok/
+   YouTube tiles, because those have no web share composer. */
+.share-card {
+  background: #fdfaf3;
+  border: 1px solid #e8ddc9;
+  border-radius: 20px;
+  padding: 36px 28px 28px;
+  margin: 28px 0;
+  text-align: center;
+  color: #2b2118;
+  box-shadow: var(--shadow-sm);
 }
-#spread-the-word .btn.hero-share:hover { background: linear-gradient(135deg, #24976e, var(--green-800)); box-shadow: 0 12px 32px rgba(20, 104, 74, 0.5); }
-#spread-the-word .btn.ghost-share {
-  background: transparent; color: var(--green-800);
-  border: 2px solid var(--green-600); box-shadow: none;
-  padding: 11px 18px; font-size: 0.95rem;
+.share-card .share-card-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #33261a;
+  margin: 0 0 10px;
 }
-#spread-the-word .btn.ghost-share:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); box-shadow: none; }
-#spread-the-word .btn.ghost-share.link svg { color: var(--green-600); }
-#spread-the-word .btn.ghost-share.fb svg { color: #1877f2; }
-#spread-the-word .btn.ghost-share.x svg { color: #000; }
-#spread-the-word .btn.ghost-share.wa svg { color: #1faa55; }
-#spread-the-word .btn.ghost-share.mail svg { color: var(--orange); }
-@media (max-width: 400px) {
-  #spread-the-word .share-row .btn { justify-content: center; }
+.share-card .share-card-sub { color: #5f5344; margin: 0 auto 22px; max-width: 560px; }
+.share-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.share-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 12px 26px;
+  border: none; border-radius: 999px;
+  font: inherit; font-weight: 600; font-size: 1rem; line-height: 1.2;
+  color: #ffffff; text-decoration: none; cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.share-pill:hover { color: #ffffff; transform: translateY(-1px); }
+.share-pill-terra { background: #b44a2e; }
+.share-pill-terra:hover { background: #9c3f26; }
+.share-pill-teal { background: #0f766e; }
+.share-pill-teal:hover { background: #0b5f59; }
+.share-pill-dark { background: #1f2421; }
+.share-pill-dark:hover { background: #000000; }
+.share-divider { border-top: 1px solid #e8ddc9; margin: 28px 0 20px; }
+.share-card .share-tiles-label { font-weight: 600; color: #33261a; margin: 0 0 16px; }
+.share-tiles { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; }
+.share-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  min-width: 64px; min-height: 44px; padding: 4px 2px;
+  background: none; border: none; font: inherit; cursor: pointer;
+  color: #4a3f30; text-decoration: none;
+}
+.share-tile-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 14px;
+  background: #f3ead9; color: #33261a;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.share-tile-icon svg { width: 24px; height: 24px; }
+.share-tile:hover { color: #33261a; }
+.share-tile:hover .share-tile-icon { background: #eadfc8; transform: translateY(-1px); }
+.share-tile-label { font-size: 0.85rem; line-height: 1.2; }
+.share-card .share-card-note { color: #5f5344; font-size: 0.9rem; margin: 20px auto 0; max-width: 560px; }
+@media (max-width: 480px) {
+  .share-card { padding: 28px 16px 22px; }
+  .share-card .share-card-title { font-size: 1.65rem; }
+  .share-pill { padding: 12px 20px; }
+  .share-tile { min-width: 58px; }
 }
 
 /* ---------- Cards ---------- */
@@ -1095,10 +1135,6 @@ details.step p { margin: 8px 0; }
 .campaign-raised { font-size: 1.25rem; margin: 0 0 4px; }
 .campaign-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 12px 0; }
 .campaign-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--green-500), var(--green-700)); }
-.share-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
-.share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--green-600); color: var(--green-800); background: var(--white); font: inherit; font-size: .95rem; line-height: 1.2; cursor: pointer; text-decoration: none; }
-.share-btn:hover { background: var(--green-50); color: var(--green-800); border-color: var(--green-700); }
-.share-btn svg { width: 18px; height: 18px; flex: none; }
 .campaign-card img { width: 100%; border-radius: var(--radius-sm); display: block; margin-bottom: 14px; }
 .campaign-card h3 { margin-bottom: 4px; }
 .campaign-card .campaign-byline { margin-bottom: 10px; }
@@ -1325,7 +1361,7 @@ html { scroll-padding-top: 96px; }
 @media print {
   /* Screen-only chrome never prints. */
   .site-header, #scroll-progress, #to-top, .fin-fab, .skip-link,
-  .share-btns { display: none !important; }
+  .share-card { display: none !important; }
   body { background: #fff; color: #1d2621; }
   /* Dark sections: backgrounds are dropped in print, so force
      dark text instead of white-on-white. */
@@ -1413,7 +1449,6 @@ html { scroll-padding-top: 96px; }
    cards the same layout height; only the tappable box grows. */
 .site-nav a { padding-top: 10px; padding-bottom: 10px; }
 .theme-toggle { width: 44px; height: 44px; }
-.share-btn { padding-top: 11px; padding-bottom: 11px; }
 .txn-actions a, .fin-link-btn {
   display: inline-flex;
   align-items: center;
