@@ -178,6 +178,7 @@
             <p class="sc-goal"><strong data-i18n="board.teaches">What you learn:</strong> <span id="goal-earth"></span></p>
             <p style="margin-top: 14px;"><button class="btn green" type="button" id="sc-start" data-i18n="start.button">Start game</button></p>
             <p class="small" data-i18n="start.signinNote">You can look around without signing in, but you need an account to play and earn Smile Points. It is free.</p>
+            <p class="small" id="sc-start-msg" role="status"></p>
           </div>
           <div class="sc-board-card soon">
             <span class="sc-soon-badge" data-i18n="board.soon">Coming soon</span>
@@ -216,12 +217,14 @@
         <div class="sc-note">
           <h3 data-i18n="invite.title">Invite a friend</h3>
           <p data-i18n="invite.text">Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)</p>
-          <p>
-            <button class="btn green" type="button" id="sc-copy" data-i18n="invite.copy">Copy invite link</button>
-            <a class="btn ghost" id="sc-whatsapp" href="https://wa.me/?text=Smile%20City" target="_blank" rel="noopener" data-i18n="invite.whatsapp">Share on WhatsApp</a>
-            <span id="sc-copy-msg" role="status"></span>
-          </p>
         </div>
+
+        <!-- Sitewide share block: rendered by assets/share.js (single source
+             of truth for share design — do not hand-write share buttons). -->
+        <div data-hlo-share
+             data-share-url="https://healthylivingorganization.pages.dev/smile-city"
+             data-share-title="Smile City — a board game about money — Healthy Living Organization (HLO)"
+             data-share-label="Share this game"></div>
 
         <div class="sc-note">
           <h3 data-i18n="parents.title">A note for parents</h3>
@@ -339,12 +342,13 @@
     </div>
     <div class="footer-bottom">
       <p><a href="/blog">Blog</a> &middot; <a href="/press">Press</a> &middot; <a href="/volunteer">Volunteer</a> &middot; <a href="loyal-circle">Loyal Circle</a> &middot; <a href="fundraise">Fundraise</a> &middot; <a href="/ai-literacy">AI Literacy</a> &middot; <a href="/games">Games</a> &middot; <a href="/donate">Donate</a> &middot; <a href="/transparency">Transparency</a> &middot; <a href="/quincy-resources">Free Help in Quincy</a> &middot; <a href="/free-tax-help">Free Tax Help</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/legal">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
-      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a Massachusetts nonprofit corporation. Contributions receive a written receipt; please check with your tax adviser about deductibility.</p>
       <p>Smile for the best today is the good day!</p>
     </div>
   </footer>
 
   <script src="assets/main.js"></script>
+  <script src="assets/share.js"></script>
   <script src="assets/smile-city.js"></script>
 </body>
 </html>

@@ -132,6 +132,9 @@
       "start.button": "Start game",
       "start.signin": "Sign in to play",
       "start.signinNote": "You can look around without signing in, but you need an account to play and earn Smile Points. It is free.",
+      "start.local": "The game server is not ready yet, so this game runs on your device. You can play the full game against the computer — Smile Points will start counting once the server game is switched on.",
+      "start.error": "Something went wrong starting the game. Please try again.",
+      "game.points.local": "This was an on-device game, so no Smile Points this time. Points start when the server game is switched on.",
       "invite.title": "Invite a friend",
       "invite.text": "Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)",
       "invite.copy": "Copy invite link",
@@ -292,6 +295,9 @@
       "start.button": "Empezar el juego",
       "start.signin": "Inicia sesión para jugar",
       "start.signinNote": "Puedes mirar sin iniciar sesión, pero necesitas una cuenta para jugar y ganar Smile Points. Es gratis.",
+      "start.local": "El servidor del juego aún no está listo, así que esta partida funciona en tu dispositivo. Puedes jugar la partida completa contra la computadora — los Smile Points empezarán a contar cuando se active el juego en el servidor.",
+      "start.error": "Algo salió mal al empezar el juego. Inténtalo de nuevo.",
+      "game.points.local": "Esta fue una partida en tu dispositivo, así que esta vez no hay Smile Points. Los puntos empiezan cuando se active el juego en el servidor.",
       "invite.title": "Invita a una amiga o amigo",
       "invite.text": "Envíales este enlace — ellos también pueden probar Smile City. (Jugar juntos llega en una fase posterior; por ahora cada persona juega contra la computadora.)",
       "invite.copy": "Copiar el enlace de invitación",
@@ -651,6 +657,173 @@
     log.scrollTop = log.scrollHeight;
   }
 
+
+  // --- On-device fallback engine -------------------------------------------------
+  // Mirrors functions/api/smile-city/_game.js exactly (same board, tiers,
+  // cards, bot rules). Used ONLY when the server game cannot start (for
+  // example while the smile_city_games table is not switched on yet), so
+  // Start always works. On-device games earn no Smile Points — points are
+  // paid only for server games the server can verify.
+  var localMode = false;
+  var LOCAL_TIERS = {
+    modest: { salary: 40000, housing: 14000, utilities: 3500, multiplier: 1.0 },
+    comfortable: { salary: 65000, housing: 22000, utilities: 4500, multiplier: 1.4 },
+    higher: { salary: 95000, housing: 32000, utilities: 6000, multiplier: 1.9 }
+  };
+  var LOCAL_CARDS = [
+    { id: "groceries", category: "Groceries", amount: -4500 },
+    { id: "dining-out", category: "Eating Out", amount: -3800 },
+    { id: "bus-pass", category: "Transport", amount: -3000 },
+    { id: "electric-bill", category: "Utilities", amount: -6000 },
+    { id: "clinic-visit", category: "Health", amount: -2500 },
+    { id: "movie-night", category: "Entertainment", amount: -1800 },
+    { id: "new-shoes", category: "Shopping", amount: -4000 },
+    { id: "side-job", category: "Income \u2014 Other", amount: 8000 },
+    { id: "birthday-gift", category: "Income \u2014 Other", amount: 2000 },
+    { id: "flu-medicine", category: "Health", amount: -1200 },
+    { id: "book-sale", category: "Entertainment", amount: -800 },
+    { id: "school-supplies", category: "Shopping", amount: -2200 }
+  ];
+  function localNewGame(difficulty, tierId) {
+    return {
+      version: 1, difficulty: difficulty, tier: tierId, turnCount: 0,
+      turn: "you", status: "active", winner: null, endReason: null, pending: null,
+      players: {
+        you: { cash: 100000, pos: 0, props: [] },
+        bot: { cash: 100000, pos: 0, props: [] }
+      },
+      finance: { income: {}, expenses: {} }, log: []
+    };
+  }
+  function localAdd(map, category, cents) {
+    if (cents) map[category] = (map[category] || 0) + cents;
+  }
+  function localOwner(st, idx) {
+    if (st.players.you.props.indexOf(idx) >= 0) return "you";
+    if (st.players.bot.props.indexOf(idx) >= 0) return "bot";
+    return null;
+  }
+  function localBotWants(st, idx) {
+    var bot = st.players.bot, price = BOARD[idx].price, after = bot.cash - price;
+    if (after < 0) return false;
+    if (st.difficulty === "friendly") return price <= 18000 && after >= 30000;
+    if (st.difficulty === "smart") return price <= 24000 && after >= 20000;
+    if (bot.props.length >= 5) return after >= 0;
+    return after >= 15000;
+  }
+  function localPlayTurn(st, who) {
+    var events = [], tier = LOCAL_TIERS[st.tier];
+    var dice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    var player = st.players[who], from = player.pos, to = from + dice[0] + dice[1];
+    var passed = false;
+    if (to >= BOARD.length) { to -= BOARD.length; passed = true; }
+    player.pos = to;
+    events.push({ type: "roll", who: who, dice: dice, from: from, to: to });
+    st.turnCount += 1;
+    if (passed) {
+      player.cash += tier.salary; localAdd(st.finance.income, "Income \u2014 Salary", tier.salary);
+      player.cash -= tier.housing; localAdd(st.finance.expenses, "Rent & Housing", tier.housing);
+      player.cash -= tier.utilities; localAdd(st.finance.expenses, "Utilities", tier.utilities);
+      events.push({ type: "salary", who: who, salary: tier.salary, housing: tier.housing, utilities: tier.utilities });
+    }
+    var space = BOARD[to];
+    if (space.kind === "property") {
+      var owner = localOwner(st, to);
+      if (!owner) {
+        if (who === "you") {
+          st.pending = { space: to };
+          events.push({ type: "offer", who: who, space: to, price: space.price });
+        } else if (localBotWants(st, to)) {
+          player.cash -= space.price; player.props.push(to);
+          localAdd(st.finance.expenses, "Rent & Housing", space.price);
+          events.push({ type: "buy", who: who, space: to, price: space.price });
+        } else {
+          events.push({ type: "pass", who: who, space: to, price: space.price });
+        }
+      } else if (owner !== who) {
+        var rent = Math.round(space.price / 10);
+        player.cash -= rent; st.players[owner].cash += rent;
+        localAdd(st.finance.expenses, "Rent & Housing", rent);
+        localAdd(st.finance.income, "Income \u2014 Other", rent);
+        events.push({ type: "rent", who: who, to: owner, space: to, amount: rent });
+      } else {
+        events.push({ type: "own", who: who, space: to });
+      }
+    } else if (space.kind === "chance") {
+      var card = LOCAL_CARDS[Math.floor(Math.random() * LOCAL_CARDS.length)];
+      var amount = Math.round((card.amount * tier.multiplier) / 100) * 100;
+      if (amount >= 0) { player.cash += amount; localAdd(st.finance.income, card.category, amount); }
+      else { player.cash += amount; localAdd(st.finance.expenses, card.category, -amount); }
+      events.push({ type: "chance", who: who, card: card.id, category: card.category, amount: amount });
+    } else if (space.kind === "transport") {
+      player.cash -= space.fare; localAdd(st.finance.expenses, "Transport", space.fare);
+      events.push({ type: "fare", who: who, amount: space.fare });
+    } else if (space.kind === "payday") {
+      var pay = Math.round((4000 * tier.multiplier) / 100) * 100;
+      player.cash += pay; localAdd(st.finance.income, "Income \u2014 Other", pay);
+      events.push({ type: "payday", who: who, amount: pay });
+    } else if (space.kind === "rest") {
+      events.push({ type: "rest", who: who });
+    }
+    if (player.cash < 0) {
+      st.status = "finished"; st.winner = who === "you" ? "bot" : "you"; st.endReason = "bankrupt";
+      events.push({ type: "bankrupt", who: who });
+      return events;
+    }
+    if (player.props.length >= 6) {
+      st.status = "finished"; st.winner = who; st.endReason = "properties";
+      events.push({ type: "end", winner: who, reason: "properties" });
+      return events;
+    }
+    if (st.turnCount >= 30) {
+      var yw = st.players.you.cash + st.players.you.props.reduce(function (a, i) { return a + BOARD[i].price; }, 0);
+      var bw = st.players.bot.cash + st.players.bot.props.reduce(function (a, i) { return a + BOARD[i].price; }, 0);
+      st.status = "finished";
+      st.winner = yw > bw ? "you" : bw > yw ? "bot" : "draw";
+      st.endReason = "turns";
+      events.push({ type: "end", winner: st.winner, reason: "turns" });
+      return events;
+    }
+    return events;
+  }
+  function localBotTurn(st) {
+    if (st.status !== "active" || st.pending) return [];
+    return localPlayTurn(st, "bot");
+  }
+  function localMove(st) {
+    var events = localPlayTurn(st, "you");
+    st.turn = "bot";
+    if (st.status === "active" && !st.pending) {
+      events = events.concat(localBotTurn(st));
+      st.turn = "you";
+    }
+    return events;
+  }
+  function localDecide(st, decision) {
+    var idx = st.pending.space, space = BOARD[idx], events = [];
+    if (decision === "buy") {
+      var player = st.players.you;
+      if (player.cash < space.price) return null;
+      player.cash -= space.price; player.props.push(idx);
+      localAdd(st.finance.expenses, "Rent & Housing", space.price);
+      events.push({ type: "buy", who: "you", space: idx, price: space.price });
+      if (player.props.length >= 6) {
+        st.status = "finished"; st.winner = "you"; st.endReason = "properties";
+        events.push({ type: "end", winner: "you", reason: "properties" });
+      }
+    } else {
+      events.push({ type: "pass", who: "you", space: idx, price: space.price });
+    }
+    st.pending = null;
+    if (st.status === "active") {
+      events = events.concat(localBotTurn(st));
+      st.turn = "you";
+    }
+    return events;
+  }
+  // Exposed for automated tests of the fallback engine.
+  window.HLOSmileCityLocal = { newGame: localNewGame, move: localMove, decide: localDecide };
+
   // --- Playing ---------------------------------------------------------------------------
   function applyResult(result) {
     state = result.state;
@@ -659,6 +832,7 @@
   }
   function roll() {
     if (busy || !state || state.status !== "active" || state.pending) return;
+    if (localMode) { applyResult({ state: state, events: localMove(state) }); return; }
     busy = true;
     renderState();
     api("/api/smile-city/move", { game_id: gameId })
@@ -672,6 +846,11 @@
   }
   function decide(decision) {
     if (busy || !state || !state.pending) return;
+    if (localMode) {
+      var ev = localDecide(state, decision);
+      if (ev) applyResult({ state: state, events: ev });
+      return;
+    }
     busy = true;
     renderState();
     api("/api/smile-city/buy", { game_id: gameId, decision: decision })
@@ -683,6 +862,22 @@
       })
       .catch(function () { busy = false; renderState(); });
   }
+  function showGame() {
+    document.getElementById("sc-select").style.display = "none";
+    document.getElementById("sc-game").style.display = "block";
+    buildBoard();
+    renderState();
+    renderEvents([]);
+    window.scrollTo(0, 0);
+  }
+  function startLocalGame() {
+    localMode = true;
+    gameId = null;
+    state = localNewGame(diff, tier);
+    var msg = document.getElementById("sc-start-msg");
+    if (msg) msg.textContent = t("start.local");
+    showGame();
+  }
   function startGame() {
     if (busy) return;
     if (!signedIn()) { window.location.href = "signin.html?next=/smile-city/"; return; }
@@ -691,20 +886,20 @@
       .then(function (r) {
         busy = false;
         if (r.body && r.body.ok) {
+          localMode = false;
           gameId = r.body.gameId;
           state = r.body.state;
-          document.getElementById("sc-select").style.display = "none";
-          document.getElementById("sc-game").style.display = "block";
-          buildBoard();
-          renderState();
-          renderEvents([]);
-          updateInviteLink();
-          window.scrollTo(0, 0);
-        } else if (r.body && r.body.error) {
-          alert(r.body.error);
+          showGame();
+        } else if (r.status === 401) {
+          window.location.href = "signin.html?next=/smile-city/";
+        } else {
+          // Server game unavailable (e.g. its table is not switched on
+          // yet): play the full game on this device instead of failing
+          // silently. Points wait for the server game.
+          startLocalGame();
         }
       })
-      .catch(function () { busy = false; });
+      .catch(function () { busy = false; startLocalGame(); });
   }
 
   // --- Finishing + points -------------------------------------------------------------------
@@ -725,6 +920,7 @@
   function awardPoints() {
     var msg = document.getElementById("sc-points-msg");
     if (!msg) return;
+    if (localMode) { msg.textContent = t("game.points.local"); return; }
     if (!signedIn()) { msg.textContent = t("game.points.signin"); return; }
     api("/api/points/earn", { reason: "board_game", game: "smile-city", game_id: gameId, result: "finish" })
       .then(function (r) {
@@ -791,7 +987,6 @@
     renderGoals();
     pickOption("tier", tier);
     pickOption("diff", diff);
-    updateInviteLink();
     var params = new URLSearchParams(window.location.search || "");
     if (params.get("invite")) {
       var banner = document.getElementById("sc-invite-banner");
@@ -820,8 +1015,6 @@
     if (buyBtn) buyBtn.addEventListener("click", function () { decide("buy"); });
     var passBtn = document.getElementById("sc-pass");
     if (passBtn) passBtn.addEventListener("click", function () { decide("pass"); });
-    var copyBtn = document.getElementById("sc-copy");
-    if (copyBtn) copyBtn.addEventListener("click", copyInvite);
     var againBtn = document.getElementById("sc-again");
     if (againBtn) againBtn.addEventListener("click", function () { window.location.href = "smile-city.html"; });
   });
