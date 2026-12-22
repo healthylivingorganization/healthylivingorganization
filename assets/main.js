@@ -276,6 +276,13 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      // Guard against double submits while a send is in flight.
+      if (form.dataset.sending === "1") return;
+      var submitBtns = form.querySelectorAll('[type="submit"]');
+      function setSending(on) {
+        form.dataset.sending = on ? "1" : "";
+        submitBtns.forEach(function (b) { b.disabled = on; });
+      }
       var msg = form.querySelector(".form-msg") || form.parentElement.querySelector(".form-msg");
       // Register form: the two passwords must match before anything else.
       if (form.id === "register-form") {
@@ -313,6 +320,7 @@ document.addEventListener("DOMContentLoaded", function () {
         msg.textContent = "Sending…";
         msg.style.display = "block";
       }
+      setSending(true);
       fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -326,6 +334,7 @@ document.addEventListener("DOMContentLoaded", function () {
           });
         })
         .then(function (result) {
+          setSending(false);
           if (!result.body || result.body.ok !== true) {
             if (msg) {
               msg.textContent = (result.body && result.body.error) ||
@@ -358,6 +367,7 @@ document.addEventListener("DOMContentLoaded", function () {
           form.reset();
         })
         .catch(function () {
+          setSending(false);
           if (msg) {
             msg.textContent = "Sorry — something went wrong sending your message. Please try again or email us directly.";
             msg.style.display = "block";
@@ -393,7 +403,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (customAmount) {
     customAmount.addEventListener("input", function () {
       amountButtons.forEach(function (b) { b.classList.remove("selected"); });
-      amount = parseInt(customAmount.value, 10) || 0;
+      amount = parseFloat(customAmount.value) || 0;
       updateDonateSummary();
     });
   }
@@ -403,7 +413,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var designation = document.getElementById("designation");
     if (!summary) return;
     var where = designation ? designation.options[designation.selectedIndex].text : "HLO generally";
-    var amountText = amount > 0 ? "$" + amount : "an amount you choose";
+    var amountText = amount > 0 ? "$" + (Number.isInteger(amount) ? amount : amount.toFixed(2)) : "an amount you choose";
     summary.textContent =
       "You have chosen: " + amountText + " " + (frequency === "monthly" ? "every month" : "one time") +
       " for " + where + ".";
@@ -624,7 +634,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // The height guard below is the same protection for any other
     // element too tall to ever meet the threshold.
     var revealEls = document.querySelectorAll(
-      ".card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item"
+      ".card, .pillar, .post-card, .game-box, .give-box, .numbers-strip, .picker-card, .timeline-item, .share-card"
     );
     var toReveal = [];
     revealEls.forEach(function (el) {
@@ -799,7 +809,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // -- Spotlight glow: a soft light follows the mouse over cards.
   // (Pointer devices only; touch screens simply never trigger it.)
   if (window.matchMedia("(pointer: fine)").matches) {
-    document.querySelectorAll(".card, .pillar, .post-card, .game-box, .give-box, .featured").forEach(function (el) {
+    document.querySelectorAll(".card, .pillar, .post-card, .game-box, .give-box, .featured, .share-card, .picker-card, .timeline-item").forEach(function (el) {
       el.addEventListener("mousemove", function (event) {
         var rect = el.getBoundingClientRect();
         el.style.setProperty("--mx", (event.clientX - rect.left) + "px");

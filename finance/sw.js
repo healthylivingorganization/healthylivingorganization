@@ -10,7 +10,7 @@
 // previous version. (A stale v1 cache is why the Transactions page kept
 // showing the pre-fix Dashboard link after the link fix — the cache name
 // had not changed, so the old cached HTML was never purged.)
-var CACHE = "hlo-finance-v5";
+var CACHE = "hlo-finance-v9";
 var PRECACHE = [
   "/finance/",
   "/finance/add",
@@ -24,7 +24,7 @@ var PRECACHE = [
   "/assets/styles.css",
   "/assets/main.js",
   "/assets/finance.js",
-  "/assets/logo.webp",
+  "/assets/logo-small.webp",
 ];
 
 self.addEventListener("install", function (event) {
@@ -51,15 +51,12 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
 
-  // API calls: network first, fall back to cache only for reads that were
-  // cached before (writes never come through here as GET).
+  // API calls: network only. Responses are never put in the cache,
+  // so account/finance data cannot be served stale or leak via
+  // Cache Storage.
   if (url.pathname.indexOf("/api/") === 0) {
     event.respondWith(
-      fetch(event.request).then(function (res) {
-        return res;
-      }).catch(function () {
-        return caches.match(event.request);
-      })
+      fetch(event.request)
     );
     return;
   }

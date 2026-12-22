@@ -7,6 +7,19 @@
 // No payments here: the Donate button links to the Donate page.
 import { str, dbOrFail } from "../api/_lib.js";
 
+// _headers does not apply to Pages Functions; mirror the static baseline.
+// CSP stays report-only (inline copy-link script); no-store keeps approval
+// or status changes from being served stale.
+const HTML_SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=(self)",
+  "Content-Security-Policy-Report-Only":
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+};
+
 const SITE = "https://healthylivingorganization.pages.dev";
 const IMAGES = {
   birthday: { file: "fundraiser-birthday.jpg", alt: "Friends laughing around a birthday cake with candles" },
@@ -39,6 +52,10 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   messenger:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.4A10 10 0 1 0 12 2zm-1.1 5.2 3.3 4.4c.2.3.1.6-.2.7l-2.6.8.9 2.6c.1.4-.3.7-.6.5l-4-3.2c-.2-.2-.2-.5 0-.7l2.5-4.4c.2-.3.5-.3.7.3z"/></svg>',
+  linkedin:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z"/></svg>',
+  reddit:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M9 15.6c.9.8 5.1.8 6 0M12 6l1.2-3.2L17 3.6"/><circle cx="18.2" cy="3.8" r="1.1"/></g><circle cx="9.2" cy="12.4" r=".9" fill="currentColor"/><circle cx="14.8" cy="12.4" r=".9" fill="currentColor"/></svg>',
   email:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7.5 12 13l8.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1M14 10a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -58,7 +75,7 @@ function pageShell(headExtra, body) {
     '      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>\n' +
     '      <nav class="site-nav" aria-label="Main navigation">\n        <a href="/">Home</a>\n        <a href="/our-mission">Our Mission</a>\n        <a href="/projects">Explore Projects</a>\n        <a href="/blog">Blog</a>\n        <a href="/donate" class="donate-btn">Donate</a>\n        <a href="/games">Brain Games</a>\n        <a href="/register">Register</a>\n        <a href="/signin">Sign In</a>\n        <a href="/projects#propose" class="launch-btn">Launch Health Initiative</a>\n      </nav>\n    </div>\n  </header>\n\n' +
     body +
-    '\n  <footer class="site-footer">\n    <div class="footer-grid">\n      <div>\n        <h3>About HLO</h3>\n        <ul>\n          <li><a href="/our-mission">Our Mission</a></li>\n          <li><a href="/patents">Mobile Sauna&trade; Patents</a></li>\n          <li><a href="/leadership">Leadership &amp; Team</a></li>\n          <li><a href="/giving-guarantee">Giving Guarantee</a></li>\n          <li><a href="/nondiscrimination">Nondiscrimination</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Services &amp; Programs</h3>\n        <ul>\n          <li><a href="/services/alternative-health">Alternative Health Teachings</a></li>\n          <li><a href="/services/law-clinic">Pro-Bono Law Clinic</a></li>\n          <li><a href="/services/law-clinic#cnap">CNAP Citizenship Program</a></li>\n          <li><a href="/services/senior-care">Senior Long-Term Care</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Franchise &amp; Partners</h3>\n        <ul>\n          <li><a href="/franchise">Mobile Sauna Franchise</a></li>\n          <li><a href="/vendors">Vendor Support</a></li>\n          <li><a href="/corporate-wellness">Corporate Wellness</a></li>\n          <li><a href="/partners">Community Partnerships</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Contact</h3>\n        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>\n        <p>Phone: (781) 654-5522</p>\n        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>\n        <p><a href="/contact">Contact us</a> &middot; <a href="/sauna">Mobile Sauna Shop</a></p>\n      </div>\n    </div>\n    <div class="footer-bottom">\n      <p><a href="/blog">Blog</a> &middot; <a href="/press">Press</a> &middot; <a href="/volunteer">Volunteer</a> &middot; <a href="/fundraise">Fundraise</a> &middot; <a href="/donate">Donate</a> &middot; <a href="/register">Register</a> &middot; <a href="/signin">Sign In</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/legal">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>\n      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a 501(c)(3) nonprofit organization. All membership contributions are charitable and tax-deductible.</p>\n      <p>Smile for the best today is the good day!</p>\n    </div>\n  </footer>\n\n' +
+    '\n  <footer class="site-footer">\n    <div class="footer-grid">\n      <div>\n        <h3>About HLO</h3>\n        <ul>\n          <li><a href="/our-mission">Our Mission</a></li>\n          <li><a href="/patents">Mobile Sauna&trade; Patents</a></li>\n          <li><a href="/leadership">Leadership &amp; Team</a></li>\n          <li><a href="/giving-guarantee">Giving Guarantee</a></li>\n          <li><a href="/nondiscrimination">Nondiscrimination</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Services &amp; Programs</h3>\n        <ul>\n          <li><a href="/services/alternative-health">Alternative Health Teachings</a></li>\n          <li><a href="/services/law-clinic">Pro-Bono Law Clinic</a></li>\n          <li><a href="/services/law-clinic#cnap">CNAP Citizenship Program</a></li>\n          <li><a href="/services/senior-care">Senior Long-Term Care</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Franchise &amp; Partners</h3>\n        <ul>\n          <li><a href="/franchise">Mobile Sauna Franchise</a></li>\n          <li><a href="/vendors">Vendor Support</a></li>\n          <li><a href="/corporate-wellness">Corporate Wellness</a></li>\n          <li><a href="/partners">Community Partnerships</a></li>\n        </ul>\n      </div>\n      <div>\n        <h3>Contact</h3>\n        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>\n        <p>Phone: (781) 654-5522</p>\n        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>\n        <p><a href="/contact">Contact us</a> &middot; <a href="/sauna">Mobile Sauna Shop</a></p>\n      </div>\n    </div>\n    <div class="footer-bottom">\n      <p><a href="/blog">Blog</a> &middot; <a href="/press">Press</a> &middot; <a href="/volunteer">Volunteer</a> &middot; <a href="/fundraise">Fundraise</a> &middot; <a href="/donate">Donate</a> &middot; <a href="/register">Register</a> &middot; <a href="/signin">Sign In</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/legal">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>\n      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a Massachusetts nonprofit corporation. Contributions receive a written receipt; please check with your tax adviser about deductibility.</p>\n      <p>Smile for the best today is the good day!</p>\n    </div>\n  </footer>\n\n' +
     '  <script src="/assets/main.js"></script>\n</body>\n</html>\n'
   );
 }
@@ -90,7 +107,7 @@ export async function onRequestGet(context) {
       "      </div>\n    </section>\n  </main>\n";
     return new Response(pageShell(head, body), {
       status: 404,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
+      headers: { ...HTML_SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" },
     });
   }
 
@@ -150,16 +167,19 @@ export async function onRequestGet(context) {
   // account; HLO never posts as anyone. Messenger has no working web-only
   // share link without a Facebook App ID (which HLO does not have), so it
   // uses the mobile deep link — the note below the buttons says so.
+  const tile = (inner, label) =>
+    '<span class="share-tile-icon">' + inner + '</span><span class="share-tile-label">' + label + "</span>";
   const shareRow =
-    '          <div class="share-btns">\n' +
-    '            <button class="share-btn" type="button" data-share data-share-title="' + esc(row.title + " — Healthy Living Organization") + '" data-share-text="' + esc(shareText) + '" data-share-url="' + pageUrl + '">' + ICONS.share + "<span>Share</span></button>\n" +
-    '            <a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=' + encUrl + '" target="_blank" rel="noopener">' + ICONS.facebook + "<span>Facebook</span></a>\n" +
-    '            <a class="share-btn" href="https://twitter.com/intent/tweet?url=' + encUrl + "&text=" + encText + '" target="_blank" rel="noopener">' + ICONS.x + "<span>X</span></a>\n" +
-    '            <a class="share-btn" href="https://api.whatsapp.com/send?text=' + encText + "%20" + encUrl + '" target="_blank" rel="noopener">' + ICONS.whatsapp + "<span>WhatsApp</span></a>\n" +
-    '            <a class="share-btn" href="https://t.me/share/url?url=' + encUrl + "&text=" + encText + '" target="_blank" rel="noopener">' + ICONS.telegram + "<span>Telegram</span></a>\n" +
-    '            <a class="share-btn" href="fb-messenger://share/?link=' + encUrl + '">' + ICONS.messenger + "<span>Messenger</span></a>\n" +
-    '            <a class="share-btn" href="mailto:?subject=' + encSubject + "&body=" + encText + "%20" + encUrl + '">' + ICONS.email + "<span>Email</span></a>\n" +
-    '            <button class="share-btn" type="button" data-copy-link>' + ICONS.link + "<span>Copy link</span></button>\n" +
+    '          <div class="share-tiles">\n' +
+    '            <button class="share-tile" type="button" data-copy-link aria-label="Copy link to this fundraiser">' + tile(ICONS.link, "Copy link") + "</button>\n" +
+    '            <a class="share-tile" href="https://www.facebook.com/sharer/sharer.php?u=' + encUrl + '" target="_blank" rel="noopener" aria-label="Share on Facebook">' + tile(ICONS.facebook, "Facebook") + "</a>\n" +
+    '            <a class="share-tile" href="https://twitter.com/intent/tweet?url=' + encUrl + "&text=" + encText + '" target="_blank" rel="noopener" aria-label="Share on X">' + tile(ICONS.x, "X") + "</a>\n" +
+    '            <a class="share-tile" href="https://api.whatsapp.com/send?text=' + encText + "%20" + encUrl + '" target="_blank" rel="noopener" aria-label="Share on WhatsApp">' + tile(ICONS.whatsapp, "WhatsApp") + "</a>\n" +
+    '            <a class="share-tile" href="mailto:?subject=' + encSubject + "&body=" + encText + "%20" + encUrl + '" aria-label="Share by email">' + tile(ICONS.email, "Email") + "</a>\n" +
+    '            <a class="share-tile" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encUrl + '" target="_blank" rel="noopener" aria-label="Share on LinkedIn">' + tile(ICONS.linkedin, "LinkedIn") + "</a>\n" +
+    '            <a class="share-tile" href="https://t.me/share/url?url=' + encUrl + "&text=" + encText + '" target="_blank" rel="noopener" aria-label="Share on Telegram">' + tile(ICONS.telegram, "Telegram") + "</a>\n" +
+    '            <a class="share-tile" href="fb-messenger://share/?link=' + encUrl + '" aria-label="Share on Messenger">' + tile(ICONS.messenger, "Messenger") + "</a>\n" +
+    '            <a class="share-tile" href="https://www.reddit.com/submit?url=' + encUrl + "&title=" + encText + '" target="_blank" rel="noopener" aria-label="Share on Reddit">' + tile(ICONS.reddit, "Reddit") + "</a>\n" +
     "          </div>\n";
 
   const body =
@@ -179,16 +199,24 @@ export async function onRequestGet(context) {
     '            <button class="btn green" type="button" data-share data-share-title="' + esc(row.title + " — Healthy Living Organization") + '" data-share-text="' + esc(shareText) + '" data-share-url="' + pageUrl + '">Share this fundraiser</button>\n          </div>\n' +
     "          <p class=\"small\">Gifts go to HLO through our <a href=\"/donate\">Donate page</a>. To count your gift toward this fundraiser, email us at <a href=\"mailto:healthylivingorganization@outlook.com\">healthylivingorganization@outlook.com</a> with the fundraiser name — we record it by hand.</p>\n" +
     "        </div>\n" +
-    '        <div class="give-box">\n          <h2>Share this fundraiser</h2>\n' +
-    "          <p>Tap a button to share this campaign on your own account — the link, the title and the picture travel with it. Sharing works for everyone, signed in or not.</p>\n" +
+    '        <div class="share-card">\n' +
+    '          <h2 class="share-card-title">Spread the word</h2>\n' +
+    '          <p class="share-card-sub">Share this fundraiser on your own account — the link, the title and the picture travel with it. Sharing works for everyone, signed in or not.</p>\n' +
+    '          <div class="share-pills">\n' +
+    '            <button class="share-pill share-pill-terra" type="button" data-share data-share-title="' + esc(row.title + " — Healthy Living Organization") + '" data-share-text="' + esc(shareText) + '" data-share-url="' + pageUrl + '"><span>Share this fundraiser</span></button>\n' +
+    '            <a class="share-pill share-pill-teal" href="/press">Press Kit</a>\n' +
+    '            <a class="share-pill share-pill-dark" href="/loyal-circle">Monthly Note Sign-up</a>\n' +
+    "          </div>\n" +
+    '          <div class="share-divider" aria-hidden="true"></div>\n' +
+    '          <p class="share-tiles-label">Share this fundraiser</p>\n' +
     shareRow +
-    "          <p class=\"small\">Messenger sharing works on phones with the Messenger app installed; on a computer, use Share above — your own share sheet.</p>\n" +
+    '          <p class="share-card-note">Messenger sharing works on phones with the Messenger app installed; on a computer, use Share this fundraiser above — your own share sheet.</p>\n' +
     "        </div>\n" +
     '        <div class="give-box">\n          <h2>The story</h2>\n' +
     storyHtml +
     "\n        </div>\n" +
     '        <div class="give-box">\n          <h2>Two kinds of money — never mixed</h2>\n' +
-    "          <p><strong>Gifts to HLO</strong> go directly to Healthy Living Organization, Inc. through the <a href=\"/donate\">Donate page</a>. They are tax-deductible to the extent allowed by law, because HLO is a 501(c)(3). HLO issues the receipt. The host never touches this money.</p>\n" +
+    "          <p><strong>Gifts to HLO</strong> go directly to Healthy Living Organization, Inc. through the <a href=\"/donate\">Donate page</a>. HLO issues a written receipt; donors should check with their tax adviser about deductibility. The host never touches this money.</p>\n" +
     "          <p><strong>Money for the party itself</strong> — food, venue, cake — is the host's money, not HLO's. Guests who chip in for the party pay the host directly. That money is <strong>NOT tax-deductible, NOT a donation to HLO, never routed through HLO's accounts, and never handled by HLO</strong>.</p>\n" +
     "        </div>\n" +
     '        <p><a href="/fundraise">&larr; All fundraisers</a> &middot; <a href="/fundraise#start-fundraiser">Start your own</a></p>\n' +
@@ -199,10 +227,11 @@ export async function onRequestGet(context) {
     "    (function () {\n" +
     "      var pageUrl = location.href.split('#')[0];\n" +
     "      function showFeedback(btn, doneText) {\n" +
-    "        var original = btn.getAttribute('data-original') || btn.textContent;\n" +
+    "        var label = btn.querySelector('.share-tile-label, span') || btn;\n" +
+    "        var original = btn.getAttribute('data-original') || label.textContent;\n" +
     "        btn.setAttribute('data-original', original);\n" +
-    "        btn.textContent = doneText;\n" +
-    "        setTimeout(function () { btn.textContent = original; }, 2500);\n" +
+    "        label.textContent = doneText;\n" +
+    "        setTimeout(function () { label.textContent = original; }, 2500);\n" +
     "      }\n" +
     "      function copyText(text, btn) {\n" +
     "        function done() { if (btn) showFeedback(btn, 'Copied \\u2713'); }\n" +
@@ -241,6 +270,6 @@ export async function onRequestGet(context) {
 
   return new Response(pageShell(head, body), {
     status: 200,
-    headers: { "Content-Type": "text/html; charset=utf-8" },
+    headers: { ...HTML_SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" },
   });
 }

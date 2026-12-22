@@ -1,7 +1,7 @@
 // GET /api/finance/export?format=csv|json — download ALL of the signed-in
 // user's Finance Tracker data: every transaction plus every category.
 // CSV has a header row. No other user's data is ever included.
-import { fail, dbOrFail } from "../_lib.js";
+import { fail, dbOrFail, API_SECURITY_HEADERS } from "../_lib.js";
 import { requireFinanceUser, categoryRow, transactionRow, txnFilters } from "./_lib.js";
 
 const SELECT =
@@ -43,6 +43,7 @@ export async function onRequestGet(context) {
   if (format === "json") {
     return new Response(JSON.stringify({ exported_at: new Date().toISOString(), categories, transactions }, null, 2), {
       headers: {
+        ...API_SECURITY_HEADERS,
         "Content-Type": "application/json",
         "Content-Disposition": 'attachment; filename="hlo-finance-export.json"',
       },
@@ -75,6 +76,7 @@ export async function onRequestGet(context) {
   }
   return new Response(lines.join("\r\n") + "\r\n", {
     headers: {
+      ...API_SECURITY_HEADERS,
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="hlo-finance-export.csv"',
     },
