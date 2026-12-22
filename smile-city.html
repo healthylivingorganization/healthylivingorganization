@@ -117,6 +117,123 @@
       display: none; margin-top: 20px; padding: 16px;
       background: #e8f5ee; border: 2px solid #2e7d5b; border-radius: 10px;
     }
+
+    /* --- One-screen stage: map left, panel right (desktop) --- */
+    body.sc-playing .hero { display: none; }
+    #sc-game { padding: 14px 0 8px; }
+    .sc-wrap { max-width: 1280px; }
+    .sc-stage {
+      display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px;
+      align-items: start; text-align: left;
+    }
+    .sc-map {
+      position: relative; margin: 0 auto; width: min(100%, calc(100vh - 150px), 720px);
+      min-width: 320px;
+    }
+    .sc-board {
+      position: relative; display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 5px; max-width: none; margin: 0; padding: 10px; border-radius: 22px;
+      background:
+        radial-gradient(120% 90% at 15% 0%, rgba(255,214,150,.55), transparent 55%),
+        radial-gradient(110% 100% at 90% 100%, rgba(64,145,180,.5), transparent 55%),
+        linear-gradient(150deg, #173f35 0%, #1d5c46 38%, #2e7d5b 62%, #14524a 100%);
+      box-shadow: 0 18px 44px rgba(15,77,56,.35), inset 0 0 0 2px rgba(255,255,255,.14),
+        inset 0 0 60px rgba(0,0,0,.35);
+      transition: filter 1.2s ease;
+    }
+    .sc-board.sc-night { filter: brightness(.72) saturate(.85) hue-rotate(-12deg); }
+    .sc-board.sc-dusk { filter: brightness(.9) sepia(.28) hue-rotate(-8deg); }
+    .sc-cell {
+      position: relative; z-index: 2; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.5);
+      border-radius: 10px; padding: 4px 3px; font-size: .66rem; line-height: 1.12;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden; color: #17301f;
+      box-shadow: 0 3px 8px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.65);
+      transition: box-shadow .35s ease, transform .35s ease;
+    }
+    .sc-cell-icon { font-size: .95rem; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .sc-cell-name { font-weight: 700; }
+    .sc-cell-price { color: #0f4d38; font-weight: 700; }
+    .sc-cell-owner { font-size: .8rem; line-height: 1; min-height: .8rem; }
+    .sc-cell.sc-trail { box-shadow: 0 0 0 2px #ffd166, 0 0 18px 4px rgba(255,209,102,.85); transform: scale(1.05); z-index: 3; }
+    .sc-cell.sc-landed { box-shadow: 0 0 0 3px #fff, 0 0 26px 8px rgba(255,180,84,.95); transform: scale(1.09); z-index: 4; }
+    .sc-start { background: linear-gradient(145deg,#0f4d38,#1e8449); color: #fff; }
+    .sc-start .sc-cell-price { color: #fff; }
+    .sc-chance { background: linear-gradient(145deg,#ffe3a3,#f5b041); }
+    .sc-transport { background: linear-gradient(145deg,#aed6f1,#5dade2); }
+    .sc-payday { background: linear-gradient(145deg,#f9e79f,#f4d03f); }
+    .sc-rest { background: linear-gradient(145deg,#d5dbdb,#aeb6bf); }
+    .sc-property { background: linear-gradient(145deg,#eafaf1,#a9dfbf); }
+    .sc-side-1 { background: linear-gradient(145deg,#fdebd0,#f5cba7); }
+    .sc-side-2 { background: linear-gradient(145deg,#e8daef,#c39bd3); }
+    .sc-side-3 { background: linear-gradient(145deg,#d6eaf8,#85c1e9); }
+    .sc-property.sc-side-0 { background: linear-gradient(145deg,#eafaf1,#82e0aa); }
+    .sc-center {
+      grid-row: 2 / 6; grid-column: 2 / 6; position: relative; z-index: 1;
+      border-radius: 16px; overflow: hidden; padding: 0; display: block;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), inset 0 0 40px rgba(0,0,0,.3);
+    }
+    .sc-center svg { display: block; width: 100%; height: 100%; }
+    .sc-token {
+      position: absolute; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .95rem; color: #fff; pointer-events: none;
+      border: 3px solid #fff; transition: left .42s ease, top .42s ease;
+      animation: sc-bob 2.2s ease-in-out infinite;
+    }
+    .sc-token-you { background: radial-gradient(circle at 32% 28%, #58d68d, #1e8449 70%); box-shadow: 0 5px 14px rgba(0,0,0,.4), 0 0 16px rgba(46,204,113,.8); }
+    .sc-token-bot { background: radial-gradient(circle at 32% 28%, #f1948a, #b03a2e 70%); box-shadow: 0 5px 14px rgba(0,0,0,.4), 0 0 16px rgba(231,76,60,.8); animation-delay: 1.1s; }
+    @keyframes sc-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .sc-chip {
+      display: inline-flex; width: 22px; height: 22px; border-radius: 50%; color: #fff;
+      align-items: center; justify-content: center; font-size: .8rem; font-weight: 800;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); vertical-align: -5px;
+    }
+    .sc-chip-you { background: #1e8449; } .sc-chip-bot { background: #b03a2e; }
+    /* Panel */
+    .sc-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .sc-clock {
+      display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+      background: linear-gradient(120deg,#173f35,#2e7d5b); color: #fff;
+      border-radius: 14px; padding: 10px 16px; font-weight: 800; font-size: 1.05rem;
+      box-shadow: 0 8px 22px rgba(15,77,56,.35);
+    }
+    .sc-clock-icon { font-size: 1.25rem; }
+    .sc-clock-note { font-weight: 600; font-size: .88rem; color: #ffe3a3; }
+    .sc-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+    .sc-score-card { padding: 10px 14px; border-radius: 14px; }
+    .sc-score-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .sc-score-card p { margin: 2px 0; font-size: .92rem; }
+    .sc-dice-row { display: flex; gap: 18px; align-items: center; }
+    .sc-dice { display: flex; gap: 14px; perspective: 520px; padding: 8px 2px; }
+    .sc-die {
+      position: relative; width: 58px; height: 58px; transform-style: preserve-3d;
+      transition: transform 1.05s cubic-bezier(.16,.84,.3,1.12);
+    }
+    .sc-die-face {
+      position: absolute; inset: 0; border-radius: 12px;
+      background: linear-gradient(145deg,#ffffff,#e8f0ea);
+      border: 1px solid #b9c8bf; box-shadow: inset 0 0 12px rgba(46,125,91,.18);
+      display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+      padding: 8px; backface-visibility: hidden;
+    }
+    .sc-pip { width: 10px; height: 10px; border-radius: 50%; margin: auto; background: transparent; }
+    .sc-pip.on { background: radial-gradient(circle at 35% 30%, #2e7d5b, #0f4d38); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+    .sc-dice-side h3 { margin: 0; }
+    .sc-dice-side p { margin: 2px 0; }
+    .sc-roll-result { font-weight: 700; color: #0f4d38; min-height: 1.3em; }
+    .sc-roll-btn { align-self: flex-start; font-size: 1.05rem; padding: 13px 30px; }
+    .sc-log-title { margin: 2px 0 0; }
+    .sc-log { max-height: min(240px, 26vh); margin: 0; }
+    .sc-finish { margin-top: 0; }
+    @media (max-width: 980px) {
+      .sc-stage { grid-template-columns: 1fr; }
+      .sc-map { width: min(100%, 560px); }
+      .sc-log { max-height: 220px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sc-token, .sc-die, .sc-cell, .sc-board { transition: none; animation: none; }
+    }
   </style>
   <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
@@ -214,17 +331,14 @@
           <button class="sc-opt" type="button" data-diff="expert"><span data-i18n="diff.expert.name">Expert</span><small data-i18n="diff.expert.desc">Hard. The computer buys almost everything it can afford.</small></button>
         </div>
 
-        <div class="sc-note">
-          <h3 data-i18n="invite.title">Invite a friend</h3>
-          <p data-i18n="invite.text">Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)</p>
-        </div>
-
         <!-- Sitewide share block: rendered by assets/share.js (single source
              of truth for share design — do not hand-write share buttons). -->
         <div data-hlo-share
              data-share-url="https://healthylivingorganization.pages.dev/smile-city"
              data-share-title="Smile City — a board game about money — Healthy Living Organization (HLO)"
-             data-share-label="Share this game"></div>
+             data-share-variant="compact"
+             data-share-heading="Share the game with friends and family"
+             data-share-label="Share the game with friends and family"></div>
 
         <div class="sc-note">
           <h3 data-i18n="parents.title">A note for parents</h3>
@@ -237,27 +351,47 @@
     </section>
 
     <section class="block" id="sc-game" style="display: none;">
-      <div class="wrap">
-        <div class="sc-score">
-          <div class="sc-score-card">
-            <h3 data-i18n="game.you">You</h3>
-            <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-you">—</strong></p>
-            <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-you">—</strong></p>
-            <p><span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-you">—</strong></p>
+      <div class="wrap sc-wrap">
+        <div class="sc-stage">
+          <div class="sc-map" id="sc-map">
+            <div class="sc-board" id="sc-board">
+              <div class="sc-center" id="sc-center" aria-hidden="true"></div>
+            </div>
+            <div class="sc-token sc-token-you" id="sc-token-you" title="You">Y</div>
+            <div class="sc-token sc-token-bot" id="sc-token-bot" title="Computer">C</div>
           </div>
-          <div class="sc-score-card">
-            <h3 data-i18n="game.bot">Computer</h3>
-            <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-bot">—</strong></p>
-            <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-bot">—</strong></p>
-            <p><span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-bot">—</strong></p>
-          </div>
-        </div>
 
-        <div class="sc-board" id="sc-board">
-          <div class="sc-center">
-            <h3 id="sc-turn" data-i18n="game.yourTurn">Your turn</h3>
-            <p id="sc-turns" role="status"></p>
-            <button class="btn green" type="button" id="sc-roll" data-i18n="game.roll">Roll the dice</button>
+          <aside class="sc-panel">
+            <div class="sc-clock" role="status">
+              <span class="sc-clock-icon" id="sc-clock-icon" aria-hidden="true">&#9728;</span>
+              <span id="sc-clock-text">Day 1 &middot; 8:00 AM</span>
+              <span class="sc-clock-note" id="sc-clock-note"></span>
+            </div>
+            <div class="sc-score">
+              <div class="sc-score-card">
+                <h3><span class="sc-chip sc-chip-you">Y</span> <span data-i18n="game.you">You</span></h3>
+                <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-you">—</strong></p>
+                <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-you">—</strong> &middot; <span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-you">—</strong></p>
+              </div>
+              <div class="sc-score-card">
+                <h3><span class="sc-chip sc-chip-bot">C</span> <span data-i18n="game.bot">Computer</span></h3>
+                <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-bot">—</strong></p>
+                <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-bot">—</strong> &middot; <span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-bot">—</strong></p>
+              </div>
+            </div>
+
+            <div class="sc-dice-row">
+              <div class="sc-dice" id="sc-dice" aria-hidden="true">
+                <div class="sc-die" id="sc-die-1"></div>
+                <div class="sc-die" id="sc-die-2"></div>
+              </div>
+              <div class="sc-dice-side">
+                <h3 id="sc-turn" data-i18n="game.yourTurn">Your turn</h3>
+                <p id="sc-turns" role="status"></p>
+                <p class="sc-roll-result" id="sc-roll-result" role="status"></p>
+              </div>
+            </div>
+            <button class="btn green sc-roll-btn" type="button" id="sc-roll" data-i18n="game.roll">Roll the dice</button>
             <div class="sc-offer" id="sc-offer">
               <p id="sc-offer-text" role="status"></p>
               <p>
@@ -265,14 +399,17 @@
                 <button class="btn ghost" type="button" id="sc-pass" data-i18n="game.pass">Pass</button>
               </p>
             </div>
-          </div>
-        </div>
 
-        <div class="sc-finish" id="sc-finish">
-          <h2 id="sc-finish-title"></h2>
-          <p id="sc-finish-reason"></p>
-          <p id="sc-points-msg" role="status"></p>
-          <p><button class="btn green" type="button" id="sc-again" data-i18n="game.new">Play again</button></p>
+            <div class="sc-finish" id="sc-finish">
+              <h2 id="sc-finish-title"></h2>
+              <p id="sc-finish-reason"></p>
+              <p id="sc-points-msg" role="status"></p>
+              <p><button class="btn green" type="button" id="sc-again" data-i18n="game.new">Play again</button></p>
+            </div>
+
+            <h3 class="sc-log-title" data-i18n="game.logTitle">What happened</h3>
+            <ol class="sc-log" id="sc-log"></ol>
+          </aside>
         </div>
 
         <h2 data-i18n="fin.title">Your money in this game — by category</h2>
@@ -296,8 +433,6 @@
         </ul>
         <p><a href="finance/" data-i18n="fin.tracker">Track your real money the same way — free Finance Tracker</a></p>
 
-        <h2>What happened</h2>
-        <ol class="sc-log" id="sc-log"></ol>
       </div>
     </section>
   </main>

@@ -18,7 +18,11 @@
  * once — no per-page markup to drift out of sync.
  *
  * Optional attributes: data-share-sub (subtitle text),
- * data-share-base (path prefix for pill links, e.g. "../" from /blog/).
+ * data-share-base (path prefix for pill links, e.g. "../" from /blog/),
+ * data-share-variant="compact" + data-share-heading="..." renders ONLY
+ * that heading and the tiles (no "Spread the word" title, subtitle, or
+ * pills) — for pages like the Smile City game where the full block is
+ * unnecessary. Tiles/buttons stay canonical either way.
  * Pages with hand-written share markup (home, blog posts, fundraiser)
  * are checked against this design by
  * hidden_files/check-share-consistency.py.
@@ -50,20 +54,24 @@
     var sub = el.getAttribute("data-share-sub") ||
       "Inspire others on their wellness journey. Share our guides and community initiatives.";
     var base = el.getAttribute("data-share-base") || "";
+    var compact = el.getAttribute("data-share-variant") === "compact";
+    var heading = el.getAttribute("data-share-heading") || label;
     var u = encodeURIComponent(url);
     var t = encodeURIComponent(title);
 
     el.innerHTML =
-      '<div class="share-card">' +
-      '<h2 class="share-card-title">Spread the word</h2>' +
-      '<p class="share-card-sub">' + sub + '</p>' +
-      '<div class="share-pills">' +
-      '<a class="share-pill share-pill-terra" href="' + base + '#spread-the-word">Share our Mission</a>' +
-      '<a class="share-pill share-pill-teal" href="' + base + 'press">Press Kit</a>' +
-      '<a class="share-pill share-pill-dark" href="' + base + 'loyal-circle">Monthly Note Sign-up</a>' +
-      '</div>' +
-      '<div class="share-divider" aria-hidden="true"></div>' +
-      '<p class="share-tiles-label">' + label + '</p>' +
+      '<div class="share-card' + (compact ? ' share-card-compact' : '') + '">' +
+      (compact
+        ? '<h2 class="share-card-title">' + heading + '</h2>'
+        : '<h2 class="share-card-title">Spread the word</h2>' +
+          '<p class="share-card-sub">' + sub + '</p>' +
+          '<div class="share-pills">' +
+          '<a class="share-pill share-pill-terra" href="' + base + '#spread-the-word">Share our Mission</a>' +
+          '<a class="share-pill share-pill-teal" href="' + base + 'press">Press Kit</a>' +
+          '<a class="share-pill share-pill-dark" href="' + base + 'loyal-circle">Monthly Note Sign-up</a>' +
+          '</div>' +
+          '<div class="share-divider" aria-hidden="true"></div>' +
+          '<p class="share-tiles-label">' + label + '</p>') +
       '<div class="share-tiles">' +
       '<button class="share-tile" type="button" data-hlo-copy aria-label="Copy link to this page">' +
       '<span class="share-tile-icon">' + ICONS.copy + '</span>' +

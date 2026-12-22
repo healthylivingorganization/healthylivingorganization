@@ -231,7 +231,17 @@
       "log.bankrupt": "{who} ran out of play money.",
       "log.end": "Game over.",
       "who.you": "You",
-      "who.bot": "Computer"
+      "who.bot": "Computer",
+      "game.logTitle": "What happened",
+      "clock.day": "Day {n}",
+      "clock.roll": "{who} rolled {sum} — {sum} hours pass.",
+      "clock.morning": "Morning — the neighbourhood wakes up and the market opens.",
+      "clock.midday": "Midday — errands, work, and lunch in the sun.",
+      "clock.evening": "Evening — dinner time; lights come on in the windows.",
+      "clock.night": "Night — the city sleeps; a new day is coming.",
+      "clock.newDay": "A new day begins in Smile City.",
+      "clock.weekend": "Weekend — the farmers market is busy today.",
+      "clock.rentDay": "Rent day on the calendar — a good moment to check what is left after housing."
     },
     es: {
       "page.title": "Smile City — un juego de mesa sobre el dinero",
@@ -394,7 +404,17 @@
       "log.bankrupt": "{who} se quedó sin dinero de juguete.",
       "log.end": "Fin del juego.",
       "who.you": "Tú",
-      "who.bot": "Computadora"
+      "who.bot": "Computadora",
+      "game.logTitle": "Lo que pasó",
+      "clock.day": "Día {n}",
+      "clock.roll": "{who} sacó {sum} — pasan {sum} horas.",
+      "clock.morning": "Mañana — el vecindario despierta y el mercado abre.",
+      "clock.midday": "Mediodía — diligencias, trabajo y almuerzo al sol.",
+      "clock.evening": "Tarde-noche — hora de cenar; se encienden las luces de las ventanas.",
+      "clock.night": "Noche — la ciudad duerme; viene un día nuevo.",
+      "clock.newDay": "Empieza un día nuevo en Smile City.",
+      "clock.weekend": "Fin de semana — hoy el mercado de agricultores está lleno.",
+      "clock.rentDay": "Día de alquiler en el calendario — buen momento para revisar lo que queda después de la vivienda."
     }
   };
 
@@ -508,23 +528,201 @@
     if (idx <= 15) return { r: 6, c: 16 - idx };
     return { r: 20 - idx, c: 1 };
   }
+  var CELL_ICONS = {
+    "home-base": "⌂", "maple-house": "⌂", "corner-market": "▦", "bus-stop": "▤",
+    "school-garden": "❀", "park-cafe": "☕", "bike-shop": "⚙", "rainy-day": "☂",
+    "library-corner": "▥", "bakery": "✿", "farmers-market": "❧", "repair-stand": "⚒",
+    "neighborhood-hall": "★", "chance": "?", "side-job": "$"
+  };
+  // Surreal centre landscape, pure inline SVG (no image files): layered
+  // hills, a winding river, tiny houses, and a sun/moon that travels
+  // with the in-game clock. Gradients + glow give the painted look.
+  var CENTER_SVG =
+    '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Smile City landscape">' +
+    '<defs>' +
+    '<linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#8ec9e8"/><stop offset=".55" stop-color="#cdeac0"/>' +
+    '<stop offset="1" stop-color="#fdf0c0"/></linearGradient>' +
+    '<linearGradient id="sc-hill1" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#57a773"/><stop offset="1" stop-color="#2e7d5b"/></linearGradient>' +
+    '<linearGradient id="sc-hill2" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#40916c"/><stop offset="1" stop-color="#1b4332"/></linearGradient>' +
+    '<radialGradient id="sc-sunglow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/>' +
+    '<stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<rect width="400" height="400" fill="url(#sc-sky)"/>' +
+    '<g id="sc-stars" fill="#ffffff" opacity="0">' +
+    '<circle cx="40" cy="40" r="2"/><circle cx="120" cy="24" r="1.6"/><circle cx="210" cy="52" r="2"/>' +
+    '<circle cx="300" cy="30" r="1.6"/><circle cx="362" cy="66" r="2"/><circle cx="76" cy="92" r="1.4"/>' +
+    '<circle cx="330" cy="110" r="1.4"/></g>' +
+    '<circle id="sc-sunhalo" cx="90" cy="90" r="64" fill="url(#sc-sunglow)"/>' +
+    '<circle id="sc-sun" cx="90" cy="90" r="26" fill="#ffd166" stroke="#f4a259" stroke-width="3"/>' +
+    '<path d="M0 210 Q 90 130 190 190 T 400 170 V400 H0 Z" fill="url(#sc-hill1)" opacity=".85"/>' +
+    '<path d="M0 280 Q 110 200 220 260 T 400 250 V400 H0 Z" fill="url(#sc-hill2)"/>' +
+    '<path d="M185 400 C 170 330, 235 300, 215 245 C 200 205, 150 200, 165 160" fill="none" ' +
+    'stroke="#7fd4e8" stroke-width="17" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M185 400 C 170 330, 235 300, 215 245 C 200 205, 150 200, 165 160" fill="none" ' +
+    'stroke="#e8fbff" stroke-width="5" stroke-linecap="round" opacity=".9"/>' +
+    '<g stroke="#ffe9a8" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none" opacity=".95">' +
+    '<path d="M28 372 H372 V28 H28 Z"/></g>' +
+    '<g><rect x="58" y="286" width="34" height="26" rx="3" fill="#fff7e6"/>' +
+    '<path d="M52 288 L75 268 L98 288 Z" fill="#c25436"/><rect x="70" y="296" width="10" height="16" fill="#7c4a21"/></g>' +
+    '<g><rect x="292" y="300" width="38" height="28" rx="3" fill="#eafaf1"/>' +
+    '<path d="M286 302 L311 280 L336 302 Z" fill="#128277"/><rect x="306" y="310" width="10" height="18" fill="#5b3a1a"/></g>' +
+    '<g><rect x="238" y="150" width="28" height="22" rx="3" fill="#fdf2e0"/>' +
+    '<path d="M233 152 L252 135 L271 152 Z" fill="#b45309"/></g>' +
+    '<g fill="#1b4332"><circle cx="120" cy="330" r="17"/><circle cx="140" cy="318" r="13"/>' +
+    '<circle cx="330" cy="205" r="15"/><circle cx="66" cy="205" r="13"/><circle cx="300" cy="120" r="11"/></g>' +
+    '<g stroke="#5b3a1a" stroke-width="5"><path d="M128 342 V362"/><path d="M330 216 V234"/><path d="M66 214 V230"/></g>' +
+    '<text x="200" y="382" text-anchor="middle" font-family="Georgia, serif" font-size="25" ' +
+    'font-weight="700" fill="#ffffff" stroke="rgba(15,77,56,.55)" stroke-width="4" paint-order="stroke">Smile City</text>' +
+    '</svg>';
   function buildBoard() {
     var board = document.getElementById("sc-board");
-    if (!board || board.children.length) return;
+    if (!board || board.dataset.built) return;
+    board.dataset.built = "1";
+    var center = document.getElementById("sc-center");
+    if (center) center.innerHTML = CENTER_SVG;
     BOARD.forEach(function (space, idx) {
       var pos = cellPos(idx);
+      var side = idx <= 5 ? 0 : idx <= 9 ? 1 : idx <= 15 ? 2 : 3;
       var cell = document.createElement("div");
-      cell.className = "sc-cell sc-" + space.kind;
+      cell.className = "sc-cell sc-" + space.kind + " sc-side-" + side;
       cell.id = "sc-cell-" + idx;
       cell.style.gridRow = pos.r;
       cell.style.gridColumn = pos.c;
-      var html = '<span class="sc-cell-name">' + spaceName(idx) + "</span>";
+      var html = '<span class="sc-cell-icon" aria-hidden="true">' + (CELL_ICONS[space.id] || "★") + "</span>";
+      html += '<span class="sc-cell-name">' + spaceName(idx) + "</span>";
       if (space.kind === "property") html += '<span class="sc-cell-price">' + fmt(space.price) + "</span>";
       html += '<span class="sc-cell-owner" id="sc-owner-' + idx + '"></span>';
-      html += '<span class="sc-cell-tokens" id="sc-tokens-' + idx + '"></span>';
       cell.innerHTML = html;
       board.appendChild(cell);
     });
+    buildDice();
+  }
+  // --- 3D dice -------------------------------------------------------------
+  var PIP_MAP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var FACE_TRANSFORM = {
+    1: "rotateY(0deg) translateZ(29px)", 6: "rotateY(180deg) translateZ(29px)",
+    3: "rotateY(90deg) translateZ(29px)", 4: "rotateY(-90deg) translateZ(29px)",
+    2: "rotateX(90deg) translateZ(29px)", 5: "rotateX(-90deg) translateZ(29px)"
+  };
+  var LAND_ROTATION = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+  var dieSpins = [0, 0];
+  function buildDice() {
+    [1, 2].forEach(function (n) {
+      var die = document.getElementById("sc-die-" + n);
+      if (!die || die.children.length) return;
+      [1, 2, 3, 4, 5, 6].forEach(function (face) {
+        var f = document.createElement("div");
+        f.className = "sc-die-face";
+        f.style.transform = FACE_TRANSFORM[face];
+        for (var i = 0; i < 9; i++) {
+          var pip = document.createElement("span");
+          pip.className = "sc-pip" + (PIP_MAP[face].indexOf(i) >= 0 ? " on" : "");
+          f.appendChild(pip);
+        }
+        die.appendChild(f);
+      });
+      die.style.transform = "rotateX(-18deg) rotateY(24deg)";
+    });
+  }
+  function reducedMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch (e) { return false; }
+  }
+  function sleep(ms) {
+    return new Promise(function (res) { setTimeout(res, reducedMotion() ? 0 : ms); });
+  }
+  function tumbleDice(d1, d2) {
+    [d1, d2].forEach(function (value, i) {
+      var die = document.getElementById("sc-die-" + (i + 1));
+      if (!die) return;
+      dieSpins[i] += 2;
+      var rot = LAND_ROTATION[value];
+      die.style.transform = "rotateX(" + (rot[0] + 360 * dieSpins[i]) + "deg) rotateY(" +
+        (rot[1] + 360 * dieSpins[i] + (i ? 0 : 0)) + "deg)";
+    });
+    return sleep(1080);
+  }
+  // --- In-game clock: dice sum = hours passing ------------------------------
+  var clockHours = 8; // Day 1, 8:00 AM
+  var visualPos = { you: 0, bot: 0 };
+  function clockParts() {
+    return { day: Math.floor(clockHours / 24) + 1, hour: clockHours % 24 };
+  }
+  function renderClock(note) {
+    var parts = clockParts();
+    var h12 = parts.hour % 12 === 0 ? 12 : parts.hour % 12;
+    var ampm = parts.hour < 12 ? "AM" : "PM";
+    setText("sc-clock-text", t("clock.day", { n: parts.day }) + " · " + h12 + ":00 " + ampm);
+    if (note !== undefined) setText("sc-clock-note", note);
+    var night = parts.hour >= 20 || parts.hour < 6;
+    var dusk = (parts.hour >= 17 && parts.hour < 20) || (parts.hour >= 6 && parts.hour < 8);
+    setText("sc-clock-icon", night ? "☾" : dusk ? "◐" : "☀");
+    var board = document.getElementById("sc-board");
+    if (board) {
+      board.classList.toggle("sc-night", night);
+      board.classList.toggle("sc-dusk", dusk);
+    }
+    // Sun/moon travels an arc across the centre landscape.
+    var frac = ((parts.hour - 6 + 24) % 24) / 12; // 0 at 6AM, 1 at 6PM
+    var cx = 45 + Math.min(Math.max(frac, 0), 1) * 310;
+    var cy = night ? 62 : 118 - Math.sin(Math.min(Math.max(frac, 0), 1) * Math.PI) * 72;
+    ["sc-sun", "sc-sunhalo"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.setAttribute("cx", cx); el.setAttribute("cy", cy); }
+    });
+    var sun = document.getElementById("sc-sun");
+    if (sun) sun.setAttribute("fill", night ? "#e8eef7" : dusk ? "#f4a259" : "#ffd166");
+    var stars = document.getElementById("sc-stars");
+    if (stars) stars.setAttribute("opacity", night ? "1" : "0");
+  }
+  function clockEventNote(prevDay, prevHour) {
+    var parts = clockParts();
+    if (parts.day !== prevDay) {
+      if (parts.day % 7 === 6 || parts.day % 7 === 0) return t("clock.weekend");
+      if (parts.day % 7 === 1 && parts.day > 1) return t("clock.rentDay");
+      return t("clock.newDay");
+    }
+    if (prevHour < 12 && parts.hour >= 12) return t("clock.midday");
+    if (prevHour < 17 && parts.hour >= 17) return t("clock.evening");
+    if (prevHour < 20 && parts.hour >= 20) return t("clock.night");
+    if (prevHour >= 20 || parts.hour < 12 && prevHour < 6) return t("clock.morning");
+    return "";
+  }
+  // --- Tokens (initials gliding over the map) --------------------------------
+  function placeToken(who) {
+    var tok = document.getElementById("sc-token-" + who);
+    var cell = document.getElementById("sc-cell-" + visualPos[who]);
+    var board = document.getElementById("sc-board");
+    if (!tok || !cell || !board) return;
+    var off = who === "you" ? -13 : 13;
+    tok.style.left = (board.offsetLeft + cell.offsetLeft + cell.offsetWidth / 2 + off) + "px";
+    tok.style.top = (board.offsetTop + cell.offsetTop + cell.offsetHeight / 2) + "px";
+  }
+  function placeTokens() { placeToken("you"); placeToken("bot"); }
+  function glideToken(who, from, to) {
+    var steps = [];
+    var cur = from;
+    while (cur !== to) { cur = (cur + 1) % BOARD.length; steps.push(cur); }
+    var chain = Promise.resolve();
+    steps.forEach(function (idx, i) {
+      chain = chain.then(function () {
+        visualPos[who] = idx;
+        placeToken(who);
+        var cell = document.getElementById("sc-cell-" + idx);
+        if (cell) {
+          cell.classList.add(i === steps.length - 1 ? "sc-landed" : "sc-trail");
+          setTimeout(function () { cell.classList.remove("sc-trail"); }, 650);
+          if (i === steps.length - 1) {
+            setTimeout(function () { cell.classList.remove("sc-landed"); }, 1600);
+          }
+        }
+        return sleep(300);
+      });
+    });
+    return chain;
   }
   function netWorth(who) {
     var p = state.players[who];
@@ -535,18 +733,11 @@
     if (!state) return;
     BOARD.forEach(function (space, idx) {
       var ownerEl = document.getElementById("sc-owner-" + idx);
-      var tokEl = document.getElementById("sc-tokens-" + idx);
       if (ownerEl) {
         var owner = state.players.you.props.indexOf(idx) >= 0 ? "you"
           : state.players.bot.props.indexOf(idx) >= 0 ? "bot" : null;
         ownerEl.textContent = owner ? (owner === "you" ? "●" : "●") : "";
         ownerEl.className = "sc-cell-owner" + (owner ? " sc-owner-" + owner : "");
-      }
-      if (tokEl) {
-        var toks = "";
-        if (state.players.you.pos === idx) toks += '<span class="sc-tok sc-tok-you" title="' + t("game.you") + '">●</span>';
-        if (state.players.bot.pos === idx) toks += '<span class="sc-tok sc-tok-bot" title="' + t("game.bot") + '">●</span>';
-        tokEl.innerHTML = toks;
       }
     });
     setText("sc-cash-you", fmt(state.players.you.cash));
@@ -584,6 +775,8 @@
       if (turnEl) turnEl.textContent = t("game.yourTurn");
     }
     renderFinance();
+    renderClock();
+    requestAnimationFrame(placeTokens);
   }
   function setText(id, text) {
     var el = document.getElementById(id);
@@ -827,8 +1020,44 @@
   // --- Playing ---------------------------------------------------------------------------
   function applyResult(result) {
     state = result.state;
-    renderEvents(result.events);
+    var events = result.events || [];
+    var rolls = events.filter(function (ev) { return ev.type === "roll"; });
+    if (!rolls.length || reducedMotion()) {
+      visualPos.you = state.players.you.pos;
+      visualPos.bot = state.players.bot.pos;
+      rolls.forEach(function (ev) { clockHours += ev.dice[0] + ev.dice[1]; });
+      if (rolls.length) {
+        var last = rolls[rolls.length - 1];
+        setText("sc-roll-result", t("clock.roll", {
+          who: t(last.who === "you" ? "who.you" : "who.bot"), sum: last.dice[0] + last.dice[1]
+        }));
+      }
+      renderEvents(events);
+      renderState();
+      return Promise.resolve();
+    }
+    busy = true;
     renderState();
+    var chain = Promise.resolve();
+    rolls.forEach(function (ev) {
+      chain = chain.then(function () {
+        var sum = ev.dice[0] + ev.dice[1];
+        setText("sc-roll-result", t("clock.roll", {
+          who: t(ev.who === "you" ? "who.you" : "who.bot"), sum: sum
+        }));
+        return tumbleDice(ev.dice[0], ev.dice[1]).then(function () {
+          var prev = clockParts();
+          clockHours += sum;
+          renderClock(clockEventNote(prev.day, prev.hour));
+          return glideToken(ev.who, ev.from, ev.to);
+        });
+      });
+    });
+    return chain.then(function () {
+      busy = false;
+      renderEvents(events);
+      renderState();
+    });
   }
   function roll() {
     if (busy || !state || state.status !== "active" || state.pending) return;
@@ -837,10 +1066,11 @@
     renderState();
     api("/api/smile-city/move", { game_id: gameId })
       .then(function (r) {
+        if (r.body && r.body.ok) return applyResult(r.body);
         busy = false;
-        if (r.body && r.body.ok) applyResult(r.body);
-        else if (r.body && r.body.error) alert(r.body.error);
+        if (r.body && r.body.error) alert(r.body.error);
         renderState();
+        return null;
       })
       .catch(function () { busy = false; renderState(); });
   }
@@ -855,20 +1085,31 @@
     renderState();
     api("/api/smile-city/buy", { game_id: gameId, decision: decision })
       .then(function (r) {
+        if (r.body && r.body.ok) return applyResult(r.body);
         busy = false;
-        if (r.body && r.body.ok) applyResult(r.body);
-        else if (r.body && r.body.error) alert(r.body.error);
+        if (r.body && r.body.error) alert(r.body.error);
         renderState();
+        return null;
       })
       .catch(function () { busy = false; renderState(); });
   }
   function showGame() {
     document.getElementById("sc-select").style.display = "none";
     document.getElementById("sc-game").style.display = "block";
+    document.body.classList.add("sc-playing");
+    clockHours = 8;
+    visualPos = { you: state.players.you.pos, bot: state.players.bot.pos };
     buildBoard();
+    var youTok = document.getElementById("sc-token-you");
+    if (youTok) { youTok.textContent = getLang() === "es" ? "Tú" : "Y"; youTok.title = t("game.you"); }
+    var botTok = document.getElementById("sc-token-bot");
+    if (botTok) botTok.title = t("game.bot");
+    setText("sc-roll-result", "");
+    renderClock("");
     renderState();
     renderEvents([]);
     window.scrollTo(0, 0);
+    requestAnimationFrame(placeTokens);
   }
   function startLocalGame() {
     localMode = true;
@@ -1015,6 +1256,7 @@
     if (buyBtn) buyBtn.addEventListener("click", function () { decide("buy"); });
     var passBtn = document.getElementById("sc-pass");
     if (passBtn) passBtn.addEventListener("click", function () { decide("pass"); });
+    window.addEventListener("resize", placeTokens);
     var againBtn = document.getElementById("sc-again");
     if (againBtn) againBtn.addEventListener("click", function () { window.location.href = "smile-city.html"; });
   });
