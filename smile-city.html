@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smile City — a board game about money — Healthy Living Organization (HLO)</title>
+  <meta name="description" content="Smile City is HLO's free board game about money: play with play money, learn real money skills. Earth board vs the computer, in English and Spanish. No real money anywhere.">
+  <link rel="canonical" href="https://healthylivingorganization.pages.dev/smile-city">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Smile City — a board game about money — Healthy Living Organization (HLO)">
+  <meta property="og:description" content="Play with play money, learn real money skills. Free — no real money anywhere.">
+  <meta property="og:url" content="https://healthylivingorganization.pages.dev/smile-city">
+  <meta property="og:site_name" content="Healthy Living Organization">
+  <meta property="og:image" content="https://healthylivingorganization.pages.dev/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Smile City — a board game about money — Healthy Living Organization (HLO)">
+  <meta name="twitter:description" content="Play with play money, learn real money skills. Free — no real money anywhere.">
+  <meta name="twitter:image" content="https://healthylivingorganization.pages.dev/assets/og-image.jpg">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="preload" href="assets/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /* Smile City — game-specific styles live here (styles.css is owned elsewhere). */
+    .sc-lang { display: flex; gap: 8px; margin: 12px 0 0; }
+    .sc-lang button {
+      padding: 6px 14px; font-size: 0.95rem; font-weight: 700;
+      border: 2px solid #2e7d5b; border-radius: 20px; background: #fff;
+      color: #2e7d5b; cursor: pointer;
+    }
+    .sc-lang button.active { background: #2e7d5b; color: #fff; }
+    .sc-banner {
+      display: none; margin: 16px 0 0; padding: 12px 16px;
+      background: #e8f5ee; border: 2px solid #2e7d5b; border-radius: 8px;
+      font-weight: 700; color: #0f4d38;
+    }
+    .sc-pick-label { font-weight: 700; margin: 24px 0 8px; }
+    .sc-opt-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sc-opt {
+      padding: 10px 14px; font-size: 1rem; font-weight: 700;
+      border: 2px solid #2e7d5b; border-radius: 8px; background: #fff;
+      color: #1a1a1a; cursor: pointer;
+    }
+    .sc-opt.active { background: #2e7d5b; color: #fff; }
+    .sc-opt small { display: block; font-weight: 400; font-size: 0.85rem; margin-top: 4px; }
+    .sc-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+    .sc-board-card {
+      border: 2px solid #2e7d5b; border-radius: 10px; padding: 16px; background: #fff;
+    }
+    .sc-board-card.soon { opacity: 0.8; border-color: #8a9a90; }
+    .sc-board-card h3 { margin: 0 0 6px; }
+    .sc-soon-badge {
+      display: inline-block; padding: 2px 10px; border-radius: 12px;
+      background: #f2f3f4; color: #555; font-size: 0.85rem; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .sc-goal { margin: 10px 0 0; font-size: 0.95rem; }
+    .sc-goal strong { color: #0f4d38; }
+    .sc-note {
+      margin-top: 24px; padding: 14px 16px; background: #f8f9f9;
+      border-left: 4px solid #2e7d5b; border-radius: 0 8px 8px 0;
+    }
+    .sc-disclaimer { font-size: 0.9rem; color: #555; margin-top: 24px; }
+    /* Board: 20 spaces around a 6x6 grid; middle 4x4 is the control panel. */
+    .sc-score {
+      display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0;
+    }
+    .sc-score-card {
+      flex: 1 1 200px; border: 2px solid #2e7d5b; border-radius: 10px;
+      padding: 12px 16px; background: #fff;
+    }
+    .sc-score-card h3 { margin: 0 0 6px; }
+    .sc-score-card p { margin: 4px 0; }
+    .sc-board {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      max-width: 640px; margin: 0 auto;
+    }
+    .sc-cell {
+      aspect-ratio: 1; border: 1px solid #b9c8bf; border-radius: 6px;
+      background: #fff; padding: 4px; font-size: 0.68rem; line-height: 1.15;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden;
+    }
+    .sc-cell-name { font-weight: 700; }
+    .sc-cell-price { color: #0f4d38; font-weight: 700; }
+    .sc-cell-owner { font-size: 1rem; line-height: 1; min-height: 1rem; }
+    .sc-cell-owner.sc-owner-you { color: #1e8449; }
+    .sc-cell-owner.sc-owner-bot { color: #b03a2e; }
+    .sc-cell-tokens { font-size: 1.1rem; line-height: 1; min-height: 1.1rem; }
+    .sc-tok-you { color: #1e8449; }
+    .sc-tok-bot { color: #b03a2e; }
+    .sc-start { background: #0f4d38; color: #fff; }
+    .sc-start .sc-cell-price { color: #fff; }
+    .sc-chance { background: #fdf2e0; }
+    .sc-transport { background: #d6eaf8; }
+    .sc-payday { background: #fef9e7; }
+    .sc-rest { background: #f2f3f4; }
+    .sc-property { background: #e8f5ee; }
+    .sc-center {
+      grid-row: 2 / 6; grid-column: 2 / 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; background: #f8f9f9; border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .sc-center h3 { margin: 0; }
+    .sc-offer { display: none; }
+    .sc-log {
+      max-height: 220px; overflow-y: auto; overflow-x: hidden;
+      border: 1px solid #d5dbdb; border-radius: 8px;
+      /* Numbers live INSIDE the box: generous left padding so even
+         double-digit markers (10., 25., 40.) are fully visible. */
+      padding: 10px 14px 10px 2.6em; margin: 0; background: #fff;
+      box-sizing: border-box; max-width: 100%; min-width: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .sc-log li {
+      margin: 6px 0; padding-left: 2px; min-width: 0;
+      overflow-wrap: break-word; word-break: break-word;
+    }
+    .sc-log li::marker { font-variant-numeric: tabular-nums; color: #0f4d38; font-weight: 700; }
+    .sc-lesson { color: #0f4d38; font-style: italic; }
+    .sc-fin-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .sc-fin-table th, .sc-fin-table td {
+      border-bottom: 1px solid #d5dbdb; padding: 8px 6px; text-align: left;
+    }
+    .sc-fin-table td:nth-child(2), .sc-fin-table td:nth-child(3),
+    .sc-fin-table th:nth-child(2), .sc-fin-table th:nth-child(3) { text-align: right; }
+    .sc-fin-totals p { margin: 6px 0; font-size: 1.05rem; }
+    .sc-finish {
+      display: none; margin-top: 20px; padding: 16px;
+      background: #e8f5ee; border: 2px solid #2e7d5b; border-radius: 10px;
+    }
+
+    /* --- One-screen stage: map left, panel right (desktop) --- */
+    body.sc-playing .hero { display: none; }
+    #sc-game { padding: 14px 0 8px; }
+    .sc-wrap { max-width: 1280px; }
+    .sc-stage {
+      display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px;
+      align-items: start; text-align: left;
+    }
+    .sc-map {
+      position: relative; margin: 0 auto; width: min(100%, calc(100vh - 150px), 720px);
+      min-width: 320px;
+    }
+    .sc-board {
+      position: relative; display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 5px; max-width: none; margin: 0; padding: 10px; border-radius: 22px;
+      background:
+        radial-gradient(120% 90% at 15% 0%, rgba(255,214,150,.55), transparent 55%),
+        radial-gradient(110% 100% at 90% 100%, rgba(64,145,180,.5), transparent 55%),
+        linear-gradient(150deg, #173f35 0%, #1d5c46 38%, #2e7d5b 62%, #14524a 100%);
+      box-shadow: 0 18px 44px rgba(15,77,56,.35), inset 0 0 0 2px rgba(255,255,255,.14),
+        inset 0 0 60px rgba(0,0,0,.35);
+      transition: filter 1.2s ease;
+    }
+    .sc-board.sc-night { filter: brightness(.72) saturate(.85) hue-rotate(-12deg); }
+    .sc-board.sc-dusk { filter: brightness(.9) sepia(.28) hue-rotate(-8deg); }
+    .sc-cell {
+      position: relative; z-index: 2; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.5);
+      border-radius: 10px; padding: 4px 3px; font-size: .66rem; line-height: 1.12;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden; color: #17301f;
+      box-shadow: 0 3px 8px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.65);
+      transition: box-shadow .35s ease, transform .35s ease;
+    }
+    .sc-cell-icon { font-size: .95rem; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .sc-cell-name { font-weight: 700; }
+    .sc-cell-price { color: #0f4d38; font-weight: 700; }
+    .sc-cell-owner { font-size: .8rem; line-height: 1; min-height: .8rem; }
+    .sc-cell.sc-trail { box-shadow: 0 0 0 2px #ffd166, 0 0 18px 4px rgba(255,209,102,.85); transform: scale(1.05); z-index: 3; }
+    .sc-cell.sc-landed { box-shadow: 0 0 0 3px #fff, 0 0 26px 8px rgba(255,180,84,.95); transform: scale(1.09); z-index: 4; }
+    .sc-start { background: linear-gradient(145deg,#0f4d38,#1e8449); color: #fff; }
+    .sc-start .sc-cell-price { color: #fff; }
+    .sc-chance { background: linear-gradient(145deg,#ffe3a3,#f5b041); }
+    .sc-transport { background: linear-gradient(145deg,#aed6f1,#5dade2); }
+    .sc-payday { background: linear-gradient(145deg,#f9e79f,#f4d03f); }
+    .sc-rest { background: linear-gradient(145deg,#d5dbdb,#aeb6bf); }
+    .sc-property { background: linear-gradient(145deg,#eafaf1,#a9dfbf); }
+    .sc-side-1 { background: linear-gradient(145deg,#fdebd0,#f5cba7); }
+    .sc-side-2 { background: linear-gradient(145deg,#e8daef,#c39bd3); }
+    .sc-side-3 { background: linear-gradient(145deg,#d6eaf8,#85c1e9); }
+    .sc-property.sc-side-0 { background: linear-gradient(145deg,#eafaf1,#82e0aa); }
+    .sc-center {
+      grid-row: 2 / 6; grid-column: 2 / 6; position: relative; z-index: 1;
+      border-radius: 16px; overflow: hidden; padding: 0; display: block;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), inset 0 0 40px rgba(0,0,0,.3);
+    }
+    .sc-center svg { display: block; width: 100%; height: 100%; }
+    .sc-token {
+      position: absolute; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .95rem; color: #fff; pointer-events: none;
+      border: 3px solid #fff; transition: left .42s ease, top .42s ease;
+      animation: sc-bob 2.2s ease-in-out infinite;
+    }
+    .sc-token-you { background: radial-gradient(circle at 32% 28%, #58d68d, #1e8449 70%); box-shadow: 0 5px 14px rgba(0,0,0,.4), 0 0 16px rgba(46,204,113,.8); }
+    .sc-token-bot { background: radial-gradient(circle at 32% 28%, #f1948a, #b03a2e 70%); box-shadow: 0 5px 14px rgba(0,0,0,.4), 0 0 16px rgba(231,76,60,.8); animation-delay: 1.1s; }
+    @keyframes sc-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .sc-chip {
+      display: inline-flex; width: 22px; height: 22px; border-radius: 50%; color: #fff;
+      align-items: center; justify-content: center; font-size: .8rem; font-weight: 800;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); vertical-align: -5px;
+    }
+    .sc-chip-you { background: #1e8449; } .sc-chip-bot { background: #b03a2e; }
+    /* Panel */
+    .sc-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
+    .sc-panel > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .sc-clock {
+      display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+      background: linear-gradient(120deg,#173f35,#2e7d5b); color: #fff;
+      border-radius: 14px; padding: 10px 16px; font-weight: 800; font-size: 1.05rem;
+      box-shadow: 0 8px 22px rgba(15,77,56,.35);
+    }
+    .sc-clock-icon { font-size: 1.25rem; }
+    .sc-clock-note { font-weight: 600; font-size: .88rem; color: #ffe3a3; }
+    .sc-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+    .sc-score-card { padding: 10px 14px; border-radius: 14px; }
+    .sc-score-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .sc-score-card p { margin: 2px 0; font-size: .92rem; }
+    .sc-dice-row { display: flex; gap: 18px; align-items: center; }
+    .sc-dice { display: flex; gap: 14px; perspective: 520px; padding: 8px 2px; }
+    .sc-die {
+      position: relative; width: 58px; height: 58px; transform-style: preserve-3d;
+      transition: transform 1.05s cubic-bezier(.16,.84,.3,1.12);
+    }
+    .sc-die-face {
+      position: absolute; inset: 0; border-radius: 12px;
+      background: linear-gradient(145deg,#ffffff,#e8f0ea);
+      border: 1px solid #b9c8bf; box-shadow: inset 0 0 12px rgba(46,125,91,.18);
+      display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+      padding: 8px; backface-visibility: hidden;
+    }
+    .sc-pip { width: 10px; height: 10px; border-radius: 50%; margin: auto; background: transparent; }
+    .sc-pip.on { background: radial-gradient(circle at 35% 30%, #2e7d5b, #0f4d38); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+    .sc-dice-side h3 { margin: 0; }
+    .sc-dice-side p { margin: 2px 0; }
+    .sc-roll-result { font-weight: 700; color: #0f4d38; min-height: 1.3em; }
+    .sc-roll-btn { align-self: flex-start; font-size: 1.05rem; padding: 13px 30px; }
+    .sc-log-title { margin: 2px 0 0; }
+    .sc-log { max-height: min(240px, 26vh); margin: 0; }
+    .sc-finish { margin-top: 0; }
+    @media (max-width: 980px) {
+      .sc-stage { grid-template-columns: 1fr; }
+      .sc-map { width: min(100%, 560px); }
+      .sc-log { max-height: 220px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sc-token, .sc-die, .sc-cell, .sc-board { transition: none; animation: none; }
+    }
+  </style>
+  <script>try{var hloTheme=localStorage.getItem("hlo-theme");if(hloTheme==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index">
+        <img src="assets/logo-small.webp" alt="Healthy Living Organization logo — a green leaf-heart with a rising sun" width="56" height="56">
+        <span>
+          <span class="brand-name">Healthy Living Organization</span><br>
+          <span class="brand-tag">Smile for the best today is the good day!</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu">☰ Menu</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index">Home</a>
+        <a href="our-mission">Our Mission</a>
+        <a href="projects">Explore Projects</a>
+        <a href="blog">Blog</a>
+        <a href="donate" class="donate-btn">Donate</a>
+        <a href="games" class="active">Brain Games</a>
+        <a href="register">Register</a>
+        <a href="signin">Sign In</a>
+        <a href="projects#propose" class="launch-btn">Launch Health Initiative</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Free to play</p>
+        <h1 data-i18n="page.title">Smile City — a board game about money</h1>
+        <p class="lead" data-i18n="page.lead">Play with play money, learn real money skills. Free — no real money anywhere.</p>
+        <div class="sc-lang" role="group" aria-label="Language">
+          <button type="button" data-fin-lang="en">English</button>
+          <button type="button" data-fin-lang="es">Español</button>
+        </div>
+        <p class="sc-banner" id="sc-invite-banner" data-i18n="invite.welcome">A friend invited you to try Smile City — welcome! Pick a board and play.</p>
+      </div>
+    </section>
+
+    <section class="block" id="sc-select">
+      <div class="wrap">
+        <p class="sc-pick-label" data-i18n="select.bandLabel">Who is playing? Pick the age group closest to you. We do not ask your age or store it — this is just a guide to what each board teaches.</p>
+        <div class="sc-opt-row" role="group" aria-label="Age group">
+          <button class="sc-opt" type="button" data-band="6-9" data-i18n="band.6-9">Ages 6–9</button>
+          <button class="sc-opt" type="button" data-band="10-12" data-i18n="band.10-12">Ages 10–12</button>
+          <button class="sc-opt" type="button" data-band="13-17" data-i18n="band.13-17">Ages 13–17</button>
+          <button class="sc-opt" type="button" data-band="18-29" data-i18n="band.18-29">Ages 18–29</button>
+          <button class="sc-opt" type="button" data-band="30-49" data-i18n="band.30-49">Ages 30–49</button>
+          <button class="sc-opt" type="button" data-band="50+" data-i18n="band.50+">Ages 50+</button>
+        </div>
+
+        <div class="sc-boards">
+          <div class="sc-board-card">
+            <h3 data-i18n="board.earth.name">Earth — Home</h3>
+            <p data-i18n="board.earth.desc">A neighbourhood: houses, a market, a school, a park.</p>
+            <p class="sc-goal"><strong data-i18n="board.teaches">What you learn:</strong> <span id="goal-earth"></span></p>
+            <p style="margin-top: 14px;"><button class="btn green" type="button" id="sc-start" data-i18n="start.button">Start game</button></p>
+            <p class="small" data-i18n="start.signinNote">You can look around without signing in, but you need an account to play and earn Smile Points. It is free.</p>
+            <p class="small" id="sc-start-msg" role="status"></p>
+          </div>
+          <div class="sc-board-card soon">
+            <span class="sc-soon-badge" data-i18n="board.soon">Coming soon</span>
+            <h3 data-i18n="board.space.name">Space — Planets</h3>
+            <p data-i18n="board.space.desc">Planets and stations, long journeys between them.</p>
+            <p class="sc-goal"><strong data-i18n="board.teaches">What you learn:</strong> <span id="goal-space"></span></p>
+          </div>
+          <div class="sc-board-card soon">
+            <span class="sc-soon-badge" data-i18n="board.soon">Coming soon</span>
+            <h3 data-i18n="board.business.name">Business — Main Street</h3>
+            <p data-i18n="board.business.desc">Shops, a bakery, a repair stand, a market stall.</p>
+            <p class="sc-goal"><strong data-i18n="board.teaches">What you learn:</strong> <span id="goal-business"></span></p>
+          </div>
+          <div class="sc-board-card soon">
+            <span class="sc-soon-badge" data-i18n="board.soon">Coming soon</span>
+            <h3 data-i18n="board.family.name">Family — Home Together</h3>
+            <p data-i18n="board.family.desc">A family house: kitchen, garden, savings jar, rainy-day fund.</p>
+            <p class="sc-goal"><strong data-i18n="board.teaches">What you learn:</strong> <span id="goal-family"></span></p>
+          </div>
+        </div>
+
+        <p class="sc-pick-label" data-i18n="tier.label">How does your household live? This sets the game's money — pick the one closest to real life.</p>
+        <div class="sc-opt-row" role="group" aria-label="Household">
+          <button class="sc-opt" type="button" data-tier="modest"><span data-i18n="tier.modest.name">Cook at home</span><small data-i18n="tier.modest.desc">Modest income. Groceries and cooking at home keep costs low.</small></button>
+          <button class="sc-opt" type="button" data-tier="comfortable"><span data-i18n="tier.comfortable.name">A mix of home and eating out</span><small data-i18n="tier.comfortable.desc">Comfortable income. Some cooking, some restaurants.</small></button>
+          <button class="sc-opt" type="button" data-tier="higher"><span data-i18n="tier.higher.name">Dine out often</span><small data-i18n="tier.higher.desc">Higher income. Restaurants and takeaway are a regular cost.</small></button>
+        </div>
+
+        <p class="sc-pick-label" data-i18n="diff.label">How smart should the computer be?</p>
+        <div class="sc-opt-row" role="group" aria-label="Difficulty">
+          <button class="sc-opt" type="button" data-diff="friendly"><span data-i18n="diff.friendly.name">Friendly</span><small data-i18n="diff.friendly.desc">Easy. The computer buys little and takes its time.</small></button>
+          <button class="sc-opt" type="button" data-diff="smart"><span data-i18n="diff.smart.name">Smart</span><small data-i18n="diff.smart.desc">A fair challenge.</small></button>
+          <button class="sc-opt" type="button" data-diff="expert"><span data-i18n="diff.expert.name">Expert</span><small data-i18n="diff.expert.desc">Hard. The computer buys almost everything it can afford.</small></button>
+        </div>
+
+        <!-- Sitewide share block: rendered by assets/share.js (single source
+             of truth for share design — do not hand-write share buttons). -->
+        <div data-hlo-share
+             data-share-url="https://healthylivingorganization.pages.dev/smile-city"
+             data-share-title="Smile City — a board game about money — Healthy Living Organization (HLO)"
+             data-share-variant="compact"
+             data-share-heading="Share the game with friends and family"
+             data-share-label="Share the game with friends and family"></div>
+
+        <div class="sc-note">
+          <h3 data-i18n="parents.title">A note for parents</h3>
+          <p data-i18n="parents.text">Smile City uses play money only — no real money, no ads, no chat with strangers, nothing to buy. Children play against the computer, and a parent can play along. Smile Points are not money and cannot be cashed out. Learn more on the Smile Points page.</p>
+          <p><a href="/points">How Smile Points work</a></p>
+        </div>
+
+        <p class="sc-disclaimer" data-i18n="disclaimer">Smile City is an original game by Healthy Living Organization. Not affiliated with or endorsed by Hasbro.</p>
+      </div>
+    </section>
+
+    <section class="block" id="sc-game" style="display: none;">
+      <div class="wrap sc-wrap">
+        <div class="sc-stage">
+          <div class="sc-map" id="sc-map">
+            <div class="sc-board" id="sc-board">
+              <div class="sc-center" id="sc-center" aria-hidden="true"></div>
+            </div>
+            <div class="sc-token sc-token-you" id="sc-token-you" title="You">Y</div>
+            <div class="sc-token sc-token-bot" id="sc-token-bot" title="Computer">C</div>
+          </div>
+
+          <aside class="sc-panel">
+            <div class="sc-clock" role="status">
+              <span class="sc-clock-icon" id="sc-clock-icon" aria-hidden="true">&#9728;</span>
+              <span id="sc-clock-text">Day 1 &middot; 8:00 AM</span>
+              <span class="sc-clock-note" id="sc-clock-note"></span>
+            </div>
+            <div class="sc-score">
+              <div class="sc-score-card">
+                <h3><span class="sc-chip sc-chip-you">Y</span> <span data-i18n="game.you">You</span></h3>
+                <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-you">—</strong></p>
+                <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-you">—</strong> &middot; <span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-you">—</strong></p>
+              </div>
+              <div class="sc-score-card">
+                <h3><span class="sc-chip sc-chip-bot">C</span> <span data-i18n="game.bot">Computer</span></h3>
+                <p><span data-i18n="game.cash">Cash</span>: <strong id="sc-cash-bot">—</strong></p>
+                <p><span data-i18n="game.properties">Properties</span>: <strong id="sc-props-bot">—</strong> &middot; <span data-i18n="game.netWorth">Net worth</span>: <strong id="sc-worth-bot">—</strong></p>
+              </div>
+            </div>
+
+            <div class="sc-dice-row">
+              <div class="sc-dice" id="sc-dice" aria-hidden="true">
+                <div class="sc-die" id="sc-die-1"></div>
+                <div class="sc-die" id="sc-die-2"></div>
+              </div>
+              <div class="sc-dice-side">
+                <h3 id="sc-turn" data-i18n="game.yourTurn">Your turn</h3>
+                <p id="sc-turns" role="status"></p>
+                <p class="sc-roll-result" id="sc-roll-result" role="status"></p>
+              </div>
+            </div>
+            <button class="btn green sc-roll-btn" type="button" id="sc-roll" data-i18n="game.roll">Roll the dice</button>
+            <div class="sc-offer" id="sc-offer">
+              <p id="sc-offer-text" role="status"></p>
+              <p>
+                <button class="btn green" type="button" id="sc-buy" data-i18n="game.buy">Buy</button>
+                <button class="btn ghost" type="button" id="sc-pass" data-i18n="game.pass">Pass</button>
+              </p>
+            </div>
+
+            <div class="sc-finish" id="sc-finish">
+              <h2 id="sc-finish-title"></h2>
+              <p id="sc-finish-reason"></p>
+              <p id="sc-points-msg" role="status"></p>
+              <p><button class="btn green" type="button" id="sc-again" data-i18n="game.new">Play again</button></p>
+            </div>
+
+            <h3 class="sc-log-title" data-i18n="game.logTitle">What happened</h3>
+            <ol class="sc-log" id="sc-log"></ol>
+          </aside>
+        </div>
+
+        <h2 data-i18n="fin.title">Your money in this game — by category</h2>
+        <p data-i18n="fin.approx">Approximate amounts, like real life: one lap around the board is one week. Salary comes in, housing and utilities go out, and Chance cards are everyday spending.</p>
+        <table class="sc-fin-table">
+          <thead>
+            <tr><th data-i18n="fin.category">Category</th><th data-i18n="fin.moneyIn">Money in</th><th data-i18n="fin.moneyOut">Money out</th></tr>
+          </thead>
+          <tbody id="sc-fin-body"></tbody>
+        </table>
+        <div class="sc-fin-totals">
+          <p><strong data-i18n="fin.moneyIn">Money in</strong>: <span id="sc-fin-in">—</span></p>
+          <p><strong data-i18n="fin.moneyOut">Money out</strong>: <span id="sc-fin-out">—</span></p>
+          <p><strong data-i18n="fin.savings">Savings so far</strong>: <span id="sc-fin-save">—</span></p>
+          <p><strong data-i18n="fin.needs">Needs (must pay)</strong>: <span id="sc-fin-needs">—</span> &middot; <strong data-i18n="fin.wants">Wants (choices)</strong>: <span id="sc-fin-wants">—</span></p>
+        </div>
+        <ul>
+          <li data-i18n="fin.tip1">Cooking at home costs about a third of eating out — watch your Groceries line stay small and your Eating Out line stay low.</li>
+          <li data-i18n="fin.tip2">Housing is the biggest cost in every household. What is left after housing is what you live on.</li>
+          <li data-i18n="fin.tip3">Needs first, wants after — and a little set aside every week is the rainy-day fund.</li>
+        </ul>
+        <p><a href="finance/" data-i18n="fin.tracker">Track your real money the same way — free Finance Tracker</a></p>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h2 class="footer-heading">About HLO</h2>
+        <ul>
+          <li><a href="our-mission">Our Mission</a></li>
+          <li><a href="patents">Mobile Sauna&trade; Patents</a></li>
+          <li><a href="leadership">Leadership &amp; Team</a></li>
+          <li><a href="giving-guarantee">Giving Guarantee</a></li>
+          <li><a href="nondiscrimination">Nondiscrimination</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">Services &amp; Programs</h2>
+        <ul>
+          <li><a href="services/alternative-health">Alternative Health Teachings</a></li>
+          <li><a href="services/law-clinic">Pro-Bono Law Clinic</a></li>
+          <li><a href="services/law-clinic#cnap">CNAP Citizenship Program</a></li>
+          <li><a href="services/senior-care">Senior Long-Term Care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">Franchise &amp; Partners</h2>
+        <ul>
+          <li><a href="franchise">Mobile Sauna Franchise</a></li>
+          <li><a href="vendors">Vendor Support</a></li>
+          <li><a href="corporate-wellness">Corporate Wellness</a></li>
+          <li><a href="partners">Community Partnerships</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">Contact</h2>
+        <p>24 Beach St, Unit 3, Quincy, MA 02170</p>
+        <p>Phone: (781) 654-5522</p>
+        <p>Email: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></p>
+        <p><a href="contact">Contact us</a> &middot; <a href="sauna">Mobile Sauna Shop</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p><a href="blog">Blog</a> &middot; <a href="press">Press</a> &middot; <a href="volunteer">Volunteer</a> &middot; <a href="loyal-circle">Loyal Circle</a> &middot; <a href="fundraise">Fundraise</a> &middot; <a href="ai-literacy">AI Literacy</a> &middot; <a href="games">Games</a> &middot; <a href="donate">Donate</a> &middot; <a href="transparency">Transparency</a> &middot; <a href="quincy-resources">Free Help in Quincy</a> &middot; <a href="free-tax-help">Free Tax Help</a> &middot; <a href="privacy">Privacy Policy</a> &middot; <a href="terms">Terms &amp; Conditions</a> &middot; <a href="legal">Legal Notice</a> &middot; <a href="https://app.joinhandshake.com/e/742053/" target="_blank" rel="noopener">Find us on Handshake</a></p>
+      <p>&copy; 2026 The Healthy Living Organization (HLO). HEALTHY LIVING ORGANIZATION, INC. is a Massachusetts nonprofit corporation. Contributions receive a written receipt; please check with your tax adviser about deductibility.</p>
+      <p>Smile for the best today is the good day!</p>
+    </div>
+  </footer>
+
+  <script src="assets/main.js"></script>
+  <script src="assets/share.js"></script>
+  <script src="assets/smile-city.js"></script>
+</body>
+</html>
