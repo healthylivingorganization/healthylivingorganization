@@ -101,10 +101,19 @@
     .sc-center h3 { margin: 0; }
     .sc-offer { display: none; }
     .sc-log {
-      max-height: 220px; overflow-y: auto; border: 1px solid #d5dbdb;
-      border-radius: 8px; padding: 10px 16px; background: #fff;
+      max-height: 220px; overflow-y: auto; overflow-x: hidden;
+      border: 1px solid #d5dbdb; border-radius: 8px;
+      /* Numbers live INSIDE the box: generous left padding so even
+         double-digit markers (10., 25., 40.) are fully visible. */
+      padding: 10px 14px 10px 2.6em; margin: 0; background: #fff;
+      box-sizing: border-box; max-width: 100%; min-width: 0;
+      font-variant-numeric: tabular-nums;
     }
-    .sc-log li { margin: 6px 0; }
+    .sc-log li {
+      margin: 6px 0; padding-left: 2px; min-width: 0;
+      overflow-wrap: break-word; word-break: break-word;
+    }
+    .sc-log li::marker { font-variant-numeric: tabular-nums; color: #0f4d38; font-weight: 700; }
     .sc-lesson { color: #0f4d38; font-style: italic; }
     .sc-fin-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
     .sc-fin-table th, .sc-fin-table td {
@@ -191,7 +200,8 @@
     }
     .sc-chip-you { background: #1e8449; } .sc-chip-bot { background: #b03a2e; }
     /* Panel */
-    .sc-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .sc-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
+    .sc-panel > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
     .sc-clock {
       display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
       background: linear-gradient(120deg,#173f35,#2e7d5b); color: #fff;

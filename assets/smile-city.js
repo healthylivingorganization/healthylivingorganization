@@ -132,9 +132,9 @@
       "start.button": "Start game",
       "start.signin": "Sign in to play",
       "start.signinNote": "You can look around without signing in, but you need an account to play and earn Smile Points. It is free.",
-      "start.local": "The game server is not ready yet, so this game runs on your device. You can play the full game against the computer — Smile Points will start counting once the server game is switched on.",
+      "start.local": "The game server is not ready yet, so this game runs on your device. Play the full game against the computer — finishing earns +5 Smile Points once a day. The +10 win bonus starts when the server game is switched on.",
       "start.error": "Something went wrong starting the game. Please try again.",
-      "game.points.local": "This was an on-device game, so no Smile Points this time. Points start when the server game is switched on.",
+      "game.points.local": "On-device game: finishing earns +5 Smile Points once a day.",
       "invite.title": "Invite a friend",
       "invite.text": "Send them this link — they can try Smile City too. (Playing together is coming in a later phase; for now each player plays against the computer.)",
       "invite.copy": "Copy invite link",
@@ -305,9 +305,9 @@
       "start.button": "Empezar el juego",
       "start.signin": "Inicia sesión para jugar",
       "start.signinNote": "Puedes mirar sin iniciar sesión, pero necesitas una cuenta para jugar y ganar Smile Points. Es gratis.",
-      "start.local": "El servidor del juego aún no está listo, así que esta partida funciona en tu dispositivo. Puedes jugar la partida completa contra la computadora — los Smile Points empezarán a contar cuando se active el juego en el servidor.",
+      "start.local": "El servidor del juego aún no está listo, así que esta partida funciona en tu dispositivo. Juega la partida completa contra la computadora — terminar gana +5 Smile Points una vez al día. El bono de +10 por ganar empieza cuando se active el juego en el servidor.",
       "start.error": "Algo salió mal al empezar el juego. Inténtalo de nuevo.",
-      "game.points.local": "Esta fue una partida en tu dispositivo, así que esta vez no hay Smile Points. Los puntos empiezan cuando se active el juego en el servidor.",
+      "game.points.local": "Partida en tu dispositivo: terminar gana +5 Smile Points una vez al día.",
       "invite.title": "Invita a una amiga o amigo",
       "invite.text": "Envíales este enlace — ellos también pueden probar Smile City. (Jugar juntos llega en una fase posterior; por ahora cada persona juega contra la computadora.)",
       "invite.copy": "Copiar el enlace de invitación",
@@ -855,8 +855,8 @@
   // Mirrors functions/api/smile-city/_game.js exactly (same board, tiers,
   // cards, bot rules). Used ONLY when the server game cannot start (for
   // example while the smile_city_games table is not switched on yet), so
-  // Start always works. On-device games earn no Smile Points — points are
-  // paid only for server games the server can verify.
+  // Start always works. On-device finishes earn +5 once a day (brain-
+  // game trust model); the +10 win bonus needs a verified server game.
   var localMode = false;
   var LOCAL_TIERS = {
     modest: { salary: 40000, housing: 14000, utilities: 3500, multiplier: 1.0 },
@@ -1136,7 +1136,7 @@
         } else {
           // Server game unavailable (e.g. its table is not switched on
           // yet): play the full game on this device instead of failing
-          // silently. Points wait for the server game.
+          // silently. Finish points still count; win bonus waits.
           startLocalGame();
         }
       })
@@ -1161,9 +1161,14 @@
   function awardPoints() {
     var msg = document.getElementById("sc-points-msg");
     if (!msg) return;
-    if (localMode) { msg.textContent = t("game.points.local"); return; }
     if (!signedIn()) { msg.textContent = t("game.points.signin"); return; }
-    api("/api/points/earn", { reason: "board_game", game: "smile-city", game_id: gameId, result: "finish" })
+    // On-device games earn the +5 finish award once a day (same daily
+    // ref as a server finish — never double-paid). Win bonus is
+    // server-verified only, so it is not requested in local mode.
+    var finishBody = localMode
+      ? { reason: "board_game", game: "smile-city", result: "finish", local: true, turns: state.turnCount }
+      : { reason: "board_game", game: "smile-city", game_id: gameId, result: "finish" };
+    api("/api/points/earn", finishBody)
       .then(function (r) {
         if (r.body && r.body.ok) {
           msg.textContent = t("game.points.finish");
@@ -1171,7 +1176,7 @@
         } else if (r.body && r.body.error) {
           msg.textContent = r.body.error;
         }
-        if (state.winner === "you") {
+        if (!localMode && state.winner === "you") {
           return api("/api/points/earn", { reason: "board_game", game: "smile-city", game_id: gameId, result: "win" })
             .then(function (r2) {
               if (r2.body && r2.body.ok) {
