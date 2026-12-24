@@ -298,6 +298,43 @@ document.addEventListener("DOMContentLoaded", function () {
       .catch(function () { /* offline: keep the stored state, do not sign out */ });
   })();
 
+
+  // ---- Email typo suggestion (#35): "Did you mean ...?" without asking
+  // the visitor to type the address twice. Common domains only; the
+  // visitor chooses Use suggestion or keeps what they typed.
+  var COMMON_EMAIL_DOMAINS=["gmail.com","yahoo.com","outlook.com","hotmail.com","icloud.com","aol.com","proton.me","protonmail.com","live.com","msn.com","comcast.net","verizon.net","att.net","sbcglobal.net","bridgew.edu","gmail.co.uk","yahoo.co.uk"];
+  function editDistance(a,b){var m=[];for(var i=0;i<=b.length;i++)m[i]=[i];for(var j=0;j<=a.length;j++)m[0][j]=j;for(i=1;i<=b.length;i++)for(j=1;j<=a.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(b.charAt(i-1)===a.charAt(j-1)?0:1));return m[b.length][a.length];}
+  function emailSuggestion(value){
+    var parts=String(value||"").trim().toLowerCase().split("@");
+    if(parts.length!==2||!parts[0]||!parts[1])return null;
+    var domain=parts[1];
+    if(COMMON_EMAIL_DOMAINS.indexOf(domain)>-1)return null;
+    var best=null,bestD=3;
+    COMMON_EMAIL_DOMAINS.forEach(function(d){var dist=editDistance(domain,d);if(dist<bestD){bestD=dist;best=d;}});
+    // Also catch missing dot: gmailcom -> gmail.com
+    if(!best){var squashed=domain.replace(/\./g,"");COMMON_EMAIL_DOMAINS.forEach(function(d){if(d.replace(/\./g,"")===squashed)best=d;});}
+    return best?parts[0]+"@"+best:null;
+  }
+  window.hloEmailSuggestion=emailSuggestion;
+  document.querySelectorAll('input[type="email"]').forEach(function(input){
+    var hint=document.createElement("p");
+    hint.className="email-typo-hint";hint.setAttribute("role","status");hint.style.display="none";
+    input.insertAdjacentElement("afterend",hint);
+    function check(){
+      var suggestion=emailSuggestion(input.value);
+      if(!suggestion){hint.style.display="none";hint.textContent="";return;}
+      hint.textContent="";
+      hint.appendChild(document.createTextNode("Did you mean "));
+      var btn=document.createElement("button");btn.type="button";btn.textContent=suggestion;
+      btn.addEventListener("click",function(){input.value=suggestion;hint.style.display="none";input.focus();});
+      hint.appendChild(btn);
+      hint.appendChild(document.createTextNode("? Tap it to fix, or keep what you typed."));
+      hint.style.display="block";
+    }
+    input.addEventListener("blur",check);
+    input.addEventListener("input",function(){hint.style.display="none";});
+  });
+
   // ---- Forms: POST JSON to the matching /api/... endpoint ----
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
@@ -371,7 +408,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
           }
           if (msg) {
-            msg.textContent = result.body.message || "Thank you! Your message was sent.";
+            var successText = result.body.message || "Thank you! Your message was sent.";
+            if (data.email) successText += " We will reply to " + data.email + " — please check that address is correct.";
+            msg.textContent = successText;
             msg.style.display = "block";
           }
           // Sign-in success: keep the session token so the site knows the
