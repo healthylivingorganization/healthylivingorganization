@@ -7,7 +7,7 @@
 // are a next step) — donate.html has no form wired to this endpoint yet, so
 // nothing calls it today. It is ready for when a form or the Stripe flow
 // wants to remember what a donor intended.
-import { ok, fail, readBody, isEmail, str, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 const DESIGNATIONS = ["general", "sauna", "teachings", "law", "scholarships", "housing", "hud"];
 
@@ -42,5 +42,6 @@ export async function onRequestPost(context) {
     .bind(amountCents, frequency, designation, name, email)
     .run();
 
+  await recordLead(db, body, "donation-intent", name, email, designation);
   return ok({ message: "Thank you — your donation intent was saved. Card payments are still being set up, so no payment was taken." });
 }

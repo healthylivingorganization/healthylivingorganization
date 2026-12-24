@@ -1,6 +1,6 @@
 // POST /api/proposal — "Launch a Health Initiative" project proposal.
 // Body (JSON or form): { name, email, idea }
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "proposal")) {
@@ -25,5 +25,6 @@ export async function onRequestPost(context) {
     .bind(name, email, idea)
     .run();
 
+  await recordLead(db, body, "project-proposal", name, email, idea);
   return ok({ message: "Thank you! Your project proposal was sent — we will get back to you by email." });
 }

@@ -2,7 +2,7 @@
 // Body (JSON or form): { name, title, body }
 // Saved with status 'pending': it is held for human moderation and is NOT
 // published automatically.
-import { ok, fail, readBody, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "blog-submit")) {
@@ -27,5 +27,6 @@ export async function onRequestPost(context) {
     .bind(name, title, postBody)
     .run();
 
+  await recordLead(db, body, "blog-submission", name, '', title);
   return ok({ message: "Thank you! Your post was submitted and is waiting for review before it appears on the blog." });
 }

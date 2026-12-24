@@ -3,7 +3,7 @@
 // (the blog.html ad form sends the shorter names: title, body, name, email).
 // Saved with status 'pending': held for human moderation, NOT published
 // automatically.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "ad-submit")) {
@@ -31,5 +31,6 @@ export async function onRequestPost(context) {
     .bind(title, adBody, contactName, contactEmail)
     .run();
 
+  await recordLead(db, body, "community-ad", contactName, contactEmail, title);
   return ok({ message: "Thank you! Your ad was submitted and is waiting for review before it appears on the community board." });
 }

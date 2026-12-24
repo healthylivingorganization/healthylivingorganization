@@ -2,7 +2,7 @@
 // Body (JSON or form): { name, email, password, interests?, consent }
 // Passwords are hashed server-side (SHA-256 + per-user random salt) and
 // stored as "salt:hash". Plain passwords are never stored or echoed back.
-import { json, ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, hashPassword } from "./_lib.js";
+import { json, ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, hashPassword, recordLead } from "./_lib.js";
 import { awardWelcomeBonus } from "./points/_points.js";
 
 export async function onRequestPost(context) {
@@ -73,5 +73,6 @@ export async function onRequestPost(context) {
     }
   }
 
+  await recordLead(db, body, "registration", name, email, interests);
   return json({ ok: true, message: "Thank you! Your HLO account was created. You can now sign in." }, 201);
 }

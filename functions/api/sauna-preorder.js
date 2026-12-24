@@ -1,7 +1,7 @@
 // POST /api/sauna-preorder — sauna accessory pre-order interest.
 // Body (JSON or form): { name, email, accessory }
 // This is an interest list only: no order is placed and no payment is taken.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "sauna-preorder")) {
@@ -26,5 +26,6 @@ export async function onRequestPost(context) {
     .bind(name, email, accessory)
     .run();
 
+  await recordLead(db, body, "sauna-preorder", name, email, accessory);
   return ok({ message: "Thank you! We noted your interest — we will email you when that accessory is available to pre-order." });
 }

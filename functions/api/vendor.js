@@ -1,7 +1,7 @@
 // POST /api/vendor — vendor support inquiry.
 // Body (JSON or form): { name, email, company?, offer }
 // Field names match vendors.html: name, email, company (optional), offer.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "vendor")) {
@@ -27,5 +27,6 @@ export async function onRequestPost(context) {
     .bind(name, email, company, offer)
     .run();
 
+  await recordLead(db, body, "vendor", name, email, company);
   return ok({ message: "Thank you! Your offer was sent — we will get back to you by email." });
 }

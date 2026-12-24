@@ -75,6 +75,32 @@ const FORM_ENDPOINTS = {
   "fundraiser-create": "/api/fundraisers"
 };
 
+
+// ---- Lead source tracking (#35): first-touch, privacy-light ----
+// Stores UTM/ref + referrer DOMAIN + landing path in sessionStorage on
+// first landing; attached as _source to every form submit. No IP,
+// fingerprint, cookies, or full referrer URL.
+(function(){
+  try{
+    var KEY='hlo-lead-source';
+    if(!sessionStorage.getItem(KEY)){
+      var q=new URLSearchParams(window.location.search);
+      var refDomain=null;
+      try{ if(document.referrer){ var u=new URL(document.referrer); if(u.hostname!==window.location.hostname) refDomain=u.hostname; } }catch(e){}
+      var src={source:q.get('utm_source')||q.get('source')||(refDomain||'direct'),
+        medium:q.get('utm_medium'),campaign:q.get('utm_campaign'),ref:q.get('ref'),
+        referrer_domain:refDomain,landing_page:window.location.pathname};
+      sessionStorage.setItem(KEY,JSON.stringify(src));
+    }
+  }catch(e){}
+  window.hloLeadSource=function(){
+    var base={};
+    try{ base=JSON.parse(sessionStorage.getItem('hlo-lead-source')||'{}'); }catch(e){}
+    base.form_page=window.location.pathname;
+    return base;
+  };
+})();
+
 document.addEventListener("DOMContentLoaded", function () {
   // ---- Mobile navigation toggle ----
   var navToggle = document.querySelector(".nav-toggle");
@@ -316,6 +342,7 @@ document.addEventListener("DOMContentLoaded", function () {
           data[key] = value;
         }
       });
+      data._source = window.hloLeadSource ? window.hloLeadSource() : {};
       if (msg) {
         msg.textContent = "Sending…";
         msg.style.display = "block";

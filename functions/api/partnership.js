@@ -1,7 +1,7 @@
 // POST /api/partnership — community partnership proposal.
 // Body (JSON or form): { name, email, organization, message }
 // Field names match partners.html.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "partnership")) {
@@ -28,5 +28,6 @@ export async function onRequestPost(context) {
     .bind(name, email, organization, message)
     .run();
 
+  await recordLead(db, body, "partnership", name, email, organization);
   return ok({ message: "Thank you! Your partnership proposal was sent — we will get back to you by email." });
 }

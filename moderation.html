@@ -92,6 +92,12 @@
           <h2>Messages</h2>
           <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Read-only — reply to the sender by email from the org inbox.</p>
           <div id="messages-list" style="margin-bottom: 32px;"></div>
+          <h2>Leads — where visitors came from</h2>
+          <p class="small">Every form (contact, register, proposals, inquiries) records its first-touch source: UTM/ref link, referrer domain, landing page and form page. Use unique links per channel, e.g. <code>?utm_source=handshake&amp;utm_medium=board-ad</code>, <code>?utm_source=idealist</code>, <code>?utm_source=taproot</code>, <code>?utm_source=zeffy</code>, <code>?ref=qr-flyer</code>. No IP or fingerprint is stored.</p>
+          <div id="leads-counts" style="margin-bottom:12px;"></div>
+          <p><label>Filter by source <select id="leads-filter"><option value="">All sources</option></select></label>
+          <button class="btn ghost" type="button" id="leads-csv">Download CSV</button></p>
+          <div id="leads-list" style="margin-bottom: 32px; overflow-x:auto;"></div>
           <h2>Supporters</h2>
           <div id="users-list" style="margin-bottom: 32px;"></div>
           <h2>Smile Points</h2>
@@ -384,6 +390,42 @@
       });
     }
 
+
+    var allLeads=[];
+    function renderLeads(leads,counts){
+      allLeads=leads;
+      var c=document.getElementById("leads-counts"); c.innerHTML="";
+      c.appendChild(el("p", counts.length? counts.map(function(x){return x.source+": "+x.n;}).join(" · ") : "No leads recorded yet — new form submissions will appear here with their source.", "small"));
+      var sel=document.getElementById("leads-filter"); var cur=sel.value; sel.innerHTML="";
+      var all=document.createElement("option"); all.value=""; all.textContent="All sources"; sel.appendChild(all);
+      counts.forEach(function(x){ var o=document.createElement("option"); o.value=x.source; o.textContent=x.source+" ("+x.n+")"; sel.appendChild(o); });
+      sel.value=cur;
+      drawLeads();
+    }
+    function drawLeads(){
+      var f=document.getElementById("leads-filter").value;
+      var rows=allLeads.filter(function(l){return !f||(l.source||"direct")===f;});
+      var box=document.getElementById("leads-list"); box.innerHTML="";
+      if(!rows.length){ box.appendChild(el("p","No leads for this source yet.","small")); return; }
+      var table=document.createElement("table");
+      var hr=document.createElement("tr");
+      ["Date","Type","Name","Email","Source","Medium","Campaign/Ref","Referrer","Landing → Form","Detail"].forEach(function(h){hr.appendChild(el("th",h));});
+      table.appendChild(hr);
+      rows.forEach(function(l){
+        var tr=document.createElement("tr");
+        [l.created_at,l.lead_type,l.name||"—",l.email||"—",l.source||"direct",l.medium||"—",l.campaign||l.ref||"—",l.referrer_domain||"—",(l.landing_page||"—")+" → "+(l.form_page||"—"),l.detail||"—"].forEach(function(v){tr.appendChild(el("td",v));});
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+    }
+    document.getElementById("leads-filter").addEventListener("change",drawLeads);
+    document.getElementById("leads-csv").addEventListener("click",function(){
+      var head=["date","type","name","email","source","medium","campaign","ref","referrer_domain","landing_page","form_page","detail"];
+      function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+      var lines=[head.join(",")].concat(allLeads.map(function(l){return [l.created_at,l.lead_type,l.name,l.email,l.source,l.medium,l.campaign,l.ref,l.referrer_domain,l.landing_page,l.form_page,l.detail].map(q).join(",");}));
+      var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})); a.download="hlo-leads.csv"; a.click();
+    });
+
     function loadAll() {
       api("/api/admin/pending").then(function (result) {
         if (result.body && result.body.ok) {
@@ -399,6 +441,7 @@
       api("/api/admin/users").then(function (result) {
         if (result.body && result.body.ok) renderUsers(result.body.users || []);
       }).catch(function () { /* users list is secondary; pending items matter most */ });
+      api("/api/admin/leads").then(function(result){ if(result.body&&result.body.ok) renderLeads(result.body.leads||[],result.body.counts||[]); }).catch(function(){});
       api("/api/admin/messages").then(function (result) {
         if (result.body && result.body.ok) renderMessages(result.body.messages || []);
       }).catch(function () { /* messages list is secondary; pending items matter most */ });

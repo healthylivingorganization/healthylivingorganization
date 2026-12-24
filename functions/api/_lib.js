@@ -233,3 +233,23 @@ export async function requireAdmin(request, db) {
   if (!user.is_admin) return { error: fail("Only the site owner can use this.", 403) };
   return { user };
 }
+
+// --- Lead source tracking (#35) -------------------------------------------
+// Privacy-light: UTM/ref + referrer DOMAIN only + landing/form page paths.
+// No IP, fingerprint, or full referrer URL is stored. Table auto-creates so
+// no manual migration is needed; schema.sql documents it too.
+export async function ensureLeadsTable(db){
+  await db.prepare("CREATE TABLE IF NOT EXISTS lead_sources (id INTEGER PRIMARY KEY AUTOINCREMENT, lead_type TEXT NOT NULL, name TEXT, email TEXT, detail TEXT, source TEXT, medium TEXT, campaign TEXT, ref TEXT, referrer_domain TEXT, landing_page TEXT, form_page TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+}
+function cleanSrc(v,max=120){ return typeof v==='string'? v.trim().toLowerCase().replace(/[^a-z0-9._\-/ ]/g,'').slice(0,max)||null : null; }
+function cleanPath(v){ return typeof v==='string' && v.startsWith('/') ? v.split('?')[0].slice(0,200) : null; }
+export async function recordLead(db, body, leadType, name, email, detail){
+  try{
+    await ensureLeadsTable(db);
+    const src=(body&&typeof body._source==='object'&&body._source)||{};
+    await db.prepare("INSERT INTO lead_sources (lead_type,name,email,detail,source,medium,campaign,ref,referrer_domain,landing_page,form_page) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(leadType, str(name||'',200)||null, str(email||'',254).toLowerCase()||null, str(detail||'',300)||null,
+        cleanSrc(src.source)||'direct', cleanSrc(src.medium), cleanSrc(src.campaign), cleanSrc(src.ref),
+        cleanSrc(src.referrer_domain), cleanPath(src.landing_page), cleanPath(src.form_page)).run();
+  }catch(e){ /* lead tracking must never break a form */ }
+}

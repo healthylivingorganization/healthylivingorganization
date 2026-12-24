@@ -1,7 +1,7 @@
 // POST /api/franchise — mobile sauna franchise information request.
 // Body (JSON or form): { name, email, town, message? }
 // Field names match franchise.html: name, email, town, message (optional).
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "franchise")) {
@@ -27,5 +27,6 @@ export async function onRequestPost(context) {
     .bind(name, email, town, message)
     .run();
 
+  await recordLead(db, body, "franchise", name, email, town);
   return ok({ message: "Thank you! Your request was sent — we will email you the franchise information pack." });
 }

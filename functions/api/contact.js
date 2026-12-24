@@ -1,6 +1,6 @@
 // POST /api/contact — contact form.
 // Body (JSON or form): { name, email, subject, message }
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "contact")) {
@@ -27,5 +27,6 @@ export async function onRequestPost(context) {
     .bind(name, email, subject, message)
     .run();
 
+  await recordLead(db, body, "contact", name, email, subject);
   return ok({ message: "Thank you! Your message was sent — we will get back to you by email." });
 }

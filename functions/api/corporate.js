@@ -1,7 +1,7 @@
 // POST /api/corporate — corporate wellness enquiry.
 // Body (JSON or form): { name, email, company, message }
 // Field names match corporate-wellness.html.
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "corporate")) {
@@ -28,5 +28,6 @@ export async function onRequestPost(context) {
     .bind(name, email, company, message)
     .run();
 
+  await recordLead(db, body, "corporate", name, email, company);
   return ok({ message: "Thank you! Your enquiry was sent — we will get back to you by email." });
 }

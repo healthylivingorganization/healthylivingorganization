@@ -1,6 +1,6 @@
 // POST /api/sauna-waitlist — mobile sauna session waiting list.
 // Body (JSON or form): { name, email, town }
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "sauna-waitlist")) {
@@ -25,5 +25,6 @@ export async function onRequestPost(context) {
     .bind(name, email, town)
     .run();
 
+  await recordLead(db, body, "sauna-waitlist", name, email, town);
   return ok({ message: "Thank you! You are on the waiting list — we will email you as soon as sauna sessions are available." });
 }
