@@ -1,6 +1,6 @@
 // POST /api/contact — contact form.
 // Body (JSON or form): { name, email, subject, message }
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead, queueContactAutoReply } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead, queueContactAutoReply, contactEmailBounceInfo } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "contact")) {
@@ -31,10 +31,26 @@ export async function onRequestPost(context) {
   // Auto-reply (#35): queue only. Muse's Outlook bot sends the fixed
   // confirmation from the org mailbox, one at a time and spaced out.
   // No Brevo/third-party sender and no mail credential on the website.
-  const queued = await queueContactAutoReply(
+  // Bounce check (#35): if our confirmation to this name+email bounced
+  // last time, say so plainly. Within 7 days we do not send another
+  // confirmation to that address; after that we retry once.
+  const bounce = await contactEmailBounceInfo(db, name, email);
+  const queued = bounce.recent ? false : await queueContactAutoReply(
     db, inserted?.meta?.last_row_id || null, name, email, subject
   );
-  return ok({ message: queued
-    ? "Thank you! Your message was sent and a confirmation email is queued."
-    : "Thank you! Your message was sent — we will get back to you by email." });
+  let message;
+  if (bounce.recent) {
+    message = "Thank you! Your message was sent. Please note: last time, our confirmation email to " +
+      email + " bounced back as undeliverable, so we did not send another one. " +
+      "Please check the spelling, or contact us again with a different email address so we can reply to you.";
+  } else if (bounce.bounced && queued) {
+    message = "Thank you! Your message was sent and a confirmation email is queued. Please note: " +
+      "last time, our confirmation email to " + email + " bounced back as undeliverable. " +
+      "If it does not arrive, please check the spelling or use a different email address.";
+  } else {
+    message = queued
+      ? "Thank you! Your message was sent and a confirmation email is queued."
+      : "Thank you! Your message was sent — we will get back to you by email.";
+  }
+  return ok({ message, confirmation_queued: queued, email_bounced_before: bounce.bounced });
 }

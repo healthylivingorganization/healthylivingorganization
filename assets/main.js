@@ -362,42 +362,93 @@ document.addEventListener("DOMContentLoaded", function () {
     previous.setAttribute("role", "status");
     previous.style.display = "none";
     note.insertAdjacentElement("afterend", previous);
-    function refreshPrevious() {
-      var saved = lastContact();
-      if (!saved || normalizedContactName(nameInput.value) !== normalizedContactName(saved.name) ||
-          emailInput.value.trim().toLowerCase() === saved.email.toLowerCase()) {
-        previous.style.display = "none";
-        previous.textContent = "";
+    // Bounce warning (#35): if our confirmation to this name+email came
+    // back undeliverable last time, warn before they send again. The
+    // server only answers when the name matches the earlier inquiry.
+    var bounceCache = {};
+    var refreshToken = 0;
+    function checkBounced(name, email, done) {
+      var key = normalizedContactName(name) + "|" + email.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(bounceCache, key)) {
+        done(bounceCache[key]);
         return;
       }
-      var corrected = emailSuggestion(saved.email);
-      var offered = corrected || saved.email;
-      if (emailInput.value.trim().toLowerCase() === offered.toLowerCase()) {
-        previous.style.display = "none";
-        previous.textContent = "";
-        return;
-      }
-      previous.textContent = "";
-      previous.appendChild(document.createTextNode(corrected ?
-        "Welcome back. Last time, you used " + saved.email + ", which may contain a typo. Did you mean " :
-        "Welcome back. Last time, you used "));
-      var useButton = document.createElement("button");
-      useButton.type = "button";
-      useButton.textContent = offered;
-      useButton.addEventListener("click", function () {
-        emailInput.value = offered;
-        previous.style.display = "none";
-        emailInput.focus();
-      });
-      previous.appendChild(useButton);
-      previous.appendChild(document.createTextNode(corrected ?
-        "? Tap to use the corrected address, or continue with a new email address." :
-        ". Tap to use it again, or continue with a new email address."));
+      fetch("/api/contact-email-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, email: email })
+      }).then(function (r) { return r.json(); }).then(function (body) {
+        bounceCache[key] = !!(body && body.bounced);
+        done(bounceCache[key]);
+      }).catch(function () { done(false); });
+    }
+    function showBounceWarning(email) {
+      previous.textContent = "Last time, our confirmation email to " + email +
+        " bounced back as undeliverable. Please check the spelling, or use a different email address so we can reply to you.";
       previous.style.display = "block";
     }
-    nameInput.addEventListener("input", refreshPrevious);
+    function hidePrevious() {
+      previous.style.display = "none";
+      previous.textContent = "";
+    }
+    function refreshPrevious() {
+      var token = ++refreshToken;
+      var saved = lastContact();
+      var entered = emailInput.value.trim().toLowerCase();
+      var nameMatchesSaved = saved &&
+        normalizedContactName(nameInput.value) === normalizedContactName(saved.name);
+      // Same address entered again (this device or not): warn if it bounced.
+      if (entered && nameInput.value.trim().length >= 2 && entered.indexOf("@") > 0) {
+        checkBounced(nameInput.value, entered, function (bounced) {
+          if (token !== refreshToken) return;
+          if (bounced) { showBounceWarning(entered); return; }
+          if (!nameMatchesSaved || entered === saved.email.toLowerCase()) { hidePrevious(); return; }
+          offerSaved(saved, token);
+        });
+        return;
+      }
+      if (!nameMatchesSaved) { hidePrevious(); return; }
+      offerSaved(saved, token);
+    }
+    function offerSaved(saved, token) {
+      // Never offer back an address that bounced last time.
+      checkBounced(saved.name, saved.email, function (bounced) {
+        if (token !== refreshToken) return;
+        if (bounced) { showBounceWarning(saved.email); return; }
+        var corrected = emailSuggestion(saved.email);
+        var offered = corrected || saved.email;
+        if (emailInput.value.trim().toLowerCase() === offered.toLowerCase()) {
+          hidePrevious();
+          return;
+        }
+        previous.textContent = "";
+        previous.appendChild(document.createTextNode(corrected ?
+          "Welcome back. Last time, you used " + saved.email + ", which may contain a typo. Did you mean " :
+          "Welcome back. Last time, you used "));
+        var useButton = document.createElement("button");
+        useButton.type = "button";
+        useButton.textContent = offered;
+        useButton.addEventListener("click", function () {
+          emailInput.value = offered;
+          hidePrevious();
+          emailInput.focus();
+        });
+        previous.appendChild(useButton);
+        previous.appendChild(document.createTextNode(corrected ?
+          "? Tap to use the corrected address, or continue with a new email address." :
+          ". Tap to use it again, or continue with a new email address."));
+        previous.style.display = "block";
+      });
+    }
+    var refreshTimer = null;
+    function refreshSoon() {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refreshPrevious, 600);
+    }
+    nameInput.addEventListener("input", refreshSoon);
     nameInput.addEventListener("blur", refreshPrevious);
-    emailInput.addEventListener("input", refreshPrevious);
+    emailInput.addEventListener("input", refreshSoon);
+    emailInput.addEventListener("blur", refreshPrevious);
     refreshPrevious();
   });
 
@@ -476,7 +527,9 @@ document.addEventListener("DOMContentLoaded", function () {
           if (msg) {
             var successText = result.body.message || "Thank you! Your message was sent.";
             if (form.getAttribute("data-form") === "contact" && data.email) {
-              successText += " We will reply to " + data.email + ". Please look for our automated confirmation from HealthyLivingOrganization@outlook.com in your inbox, including your Spam, Junk, or Promotions folder. If you do not receive it, please check that your email address was typed correctly — we need a working address to answer your inquiry.";
+              if (result.body.confirmation_queued !== false) {
+                successText += " We will reply to " + data.email + ". Please look for our automated confirmation from HealthyLivingOrganization@outlook.com in your inbox, including your Spam, Junk, or Promotions folder. If you do not receive it, please check that your email address was typed correctly — we need a working address to answer your inquiry.";
+              }
               try {
                 localStorage.setItem(LAST_CONTACT_KEY, JSON.stringify({ name: data.name || "", email: data.email }));
               } catch (e) { /* private mode: repeat-email help simply will not persist */ }

@@ -276,6 +276,53 @@ export async function ensureContactAutoReplyTable(db) {
   ).run();
 }
 
+// --- Contact confirmation bounces (#35) -----------------------------------
+// When Outlook returns our automated confirmation as undeliverable, Muse's
+// bot records the address here (matched to a sent queue row). If the same
+// person enters that address again, the form warns them to check the
+// spelling or use a different address. Warnings require the same name as
+// the earlier inquiry, so this is not a public lookup of other people's
+// addresses. A bounce stops warning after 90 days; confirmations to an
+// address that bounced within 7 days are not re-queued (sender reputation),
+// after that one retry is allowed in case the mailbox was fixed.
+export async function ensureContactBounceTables(db) {
+  await ensureContactAutoReplyTable(db);
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contact_email_bounces (" +
+    "email TEXT PRIMARY KEY, bounce_count INTEGER NOT NULL DEFAULT 1, " +
+    "first_bounced_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "last_bounced_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "last_queue_id INTEGER, diagnostic_code TEXT)"
+  ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contact_bounce_processed (" +
+    "message_id TEXT PRIMARY KEY, processed_at TEXT NOT NULL DEFAULT (datetime('now')))"
+  ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contact_bounce_state (" +
+    "id INTEGER PRIMARY KEY CHECK (id = 1), last_scan_at TEXT)"
+  ).run();
+}
+
+// Returns { bounced, recent } for name+email, or both false on any error
+// (bounce help must never break the contact form).
+export async function contactEmailBounceInfo(db, name, email) {
+  try {
+    await ensureContactBounceTables(db);
+    const row = await db.prepare(
+      "SELECT " +
+      "CASE WHEN b.last_bounced_at >= datetime('now', '-90 days') THEN 1 ELSE 0 END AS bounced, " +
+      "CASE WHEN b.last_bounced_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END AS recent " +
+      "FROM contact_email_bounces b WHERE b.email = ? AND EXISTS (" +
+      "SELECT 1 FROM contact_autoreply_queue q WHERE q.email = b.email " +
+      "AND lower(trim(q.name)) = lower(trim(?)))"
+    ).bind(str(email, 254).toLowerCase(), str(name, 200)).first();
+    return { bounced: Number(row?.bounced || 0) === 1, recent: Number(row?.recent || 0) === 1 };
+  } catch (e) {
+    return { bounced: false, recent: false };
+  }
+}
+
 export async function queueContactAutoReply(db, contactMessageId, name, email, subject) {
   try {
     await ensureContactAutoReplyTable(db);
