@@ -1,6 +1,6 @@
 // POST /api/contact — contact form.
 // Body (JSON or form): { name, email, subject, message }
-import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead } from "./_lib.js";
+import { ok, fail, readBody, isEmail, str, requireFields, rateLimited, dbOrFail, recordLead, queueContactAutoReply } from "./_lib.js";
 
 export async function onRequestPost(context) {
   if (rateLimited(context.request, "contact")) {
@@ -22,35 +22,19 @@ export async function onRequestPost(context) {
   if (subject.length < 2) return fail("Please enter a subject.");
   if (message.length < 10) return fail("Please write a little more in your message.");
 
-  await db
+  const inserted = await db
     .prepare("INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)")
     .bind(name, email, subject, message)
     .run();
 
   await recordLead(db, body, "contact", name, email, subject);
-  // Auto-reply (#35), gated: only sends when BREVO_API_KEY is set in the
-  // Cloudflare Pages environment (Nikita creates the free Brevo account,
-  // verifies healthylivingorganization@outlook.com as sender, pastes the
-  // key into Pages settings — never in chat/code). Failure never breaks
-  // the form; the message is already saved above.
-  let autoReplySent = false;
-  if (context.env.BREVO_API_KEY) {
-    try {
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "api-key": context.env.BREVO_API_KEY },
-        body: JSON.stringify({
-          sender: { name: "Healthy Living Organization", email: "healthylivingorganization@outlook.com" },
-          to: [{ email, name }],
-          replyTo: { email: "healthylivingorganization@outlook.com", name: "Healthy Living Organization" },
-          subject: "Thank you for contacting Healthy Living Organization",
-          textContent: "Hello " + name + ",\n\nThank you for your message about \"" + subject + "\". We received it and will get back to you by email.\n\nIf you did not send this message, please ignore this email.\n\nHealthy Living Organization, Inc.\nhttps://healthylivingorganization.pages.dev"
-        })
-      });
-      autoReplySent = res.ok;
-    } catch (e) { autoReplySent = false; }
-  }
-  return ok({ message: autoReplySent
-    ? "Thank you! Your message was sent and a confirmation email is on its way."
+  // Auto-reply (#35): queue only. Muse's Outlook bot sends the fixed
+  // confirmation from the org mailbox, one at a time and spaced out.
+  // No Brevo/third-party sender and no mail credential on the website.
+  const queued = await queueContactAutoReply(
+    db, inserted?.meta?.last_row_id || null, name, email, subject
+  );
+  return ok({ message: queued
+    ? "Thank you! Your message was sent and a confirmation email is queued."
     : "Thank you! Your message was sent — we will get back to you by email." });
 }

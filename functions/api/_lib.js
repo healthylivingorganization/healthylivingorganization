@@ -253,3 +253,45 @@ export async function recordLead(db, body, leadType, name, email, detail){
         cleanSrc(src.referrer_domain), cleanPath(src.landing_page), cleanPath(src.form_page)).run();
   }catch(e){ /* lead tracking must never break a form */ }
 }
+
+// --- Contact auto-reply queue (#35) ---------------------------------------
+// The website never sends mail itself. It queues one fixed-template
+// confirmation in D1; Muse's Outlook bot claims and sends at most one per
+// run, spaced out, from healthylivingorganization@outlook.com. Brevo is not
+// used. Caps stop a form flood from turning into an Outlook flood: at most
+// 3 queued/sent confirmations per email per day and 30 per day overall.
+export async function ensureContactAutoReplyTable(db) {
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contact_autoreply_queue (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+    "contact_message_id INTEGER UNIQUE, " +
+    "name TEXT NOT NULL, email TEXT NOT NULL, subject TEXT NOT NULL, " +
+    "status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0, " +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "claimed_at TEXT, sent_at TEXT, last_error TEXT)"
+  ).run();
+  await db.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_contact_autoreply_status_created " +
+    "ON contact_autoreply_queue(status, created_at, id)"
+  ).run();
+}
+
+export async function queueContactAutoReply(db, contactMessageId, name, email, subject) {
+  try {
+    await ensureContactAutoReplyTable(db);
+    const counts = await db.prepare(
+      "SELECT " +
+      "SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) AS for_email, COUNT(*) AS total " +
+      "FROM contact_autoreply_queue WHERE created_at >= datetime('now', '-1 day') " +
+      "AND status IN ('pending', 'sending', 'sent', 'unknown')"
+    ).bind(email).first();
+    if (Number(counts?.for_email || 0) >= 3 || Number(counts?.total || 0) >= 30) return false;
+    const result = await db.prepare(
+      "INSERT OR IGNORE INTO contact_autoreply_queue " +
+      "(contact_message_id, name, email, subject) VALUES (?, ?, ?, ?)"
+    ).bind(contactMessageId || null, str(name, 200), str(email, 254).toLowerCase(), str(subject, 200)).run();
+    return Number(result?.meta?.changes || 0) > 0;
+  } catch (e) {
+    return false; // auto-reply queueing must never break the contact form
+  }
+}
