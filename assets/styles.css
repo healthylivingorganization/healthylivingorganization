@@ -686,6 +686,22 @@ fieldset.field { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
 #ledger-list td:last-child, #ledger-list th:last-child { text-align: right; white-space: nowrap; }
 .checks label { display: block; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
 .checks input { accent-color: var(--green-600); }
+.contact-email-note {
+  margin: 8px 0 0;
+  color: var(--muted, #52645a);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.contact-previous-email button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green-700, #14684a);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .form-msg {
   display: none;
   margin-top: 16px;

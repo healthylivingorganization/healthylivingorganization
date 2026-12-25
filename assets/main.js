@@ -335,6 +335,72 @@ document.addEventListener("DOMContentLoaded", function () {
     input.addEventListener("input",function(){hint.style.display="none";});
   });
 
+  // ---- Contact email help (#35): junk-folder note + repeat inquiry ----
+  // After a successful contact inquiry, remember only that name/email on
+  // this device. If the same name returns here, offer the previous address;
+  // we never look up or reveal an address from the server by name.
+  var LAST_CONTACT_KEY = "hlo-last-contact";
+  function normalizedContactName(value) {
+    return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  function lastContact() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(LAST_CONTACT_KEY) || "null");
+      return saved && saved.name && saved.email ? saved : null;
+    } catch (e) { return null; }
+  }
+  document.querySelectorAll('form[data-form="contact"]').forEach(function (form) {
+    var nameInput = form.querySelector('input[name="name"]');
+    var emailInput = form.querySelector('input[name="email"]');
+    if (!nameInput || !emailInput) return;
+    var note = document.createElement("p");
+    note.className = "contact-email-note";
+    note.textContent = "Please double-check your email address. Our automated confirmation may arrive in your Spam, Junk, or Promotions folder.";
+    emailInput.insertAdjacentElement("afterend", note);
+    var previous = document.createElement("p");
+    previous.className = "contact-email-note contact-previous-email";
+    previous.setAttribute("role", "status");
+    previous.style.display = "none";
+    note.insertAdjacentElement("afterend", previous);
+    function refreshPrevious() {
+      var saved = lastContact();
+      if (!saved || normalizedContactName(nameInput.value) !== normalizedContactName(saved.name) ||
+          emailInput.value.trim().toLowerCase() === saved.email.toLowerCase()) {
+        previous.style.display = "none";
+        previous.textContent = "";
+        return;
+      }
+      var corrected = emailSuggestion(saved.email);
+      var offered = corrected || saved.email;
+      if (emailInput.value.trim().toLowerCase() === offered.toLowerCase()) {
+        previous.style.display = "none";
+        previous.textContent = "";
+        return;
+      }
+      previous.textContent = "";
+      previous.appendChild(document.createTextNode(corrected ?
+        "Welcome back. Last time, you used " + saved.email + ", which may contain a typo. Did you mean " :
+        "Welcome back. Last time, you used "));
+      var useButton = document.createElement("button");
+      useButton.type = "button";
+      useButton.textContent = offered;
+      useButton.addEventListener("click", function () {
+        emailInput.value = offered;
+        previous.style.display = "none";
+        emailInput.focus();
+      });
+      previous.appendChild(useButton);
+      previous.appendChild(document.createTextNode(corrected ?
+        "? Tap it to use the corrected address, or keep what you entered." :
+        ". Tap it to use that address again, or keep what you entered."));
+      previous.style.display = "block";
+    }
+    nameInput.addEventListener("input", refreshPrevious);
+    nameInput.addEventListener("blur", refreshPrevious);
+    emailInput.addEventListener("input", refreshPrevious);
+    refreshPrevious();
+  });
+
   // ---- Forms: POST JSON to the matching /api/... endpoint ----
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
@@ -409,8 +475,14 @@ document.addEventListener("DOMContentLoaded", function () {
           }
           if (msg) {
             var successText = result.body.message || "Thank you! Your message was sent.";
-            if (data.email) successText += " We will reply to " + data.email + " — please check that address is correct.";
-            if (form.getAttribute("data-form") === "contact") successText += " A confirmation email is on its way from HealthyLivingOrganization@outlook.com — if you don't see it, please check your Spam or Promotions folder and add our address to your contacts so our reply reaches your inbox.";
+            if (form.getAttribute("data-form") === "contact" && data.email) {
+              successText += " We will reply to " + data.email + ". Please look for our automated confirmation from HealthyLivingOrganization@outlook.com in your inbox, including your Spam, Junk, or Promotions folder. If you do not receive it, please check that your email address was typed correctly — we need a working address to answer your inquiry.";
+              try {
+                localStorage.setItem(LAST_CONTACT_KEY, JSON.stringify({ name: data.name || "", email: data.email }));
+              } catch (e) { /* private mode: repeat-email help simply will not persist */ }
+            } else if (data.email) {
+              successText += " We will reply to " + data.email + " — please check that address is correct.";
+            }
             msg.textContent = successText;
             msg.style.display = "block";
           }
