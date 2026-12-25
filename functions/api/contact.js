@@ -38,19 +38,19 @@ export async function onRequestPost(context) {
   const queued = bounce.recent ? false : await queueContactAutoReply(
     db, inserted?.meta?.last_row_id || null, name, email, subject
   );
-  let message;
+  let replyMessage;
   if (bounce.recent) {
-    message = "Thank you! Your message was sent. Please note: last time, our confirmation email to " +
+    replyMessage = "Thank you! Your message was sent. Please note: last time, our confirmation email to " +
       email + " bounced back as undeliverable, so we did not send another one. " +
       "Please check the spelling, or contact us again with a different email address so we can reply to you.";
   } else if (bounce.bounced && queued) {
-    message = "Thank you! Your message was sent and a confirmation email is queued. Please note: " +
+    replyMessage = "Thank you! Your message was sent and a confirmation email is queued. Please note: " +
       "last time, our confirmation email to " + email + " bounced back as undeliverable. " +
       "If it does not arrive, please check the spelling or use a different email address.";
   } else {
-    message = queued
+    replyMessage = queued
       ? "Thank you! Your message was sent and a confirmation email is queued."
       : "Thank you! Your message was sent — we will get back to you by email.";
   }
-  return ok({ message, confirmation_queued: queued, email_bounced_before: bounce.bounced });
+  return ok({ message: replyMessage, confirmation_queued: queued, email_bounced_before: bounce.bounced });
 }
