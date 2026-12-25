@@ -410,6 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
           if (msg) {
             var successText = result.body.message || "Thank you! Your message was sent.";
             if (data.email) successText += " We will reply to " + data.email + " — please check that address is correct.";
+            if (form.getAttribute("data-form") === "contact") successText += " A confirmation email is on its way from HealthyLivingOrganization@outlook.com — if you don't see it, please check your Spam or Promotions folder and add our address to your contacts so our reply reaches your inbox.";
             msg.textContent = successText;
             msg.style.display = "block";
           }
