@@ -391,8 +391,8 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       previous.appendChild(useButton);
       previous.appendChild(document.createTextNode(corrected ?
-        "? Tap it to use the corrected address, or keep what you entered." :
-        ". Tap it to use that address again, or keep what you entered."));
+        "? Tap it to use the corrected address, or continue with the address you entered." :
+        ". Tap it to use that address again, or continue with the address you entered."));
       previous.style.display = "block";
     }
     nameInput.addEventListener("input", refreshPrevious);
