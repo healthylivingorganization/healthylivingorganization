@@ -14,7 +14,7 @@
  * change reaches visitors even before the static copies are re-synced.
  */
 window.HLO_SITE_CONFIG = {
-  siteVersion: "2026.12.28.3",
+  siteVersion: "2026.12.28.4",
   phoneDisplay: "(617) 544-9372",
   phoneIntl: "+1-617-544-9372",
   phoneTel: "tel:+16175449372",

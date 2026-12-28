@@ -554,10 +554,28 @@ document.addEventListener("DOMContentLoaded", function () {
               try {
                 localStorage.setItem(LAST_CONTACT_KEY, JSON.stringify({ name: data.name || "", email: data.email }));
               } catch (e) { /* private mode: repeat-email help simply will not persist */ }
-            } else if (data.email) {
+            } else if (data.email && form.getAttribute("data-form") !== "signin" &&
+                       form.getAttribute("data-form") !== "registration") {
+              // Inquiry forms only. Sign-in sends no email (the address was
+              // confirmed at registration) and registration's own message
+              // already covers its automated welcome email.
               successText += " We will reply to " + data.email + " — please check that address is correct.";
             }
             msg.textContent = successText;
+            if (form.getAttribute("data-form") === "signin") {
+              // Returning member: useful next steps, no email language.
+              msg.appendChild(document.createTextNode(" See your "));
+              var pointsLink = document.createElement("a");
+              pointsLink.href = "points";
+              pointsLink.textContent = "Smile Points";
+              msg.appendChild(pointsLink);
+              msg.appendChild(document.createTextNode(" or visit the "));
+              var circleLink = document.createElement("a");
+              circleLink.href = "loyal-circle";
+              circleLink.textContent = "Loyal Circle";
+              msg.appendChild(circleLink);
+              msg.appendChild(document.createTextNode("."));
+            }
             msg.style.display = "block";
           }
           // Sign-in success: keep the session token so the site knows the
