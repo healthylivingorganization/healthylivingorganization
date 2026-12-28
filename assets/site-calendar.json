@@ -54,7 +54,7 @@
       "title": "Board ad closes (Handshake)"
     },
     {
-      "date": "2026-12-31",
+      "date": null,
       "id": "ai-videos",
       "kind": "launch",
       "liveCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. All three videos are live now.",
@@ -76,7 +76,7 @@
       "title": "Finance Tracker goes live"
     },
     {
-      "date": "2027-01-04",
+      "date": null,
       "id": "surveys",
       "kind": "launch",
       "liveCopy": "Short surveys on this site, anonymous by default. First up: &ldquo;What should HLO do next?&rdquo; — answer it now.",
@@ -99,11 +99,11 @@
       "videoSrc": "assets/ai-literacy-video2.mp4"
     },
     {
-      "date": "2026-12-31",
+      "date": null,
       "id": "ai-video-3",
       "kind": "launch",
       "page": "ai-literacy",
-      "pillLive": "Video 3 · December 2026",
+      "pillLive": "Video 3",
       "pillSoon": "Video 3 · Coming when our audience is here",
       "status": "planned",
       "title": "AI literacy Video 3: Using AI for Resumes & Job Search",
@@ -150,5 +150,5 @@
       "title": "Quincy resources listings re-check (verified December 2026)"
     }
   ],
-  "updated": "2026-12-27"
+  "updated": "2026-12-28"
 }
