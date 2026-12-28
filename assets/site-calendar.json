@@ -4,7 +4,7 @@
     {
       "bullets": [
         "the first President's monthly note is sent",
-        "the first survey and the Finance Tracker go live as their checks finish",
+        "the Finance Tracker is live for everyone; the first survey is planned as a spring honors project",
         "the first fundraiser host is recruited",
         "the board ad closes and every applicant is invited into the circle"
       ],
@@ -59,7 +59,7 @@
       "kind": "launch",
       "liveCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. All three videos are live now.",
       "page": "loyal-circle",
-      "soonCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Videos 1 and 2 are live now; Video 3 follows in December.",
+      "soonCopy": "&ldquo;AI in Everyday Life&rdquo; — short videos in plain words. Videos 1 and 2 are live now; Video 3 will be released when the site has actual visitors.",
       "status": "planned",
       "title": "AI literacy videos 2 and 3 live (Loyal Circle door card)"
     },
@@ -67,7 +67,7 @@
       "date": "2027-01-04",
       "id": "finance-tracker",
       "kind": "launch",
-      "liveCopy": "Photograph receipts, track income and expenses, download your records. Open now — free for circle members. <a href=\"finance/\">Open the Finance Tracker →</a>",
+      "liveCopy": "Photograph receipts, track income and expenses, download your records. Open now — free for everyone; circle members hear about new lessons first. <a href=\"finance/\">Open the Finance Tracker →</a>",
       "page": "loyal-circle",
       "pillLive": "Live",
       "pillSoon": "Coming soon",
@@ -104,7 +104,7 @@
       "kind": "launch",
       "page": "ai-literacy",
       "pillLive": "Video 3 · December 2026",
-      "pillSoon": "Video 3 · December 2026 · Coming soon",
+      "pillSoon": "Video 3 · Coming when our audience is here",
       "status": "planned",
       "title": "AI literacy Video 3: Using AI for Resumes & Job Search",
       "videoSrc": null
