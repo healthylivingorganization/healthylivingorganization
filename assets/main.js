@@ -160,6 +160,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!signinLink.getAttribute("data-signout-bound")) {
           signinLink.setAttribute("data-signout-bound", "1");
           signinLink.addEventListener("click", function (event) {
+            // This handler stays bound for the life of the page, including
+            // after sign-out flips the link back to "Sign In". Only
+            // intercept the click while actually signed in; otherwise let
+            // the restored sign-in href navigate normally. (Without this
+            // guard, clicking "Sign In" after logging out did nothing
+            // until a manual reload — reported 2026-12-28.)
+            if (!(hloUser() && hloToken())) return;
             event.preventDefault();
             hloSignOut();
           });
@@ -274,6 +281,20 @@ document.addEventListener("DOMContentLoaded", function () {
   // Games call this after an award so the chip updates without a reload.
   window.hloRefreshPointsChip = hloRefreshPointsChip;
   updateSignedInUI();
+  // Visible site-version stamp in the footer (single source:
+  // assets/site-config.js). Lets anyone confirm at a glance whether they
+  // are looking at the current deploy or a stale cached page.
+  (function stampVersion() {
+    var cfg = window.HLO_SITE_CONFIG;
+    var footerBottom = document.querySelector(".footer-bottom");
+    if (!cfg || !cfg.siteVersion || !footerBottom) return;
+    if (footerBottom.querySelector("[data-hlo-version-stamp]")) return;
+    var p = document.createElement("p");
+    p.className = "small";
+    p.setAttribute("data-hlo-version-stamp", "1");
+    p.textContent = "Site version " + cfg.siteVersion;
+    footerBottom.appendChild(p);
+  })();
   (function checkSession() {
     if (!hloToken()) return;
     fetch("/api/session", { headers: hloAuthHeaders() })

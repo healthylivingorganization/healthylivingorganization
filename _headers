@@ -16,3 +16,27 @@
 
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Freshness (2026-12-28, "I do not see any changes yet"): HTML must
+# revalidate on every visit so a new deploy is visible without a hard
+# refresh; the stamped JS/CSS below carry ?v=<siteVersion> (see
+# assets/site-config.js + hidden_files/site-change-bot.py), so each
+# version is a new URL and may cache hard. site-calendar.json is
+# deliberately NOT listed: it must stay fresh.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/main.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/share.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/site-config.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/styles.css
+  Cache-Control: public, max-age=31536000, immutable
