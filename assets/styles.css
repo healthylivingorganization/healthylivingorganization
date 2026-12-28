@@ -1729,3 +1729,7 @@ body.fin-page .txn-row:hover { transform: translateY(-1px); box-shadow: var(--sh
   .share-tile-icon, .picker-glyph, .timeline-date { border: 1px solid CanvasText; }
   .btn:disabled, .btn[disabled] { color: GrayText; border-color: GrayText; }
 }
+
+/* Auth page switch links: whole phrase is the link, clearly clickable */
+.auth-switch-link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.auth-switch-link:hover, .auth-switch-link:focus-visible { color: #b45309; }
