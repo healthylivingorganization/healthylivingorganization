@@ -14,15 +14,14 @@
  * change reaches visitors even before the static copies are re-synced.
  */
 window.HLO_SITE_CONFIG = {
-  siteVersion: "2026.12.28.1",
+  siteVersion: "2026.12.28.2",
   phoneDisplay: "(617) 544-9372",
   phoneIntl: "+1-617-544-9372",
   phoneTel: "tel:+16175449372",
   email: "healthylivingorganization@outlook.com",
-  // Retired public numbers. The bot replaces every format of these
-  // (display / +1-... / tel: / bare digits) and --check fails if any
-  // remains in a public file. Add the outgoing number here on a change.
-  previousPhones: ["(781) 654-5522"]
+  // Retired numbers are tracked inside the (hidden) change bot, not
+  // here, so an old number never appears on the public site.
+  previousPhones: []
 };
 
 (function () {
