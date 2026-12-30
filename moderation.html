@@ -92,6 +92,10 @@
           <h2>Messages</h2>
           <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Read-only — reply to the sender by email from the org inbox.</p>
           <div id="messages-list" style="margin-bottom: 32px;"></div>
+          <h2>Volunteer &amp; board interest</h2>
+          <p class="small">Submissions from the volunteer / board interest form. Change status here; reply to the person by email from the org inbox. Interest is not a board appointment.</p>
+          <p><button class="btn ghost" type="button" id="volunteers-csv">Download CSV</button></p>
+          <div id="volunteers-list" style="margin-bottom: 32px;"></div>
           <h2>Leads — where visitors came from</h2>
           <p class="small">Every form (contact, register, proposals, inquiries) records its first-touch source: UTM/ref link, referrer domain, landing page and form page. Use unique links per channel, e.g. <code>?utm_source=handshake&amp;utm_medium=board-ad</code>, <code>?utm_source=idealist</code>, <code>?utm_source=taproot</code>, <code>?utm_source=zeffy</code>, <code>?ref=qr-flyer</code>. No IP or fingerprint is stored.</p>
           <div id="leads-counts" style="margin-bottom:12px;"></div>
@@ -427,6 +431,41 @@
       var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})); a.download="hlo-leads.csv"; a.click();
     });
 
+    var allVolunteers = [];
+    function renderVolunteers(rows) {
+      allVolunteers = rows;
+      var container = document.getElementById("volunteers-list");
+      container.innerHTML = "";
+      if (!rows.length) { container.appendChild(el("p", "No volunteer or board interest yet.", "small")); return; }
+      rows.forEach(function (v) {
+        var box = el("div", null, "give-box"); box.style.marginBottom = "16px";
+        box.appendChild(el("h3", v.name + " — " + v.interest_type + " (" + v.status + ")"));
+        box.appendChild(el("p", v.email + (v.phone ? " · " + v.phone : "") + " · prefers " + (v.contact_preference || "Email") + ((v.city || v.state) ? " · " + [v.city, v.state].filter(Boolean).join(", ") : "") + " · " + v.created_at, "small"));
+        box.appendChild(el("p", "Interests: " + v.interests + " | Skills: " + v.skills + (v.skills_other ? " | Other: " + v.skills_other : ""), "small"));
+        box.appendChild(el("p", "Time: " + v.hours + " · " + v.commitment + " · " + v.mode + (v.start_timing ? " · starts " + v.start_timing : "") + " · monthly note: " + (v.consent_monthly_note ? "yes" : "no"), "small"));
+        if (v.message) box.appendChild(el("p", v.message));
+        if (v.admin_notes) box.appendChild(el("p", "Admin note: " + v.admin_notes, "small"));
+        var sel = document.createElement("select");
+        ["new", "contacted", "matched", "archived", "spam"].forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o); });
+        sel.value = v.status;
+        var btn = el("button", "Save status", "btn ghost"); btn.type = "button";
+        btn.addEventListener("click", function () {
+          api("/api/admin/volunteers", { method: "POST", body: JSON.stringify({ id: v.id, status: sel.value }) }).then(function (r) {
+            showStatus(r.body && r.body.ok ? "Volunteer status updated." : ((r.body && r.body.error) || "Could not update status."));
+            if (r.body && r.body.ok) v.status = sel.value;
+          });
+        });
+        box.appendChild(sel); box.appendChild(document.createTextNode(" ")); box.appendChild(btn);
+        container.appendChild(box);
+      });
+    }
+    document.getElementById("volunteers-csv").addEventListener("click", function () {
+      var head = ["id","created_at","name","email","phone","contact_preference","city","state","interest_type","interests","skills","skills_other","hours","commitment","mode","start_timing","message","consent_monthly_note","status","admin_notes"];
+      function q(v) { var s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+      var lines = [head.join(",")].concat(allVolunteers.map(function (v) { return head.map(function (h) { return q(v[h]); }).join(","); }));
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "hlo-volunteers.csv"; a.click();
+    });
+
     function loadAll() {
       api("/api/admin/pending").then(function (result) {
         if (result.body && result.body.ok) {
@@ -443,6 +482,9 @@
         if (result.body && result.body.ok) renderUsers(result.body.users || []);
       }).catch(function () { /* users list is secondary; pending items matter most */ });
       api("/api/admin/leads").then(function(result){ if(result.body&&result.body.ok) renderLeads(result.body.leads||[],result.body.counts||[]); }).catch(function(){});
+      api("/api/admin/volunteers").then(function (result) {
+        if (result.body && result.body.ok) renderVolunteers(result.body.volunteers || []);
+      }).catch(function () { /* volunteer list is secondary */ });
       api("/api/admin/messages").then(function (result) {
         if (result.body && result.body.ok) renderMessages(result.body.messages || []);
       }).catch(function () { /* messages list is secondary; pending items matter most */ });
