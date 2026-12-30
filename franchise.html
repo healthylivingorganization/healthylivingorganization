@@ -31,7 +31,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
-  <div style="background:#b91c1c;color:#fff;text-align:center;padding:10px;font-weight:700;">PREVIEW — not live yet. Franchise Detailed Paper (PDF) in original design, enlarged Options, linked in text under “Who it suits” for Nikita to check.</div>
+  <div style="background:#b91c1c;color:#fff;text-align:center;padding:10px;font-weight:700;">PREVIEW — not live yet. Updated Franchise Detailed Paper (original logo, options + numbers restated) and application fields from the original franchise application, for Nikita to check.</div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="header-inner">
@@ -96,17 +96,26 @@
         </form>
 
         <h2 style="margin-top: 48px;" id="application">Franchise application</h2>
-        <p>Tell us about yourself, your town, timeline, and experience. We will keep your application on file and contact you as the program is built. No bank, tax, ID, or income documents are asked at this stage.</p>
+        <p>Tell us about yourself, your town, timeline, and experience. We will keep your application on file and contact you as the program is built. Fields follow our original franchise application, simplified for the web. No bank, tax, ID, income, or net-worth documents are asked at this stage — confidential financial details come later, after an NDA, only if we both continue. Each partner/shareholder would complete their own form at that stage.</p>
         <form class="site-form" data-form="franchise" method="post" style="margin-top: 24px;">
           <input type="hidden" name="kind" value="application">
           <div class="field"><label for="fa-name">Your name</label><input type="text" id="fa-name" name="name" required autocomplete="name"></div>
           <div class="field"><label for="fa-email">Email</label><input type="email" id="fa-email" name="email" required autocomplete="email"></div>
-          <div class="field"><label for="fa-town">Where would you like to run a sauna?</label><input type="text" id="fa-town" name="town" required></div>
+          <div class="field"><label for="fa-town">Territory of interest — town, state/county, country</label><input type="text" id="fa-town" name="town" required></div>
           <div class="field"><label for="fa-phone">Phone (optional)</label><input type="tel" id="fa-phone" name="phone" autocomplete="tel"></div>
           <div class="field"><label for="fa-timeline">Timeline</label><select id="fa-timeline" name="timeline"><option>Just learning</option><option>Within 1 year</option><option>1-3 years</option><option>Later / not sure</option></select></div>
           <div class="field"><label for="fa-exp">Experience</label><textarea id="fa-exp" name="experience" placeholder="Business, events/hospitality/wellness, driving/towing, building/repair, outreach"></textarea></div>
           <div class="field"><label for="fa-venues">Venues / community settings in mind</label><textarea id="fa-venues" name="venues" placeholder="Races, festivals, neighbourhood gatherings"></textarea></div>
           <div class="field"><label for="fa-hours">Hours per week you could give</label><select id="fa-hours" name="hours"><option>Not sure</option><option>Under 5</option><option>5-10</option><option>10-20</option><option>20+</option></select></div>
+          <div class="field"><label for="fa-contact">Preferred contact method</label><select id="fa-contact" name="preferred_contact"><option>Email</option><option>Phone call</option><option>Text message</option></select></div>
+          <div class="field"><label for="fa-type">Applying as</label><select id="fa-type" name="applicant_type"><option>Just me</option><option>Me with partner(s)</option><option>Existing business</option></select></div>
+          <div class="field"><label for="fa-role">Your role</label><select id="fa-role" name="role"><option>Owner-operator (day to day)</option><option>Owner with a manager</option><option>Investor</option><option>Not sure yet</option></select></div>
+          <div class="field"><label for="fa-occupation">Current occupation / business background</label><input type="text" id="fa-occupation" name="occupation" placeholder="One line is fine"></div>
+          <div class="field"><label for="fa-otherbiz">Do you own or have an interest in a spa, mobile, or other business?</label><textarea id="fa-otherbiz" name="other_business" placeholder="Yes/no, and a brief description"></textarea></div>
+          <div class="field"><label for="fa-markets">Immediate markets / customers you have in mind</label><textarea id="fa-markets" name="markets"></textarea></div>
+          <div class="field"><label for="fa-customer">Have you been a Mobile Sauna customer? How did you hear about us? (optional)</label><input type="text" id="fa-customer" name="customer_source"></div>
+          <div class="field"><label for="fa-languages">Languages you speak (optional)</label><input type="text" id="fa-languages" name="languages"></div>
+          <div class="field"><label for="fa-invest">Investment readiness (optional, broad range only — details later, confidentially)</label><select id="fa-invest" name="investment_range"><option>Prefer to discuss later</option><option>Under $75,000</option><option>$75,000–$150,000</option><option>$150,000–$300,000</option><option>Over $300,000</option></select></div>
           <div class="field"><label for="fa-msg">Anything else you would like us to know?</label><textarea id="fa-msg" name="message"></textarea></div>
           <div class="field"><label><input type="checkbox" name="consent" value="yes" required> I understand this is an application to start a conversation only — no offer, territory, fee, or income promise — and HLO may contact me about Mobile Sauna franchise development.</label></div>
           <button class="btn" type="submit">Send franchise application</button>
