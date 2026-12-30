@@ -17,16 +17,7 @@ export async function onRequestPost(context) {
   const name = str(body.name, 200);
   const email = str(body.email, 254).toLowerCase();
   const town = str(body.town, 200);
-  if (body.consent !== "yes" && body.consent !== true) {
-    return fail("Please confirm you understand this is an interest application only.");
-  }
-  const extra = [
-    ["Phone", body.phone], ["Timeline", body.timeline],
-    ["Experience", body.experience], ["Venues", body.venues],
-    ["Hours/week", body.hours],
-  ].filter(([, v]) => v).map(([k, v]) => k + ": " + str(v, 1000)).join("\n");
-  const message = [body.message ? str(body.message, 5000) : "", extra]
-    .filter(Boolean).join("\n\n") || null;
+  const message = body.message ? str(body.message, 5000) : null;
   if (name.length < 2) return fail("Please enter your name.");
   if (!isEmail(email)) return fail("Please enter a valid email address.");
   if (town.length < 2) return fail("Please tell us where you would like to run a sauna.");
@@ -37,5 +28,5 @@ export async function onRequestPost(context) {
     .run();
 
   await recordLead(db, body, "franchise", name, email, town);
-  return ok({ message: "Thank you! Your franchise interest application was received — we will contact you as the program is built." });
+  return ok({ message: "Thank you! Your request was sent — we will email you the franchise information pack." });
 }
