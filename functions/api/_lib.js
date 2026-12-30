@@ -365,11 +365,12 @@ export async function queueContactAutoReply(db, contactMessageId, name, email, s
     ).bind(email).first();
     if (Number(counts?.total || 0) >= 30) return false;
     if (!opts.skipPerEmailCap && Number(counts?.for_email || 0) >= 3) return false;
+    const status = ["pending", "held_preview"].includes(opts.status) ? opts.status : "pending";
     const result = await db.prepare(
       "INSERT OR IGNORE INTO contact_autoreply_queue " +
-      "(contact_message_id, name, email, subject, kind, ref_id) VALUES (?, ?, ?, ?, ?, ?)"
+      "(contact_message_id, name, email, subject, kind, ref_id, status) VALUES (?, ?, ?, ?, ?, ?, ?)"
     ).bind(contactMessageId || null, str(name, 200), str(email, 254).toLowerCase(),
-      str(subject, 200), kind, refId).run();
+      str(subject, 200), kind, refId, status).run();
     return Number(result?.meta?.changes || 0) > 0;
   } catch (e) {
     return false; // auto-reply queueing must never break the contact form

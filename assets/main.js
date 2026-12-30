@@ -562,6 +562,14 @@ document.addEventListener("DOMContentLoaded", function () {
               successText += " We will reply to " + data.email + " — please check that address is correct.";
             }
             msg.textContent = successText;
+            if (result.body.workflow_url) {
+              msg.appendChild(document.createTextNode(" "));
+              var workflowLink = document.createElement("a");
+              workflowLink.href = result.body.workflow_url;
+              workflowLink.textContent = "Continue to the confidentiality agreement";
+              msg.appendChild(workflowLink);
+              msg.appendChild(document.createTextNode("."));
+            }
             if (form.getAttribute("data-form") === "signin") {
               // Returning member: useful next steps, no email language.
               msg.appendChild(document.createTextNode(" See your "));
