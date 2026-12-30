@@ -1,10 +1,14 @@
-// POST /api/volunteer — volunteer & board interest form (PREVIEW branch).
+// POST /api/volunteer — volunteer & board interest form.
 // Mirrors contact.js: rate limit -> db guard -> honeypot/min-time silent
-// drop -> server validation + allowlists -> INSERT -> recordLead.
-// Confirmation email is NOT queued in preview: the existing queue sends a
-// fixed contact-message template, so volunteer copy must be added to the
-// Outlook bot before launch (gate in IMPLEMENTATION-PLAN.md).
-import { ok, fail, readBody, isEmail, str, rateLimited, dbOrFail, recordLead } from "./_lib.js";
+// drop -> server validation + allowlists -> INSERT -> recordLead ->
+// queue mail. Two fixed-template rows go into the shared Outlook queue
+// (same pacing/caps as contact): a confirmation to the person and an
+// internal notification to the org inbox, both kind/ref_id-tagged so the
+// bot reads the detail from volunteer_interest. Spam-status rows queue
+// neither. The website never sends mail itself.
+import { ok, fail, readBody, isEmail, str, rateLimited, dbOrFail, recordLead,
+  queueContactAutoReply, contactEmailBounceInfo, ADMIN_EMAIL,
+  VOLUNTEER_CONFIRMATION_SUBJECT, VOLUNTEER_NOTIFICATION_SUBJECT } from "./_lib.js";
 
 const INTEREST_TYPES = ["Volunteer", "Board of directors", "Both volunteer and board", "Not sure yet"];
 const CONTACT_PREFS = ["Email", "Text message", "Phone call", "Either email or text"];
@@ -87,17 +91,56 @@ export async function onRequestPost(context) {
   const status = isSpam ? "spam" : "new";
   const adminNotes = dup ? "possible duplicate" : null;
 
-  await db.prepare(
+  const inserted = await db.prepare(
     "INSERT INTO volunteer_interest (name, email, phone, contact_preference, city, state, interest_type, interests, skills, skills_other, hours, commitment, mode, start_timing, message, consent_contact, consent_monthly_note, consent_version, status, admin_notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
   ).bind(name, email, phone || null, contactPreference, city || null, state || null, interestType,
     JSON.stringify(interests), JSON.stringify(skills), skillsOther || null, hours, commitment, mode,
     startTiming || null, message || null, 1, truthy(body.consent_monthly_note) ? 1 : 0,
     CONSENT_VERSION, status, adminNotes).run();
+  const volunteerId = inserted?.meta?.last_row_id || null;
 
   await recordLead(db, body, "volunteer", name, email, interestType);
+
+  // Confirmation to the person + notification to HLO. A recently bounced
+  // address gets no new confirmation (sender reputation, same rule as
+  // contact.js) but HLO is still notified — the address may be a typo.
+  let confirmationQueued = false;
+  let notificationQueued = false;
+  let bounce = { bounced: false, recent: false };
+  if (!isSpam) {
+    bounce = await contactEmailBounceInfo(db, name, email);
+    if (!bounce.recent) {
+      confirmationQueued = await queueContactAutoReply(
+        db, null, name, email, VOLUNTEER_CONFIRMATION_SUBJECT,
+        { kind: "volunteer_confirmation", refId: volunteerId }
+      );
+    }
+    notificationQueued = await queueContactAutoReply(
+      db, null, name, ADMIN_EMAIL, VOLUNTEER_NOTIFICATION_SUBJECT,
+      { kind: "volunteer_notification", refId: volunteerId, skipPerEmailCap: true }
+    );
+  }
+
+  const safeSenders = "We will reply from healthylivingorganization@outlook.com — " +
+    "please add that address to your contacts and safe senders, and check your " +
+    "junk or spam folder if you do not see our reply. You can also text us at (617) 544-9372.";
+  let messageOut;
+  if (bounce.recent) {
+    messageOut = "Thank you! Your volunteer / board interest was received. Please note: " +
+      "last time, our confirmation email to " + email + " bounced back as undeliverable, " +
+      "so we did not send another one. Please check the spelling, or contact us again " +
+      "with a different email address so we can reply to you. " + safeSenders;
+  } else if (confirmationQueued) {
+    messageOut = "Thank you! Your volunteer / board interest was received and a " +
+      "confirmation email is queued. " + safeSenders;
+  } else {
+    messageOut = "Thank you! Your volunteer / board interest was received. " + safeSenders;
+  }
+  if (dup) messageOut += " Already registered? Just reply to our email and we will use your newest note.";
   return ok({
-    message: "Thank you! Your volunteer / board interest was received. We will reply from healthylivingorganization@outlook.com — please add that address to your contacts and safe senders, and check your junk or spam folder if you do not see our reply. You can also text us at (617) 544-9372." +
-      (dup ? " Already registered? Just reply to our email and we will use your newest note." : ""),
-    confirmation_queued: false,
+    message: messageOut,
+    confirmation_queued: confirmationQueued,
+    notification_queued: notificationQueued,
+    email_bounced_before: bounce.bounced,
   });
 }

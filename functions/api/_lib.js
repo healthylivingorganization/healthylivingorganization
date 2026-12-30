@@ -260,6 +260,14 @@ export async function recordLead(db, body, leadType, name, email, detail){
 // run, spaced out, from healthylivingorganization@outlook.com. Brevo is not
 // used. Caps stop a form flood from turning into an Outlook flood: at most
 // 3 queued/sent confirmations per email per day and 30 per day overall.
+// Volunteer/board form templates (2026-12-30). The stored queue subject is
+// the exact marker the Outlook bot matches on, like the welcome subject.
+// Keep these strings identical in contact-autoreply-bot.py.
+export const VOLUNTEER_CONFIRMATION_SUBJECT =
+  "Thank you for your interest in volunteering with Healthy Living Organization";
+export const VOLUNTEER_NOTIFICATION_SUBJECT =
+  "New volunteer / board interest — Healthy Living Organization";
+
 export async function ensureContactAutoReplyTable(db) {
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS contact_autoreply_queue (" +
@@ -268,8 +276,19 @@ export async function ensureContactAutoReplyTable(db) {
     "name TEXT NOT NULL, email TEXT NOT NULL, subject TEXT NOT NULL, " +
     "status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0, " +
     "created_at TEXT NOT NULL DEFAULT (datetime('now')), " +
-    "claimed_at TEXT, sent_at TEXT, last_error TEXT)"
+    "claimed_at TEXT, sent_at TEXT, last_error TEXT, " +
+    "kind TEXT NOT NULL DEFAULT 'contact', ref_id INTEGER)"
   ).run();
+  // kind/ref_id were added 2026-12-30 for volunteer confirmation +
+  // HLO notification rows (ref_id = volunteer_interest.id).
+  const cols = await db.prepare("PRAGMA table_info(contact_autoreply_queue)").all();
+  const have = new Set((cols.results || []).map((c) => c.name));
+  if (!have.has("kind")) {
+    await db.prepare("ALTER TABLE contact_autoreply_queue ADD COLUMN kind TEXT NOT NULL DEFAULT 'contact'").run();
+  }
+  if (!have.has("ref_id")) {
+    await db.prepare("ALTER TABLE contact_autoreply_queue ADD COLUMN ref_id INTEGER").run();
+  }
   await db.prepare(
     "CREATE INDEX IF NOT EXISTS idx_contact_autoreply_status_created " +
     "ON contact_autoreply_queue(status, created_at, id)"
@@ -323,20 +342,34 @@ export async function contactEmailBounceInfo(db, name, email) {
   }
 }
 
-export async function queueContactAutoReply(db, contactMessageId, name, email, subject) {
+// opts: { kind, refId, skipPerEmailCap }. The 30/day total always counts
+// every kind (Outlook pacing); skipPerEmailCap is only for the internal
+// HLO notification, whose recipient is the org inbox itself — the
+// 3-per-email cap must not silence it after three submissions in a day.
+export async function queueContactAutoReply(db, contactMessageId, name, email, subject, opts = {}) {
   try {
     await ensureContactAutoReplyTable(db);
+    const kind = str(opts.kind || "contact", 40) || "contact";
+    const refId = Number.isInteger(opts.refId) && opts.refId > 0 ? opts.refId : null;
+    if (refId) {
+      const existing = await db.prepare(
+        "SELECT id FROM contact_autoreply_queue WHERE kind = ? AND ref_id = ? LIMIT 1"
+      ).bind(kind, refId).first();
+      if (existing) return true; // already queued for this record; no duplicate
+    }
     const counts = await db.prepare(
       "SELECT " +
       "SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) AS for_email, COUNT(*) AS total " +
       "FROM contact_autoreply_queue WHERE created_at >= datetime('now', '-1 day') " +
       "AND status IN ('pending', 'sending', 'sent', 'unknown')"
     ).bind(email).first();
-    if (Number(counts?.for_email || 0) >= 3 || Number(counts?.total || 0) >= 30) return false;
+    if (Number(counts?.total || 0) >= 30) return false;
+    if (!opts.skipPerEmailCap && Number(counts?.for_email || 0) >= 3) return false;
     const result = await db.prepare(
       "INSERT OR IGNORE INTO contact_autoreply_queue " +
-      "(contact_message_id, name, email, subject) VALUES (?, ?, ?, ?)"
-    ).bind(contactMessageId || null, str(name, 200), str(email, 254).toLowerCase(), str(subject, 200)).run();
+      "(contact_message_id, name, email, subject, kind, ref_id) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(contactMessageId || null, str(name, 200), str(email, 254).toLowerCase(),
+      str(subject, 200), kind, refId).run();
     return Number(result?.meta?.changes || 0) > 0;
   } catch (e) {
     return false; // auto-reply queueing must never break the contact form
