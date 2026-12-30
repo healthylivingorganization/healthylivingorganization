@@ -21,7 +21,7 @@ export async function onRequestPost(context) {
   if (kind === "application" && body.consent !== "yes" && body.consent !== true) {
     return fail("Please confirm you understand this is an application to start a conversation only.");
   }
-  const extra = [["Phone",body.phone],["Timeline",body.timeline],["Experience",body.experience],["Venues",body.venues],["Hours/week",body.hours]]
+  const extra = [["Phone",body.phone],["Preferred contact",body.preferred_contact],["Timeline",body.timeline],["Applicant type",body.applicant_type],["Role",body.role],["Occupation",body.occupation],["Other business",body.other_business],["Experience",body.experience],["Venues",body.venues],["Markets",body.markets],["Customer/source",body.customer_source],["Languages",body.languages],["Investment range",body.investment_range],["Hours/week",body.hours]]
     .filter(([,v])=>v).map(([k,v])=>k+": "+str(v,1000)).join("\n");
   const message = ["["+kind.toUpperCase()+"]", body.message ? str(body.message,5000) : "", extra].filter(Boolean).join("\n\n");
   if (name.length < 2) return fail("Please enter your name.");
