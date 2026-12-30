@@ -108,6 +108,50 @@
           <p>Donors receive a written receipt and should ask their own tax adviser about deductibility.</p>
           <p><strong>Media contact:</strong> Nick Krasilnikov, President &mdash; <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a> &mdash; text <span data-hlo-phone>(617) 544-9372</span>. Written Q&amp;A and photos available on request; no live appearance promised.</p>
           <p><strong>Between Christmas and New Year, help bring Boston&rsquo;s Mobile Sauna&trade; back.</strong></p>
+          <div class="card" style="margin-top:24px">
+            <span class="pill">Share the word</span>
+            <h3>Help this story travel</h3>
+            <p>First round goal: <strong>$25,000</strong> &middot; founding gift recorded: <strong>$1</strong> &mdash; be a founding donor, help us get started.</p>
+            <div aria-label="Fundraising progress" style="background:#e8e2d6;border-radius:999px;height:16px;overflow:hidden"><div id="hlo-goal-bar" style="background:#173f35;height:100%;width:0;transition:width 1s ease"></div></div>
+            <p style="margin-top:16px">
+              <button type="button" id="hlo-share">Share this release</button>
+              <button type="button" id="hlo-copy-link">Copy press link</button>
+              <button type="button" id="hlo-copy-release">Copy release text</button>
+              <a href="mailto:?subject=Happy%20Holidays%20%E2%80%94%20help%20bring%20Quincy%27s%20Mobile%20Sauna%E2%84%A2%20back&body=Between%20Christmas%20and%20New%20Year%2C%20help%20bring%20Boston%27s%20Mobile%20Sauna%E2%84%A2%20back.%0Ahttps%3A%2F%2Fhealthylivingorganization.pages.dev%2Fpress">Email to a friend</a>
+            </p>
+            <p id="hlo-share-status" aria-live="polite"></p>
+            <details><summary><strong>For reporters: quick facts</strong></summary>
+              <ul>
+                <li>Patents: US 8,950,018 and US 9,283,143</li>
+                <li>Seen: Boston River Run 2015, BATV <em>Cosmo&rsquo;s Journal</em> 2016, Matryoshka Festival 2017, WCVB <em>Chronicle</em> 2020</li>
+                <li>Ask: founding donations, volunteers, board members, future franchise interest</li>
+                <li>Photos and written Q&amp;A: <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a></li>
+              </ul>
+            </details>
+            <details><summary><strong>What happens next?</strong></summary>
+              <p>Share the word, and help us aim to have it running again by next winter. The sauna is being rebuilt first; no return date or bookings are promised.</p>
+            </details>
+          </div>
+          <script>
+          (function(){
+            var bar=document.getElementById('hlo-goal-bar'); if(bar){requestAnimationFrame(function(){bar.style.width='2%';});}
+            var status=document.getElementById('hlo-share-status');
+            function say(t){if(status)status.textContent=t;}
+            var share=document.getElementById('hlo-share');
+            if(share)share.addEventListener('click',function(){
+              var data={title:document.title,text:"Between Christmas and New Year, help bring Boston's Mobile Sauna\u2122 back.",url:location.href.split('#')[0]+'#holiday-mobile-sauna-2026'};
+              if(navigator.share){navigator.share(data).catch(function(){});}
+              else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){say('Press link copied — paste it anywhere.');});}
+            });
+            var cl=document.getElementById('hlo-copy-link');
+            if(cl)cl.addEventListener('click',function(){navigator.clipboard.writeText(location.href.split('#')[0]+'#holiday-mobile-sauna-2026').then(function(){say('Press link copied.');});});
+            var cr=document.getElementById('hlo-copy-release');
+            if(cr)cr.addEventListener('click',function(){
+              var el=document.getElementById('holiday-mobile-sauna-2026');
+              navigator.clipboard.writeText(el.innerText).then(function(){say('Release text copied — ready to paste.');});
+            });
+          })();
+          </script>
         </article>
         <article>
           <p><strong>FOR IMMEDIATE RELEASE</strong></p>
