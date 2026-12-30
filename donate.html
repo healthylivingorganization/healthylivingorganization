@@ -68,9 +68,20 @@
       <div class="wrap">
         <div class="give-box">
           <h2>More ways to give — you choose</h2>
+          <h3>Where should your gift go?</h3>
+          <p><label for="cause-select">Choose a cause, then give below. On Zeffy, please select the same cause when asked.</label></p>
+          <p><select id="cause-select">
+            <option value="general">Healthy Living Organization generally</option>
+            <option value="mobile-sauna">Mobile Sauna Community Hydrotherapy — Goal $25,000</option>
+            <option value="health-teachings">Authentic Alternative Health Teachings — Goal $15,000</option>
+            <option value="law-clinic">Pro-Bono Law Clinic &amp; CNAP Program — Goal $35,000</option>
+            <option value="scholarships">Yanik Memorial Day Student Scholarships — Goal $20,000</option>
+            <option value="rural-housing">Rural Housing &amp; Home Health Agency Care — Goal $30,000</option>
+            <option value="hud-housing">HUD Housing Agency &amp; Homeless Prevention — Goal $25,000</option>
+          </select></p>
           <h3>Donate here with Stripe</h3>
           <p>Give by card under the Healthy Living Organization name. Stripe charges a card-processing fee (standard rate about 2.9% + 30¢ per gift), which is deducted from your donation, so HLO receives slightly less than the amount you give. Example: on a $100 gift, about $96.80 reaches HLO.</p>
-          <p><a class="btn" href="https://donate.stripe.com/eVq6oB2jFg2s6pt6BY7Zu00" target="_blank" rel="noopener">Donate with Stripe</a></p>
+          <p><a class="btn" id="stripe-donate-link" href="https://donate.stripe.com/eVq6oB2jFg2s6pt6BY7Zu00?client_reference_id=cause_general" target="_blank" rel="noopener">Donate with Stripe</a></p>
           <h3>Donate with Zeffy — 100% can reach HLO</h3>
           <p>Our secure Zeffy donation form is live for one-time, monthly, and yearly gifts. Zeffy charges HLO no platform or card fee. At checkout Zeffy may suggest an optional tip to support Zeffy itself — you can change it, including setting it to $0. If you set the tip to $0, 100% of your donation goes to Healthy Living Organization.</p>
           <p><a class="btn" href="https://www.zeffy.com/en-US/donation-form/donate-to-healthy-living-organization" target="_blank" rel="noopener">Donate on Zeffy</a></p>
@@ -259,5 +270,19 @@
 
   <script src="assets/site-config.js?v=2026.12.28.4"></script>
   <script src="assets/main.js?v=2026.12.28.4"></script>
+  <script>
+    // Cause capture before payment: the selector (or ?project=)
+    // rides into Stripe as client_reference_id=cause_<code>; the webhook
+    // records it in the cause ledger. Default: HLO generally.
+    (function(){
+      var sel=document.getElementById('cause-select');
+      var link=document.getElementById('stripe-donate-link');
+      if(!sel||!link) return;
+      var project=new URLSearchParams(location.search).get('project');
+      if(project && sel.querySelector('option[value="'+project+'"]')) sel.value=project;
+      function update(){ link.href='https://donate.stripe.com/eVq6oB2jFg2s6pt6BY7Zu00?client_reference_id=cause_'+sel.value; }
+      sel.addEventListener('change',update); update();
+    })();
+  </script>
 </body>
 </html>
