@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PREVIEW — Donation cause ledger test (not live)</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:920px;margin:0 auto;padding:20px;line-height:1.5;color:#1c2b1c}
+  .banner{background:#8a5a00;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700}
+  .card{border:1px solid #cfd8cf;border-radius:14px;padding:18px;margin:16px 0}
+  button{padding:10px 16px;border-radius:8px;border:1px solid #2e7d32;background:#2e7d32;color:#fff;cursor:pointer;margin:4px 4px 4px 0}
+  select{padding:9px;border-radius:8px;max-width:100%}
+  table{border-collapse:collapse;width:100%;font-size:.95em}
+  th,td{border-bottom:1px solid #e2e8e2;padding:7px 6px;text-align:left}
+  pre{background:#f4f7f4;border-radius:10px;padding:14px;overflow:auto;white-space:pre-wrap}
+  .test{color:#8a5a00;font-weight:700}
+</style>
+</head>
+<body>
+<p class="banner">PREVIEW — NOT LIVE. Nothing here sends email, takes payment, or changes public numbers.</p>
+<h1>Donation cause ledger — test page</h1>
+<p>Capture the cause <strong>before</strong> payment, record every gift in one HLO ledger,
+show verified totals per cause on the front page. Reply-ask is backup only.</p>
+
+<div class="card">
+  <h2>1. Where should your gift go? (cause selector test)</h2>
+  <select id="cause" aria-label="Where should your gift go?">
+    <option value="general">Healthy Living Organization generally</option>
+    <option value="mobile-sauna">Mobile Sauna Community Hydrotherapy — Goal $25,000</option>
+    <option value="health-teachings">Authentic Alternative Health Teachings — Goal $15,000</option>
+    <option value="law-clinic">Pro-Bono Law Clinic &amp; CNAP Program — Goal $35,000</option>
+    <option value="scholarships">Yanik Memorial Day Student Scholarships — Goal $20,000</option>
+    <option value="rural-housing">Rural Housing &amp; Home Health Agency Care — Goal $30,000</option>
+    <option value="hud-housing">HUD Housing Agency &amp; Homeless Prevention — Goal $25,000</option>
+  </select>
+  <p>Stripe Payment Link becomes:<br><code id="stripe-link"></code></p>
+  <p>On Zeffy, the donor selects the same cause in the Fund Designation question
+     (funds to create in Zeffy: General + the six causes, default General).</p>
+  <p><a href="donate">Open the preview Donate page</a> · <a href="./">Open the preview front page</a>
+     (goal cards read <code>/api/donation-totals</code>; at $0 they keep “Be a founding donor”).</p>
+</div>
+
+<div class="card">
+  <h2>2. Ledger totals (live read from D1)</h2>
+  <div id="totals">Loading…</div>
+  <h3 class="test">TEST seeds — labelled, excluded from public totals</h3>
+  <div id="test-ledger">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>3. Webhook dry-run (writes nothing, sends nothing)</h2>
+  <p>Simulates a paid Stripe checkout using the cause selected above, plus an
+     optional conflicting dropdown answer to prove the conflict flag.</p>
+  <label>Dropdown answer in checkout (optional):
+    <select id="custom">
+      <option value="">— none —</option>
+      <option>Mobile Sauna</option><option>Health Teachings</option>
+      <option>Law Clinic</option><option>Scholarships</option>
+      <option>Rural Housing</option><option>HUD Housing</option>
+      <option>HLO generally</option>
+    </select></label><br>
+  <button id="run-sim" type="button">Run dry-run simulation</button>
+  <button id="check-webhook" type="button">Check real webhook route (expect: secret not configured)</button>
+  <pre id="sim-out" aria-live="polite">Not run yet.</pre>
+</div>
+
+<div class="card">
+  <h2>4. Exact wording — APPROVAL GATE</h2>
+  <p><strong>Nothing sends or goes live until Nikita approves this exact wording.</strong>
+     Thank-you queue rows stay <code>held_approval</code>.</p>
+  <p>Subject: <strong>Thank you for supporting Healthy Living Organization</strong></p>
+  <pre id="wording">Run the dry-run above to see the full letter with amount, date, and cause recorded.</pre>
+</div>
+
+<script>
+const sel = document.getElementById('cause');
+const link = document.getElementById('stripe-link');
+function updateLink(){
+  link.textContent = 'https://donate.stripe.com/eVq6oB2jFg2s6pt6BY7Zu00?client_reference_id=cause_' + sel.value;
+}
+sel.addEventListener('change', updateLink); updateLink();
+
+const money = c => '$' + (c/100).toLocaleString('en-US',{minimumFractionDigits:2});
+fetch('api/donation-totals?preview=1').then(r=>r.json()).then(d=>{
+  let h = '<table><tr><th>Cause</th><th>Goal</th><th>Verified raised (public)</th><th>Front page shows</th></tr>';
+  for (const c of d.causes) h += `<tr><td>${c.label}</td><td>${c.goal_cents?money(c.goal_cents):'—'}</td><td>${money(c.raised_cents)}</td><td>${c.display==='raised' ? money(c.raised_cents)+' raised' : 'Be a founding donor — help us get started.'}</td></tr>`;
+  document.getElementById('totals').innerHTML = h + '</table>';
+  const t = d.preview_test_ledger;
+  let th = '<table><tr><th>Provider</th><th>TEST payment id</th><th>Amount</th><th>Cause</th><th>Public counted?</th></tr>';
+  for (const r of t.rows) th += `<tr><td>${r.provider}</td><td>${r.provider_payment_id}</td><td>${money(r.amount_cents)}</td><td>${r.cause_code}</td><td>${r.public_counted ? 'YES — BUG' : 'No (test)'}</td></tr>`;
+  th += '</table><p>Thank-you queue: ' + t.thankyou_queue_by_status.map(q=>`${q.status}: ${q.n}`).join(' · ') + '</p>';
+  document.getElementById('test-ledger').innerHTML = th;
+}).catch(e=>{ document.getElementById('totals').textContent = 'Totals failed to load: ' + e; });
+
+document.getElementById('run-sim').addEventListener('click', async () => {
+  const out = document.getElementById('sim-out');
+  out.textContent = 'Running…';
+  const r = await fetch('api/cause-ledger-simulate', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({client_reference_id:'cause_'+sel.value, custom_value:document.getElementById('custom').value, amount_cents:500})});
+  const d = await r.json();
+  out.textContent = JSON.stringify(d, null, 2);
+  if (d.would_queue_thankyou) document.getElementById('wording').textContent =
+    'Subject: ' + d.would_queue_thankyou.subject + '\n\n' + d.would_queue_thankyou.body;
+});
+document.getElementById('check-webhook').addEventListener('click', async () => {
+  const out = document.getElementById('sim-out');
+  out.textContent = 'Checking…';
+  const r = await fetch('api/stripe-webhook', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  out.textContent = 'POST /api/stripe-webhook -> HTTP ' + r.status + '\n' + (await r.text()) +
+    '\n\nExpected on preview: 503 secret not configured. The secret is created only when Nikita registers the endpoint in Stripe and sets it in Cloudflare — never in code.';
+});
+</script>
+</body>
+</html>

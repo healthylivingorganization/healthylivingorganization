@@ -174,7 +174,7 @@
             <h3><a href="projects/mobile-sauna">Mobile Sauna™ Community Hydrotherapy</a></h3>
             <p>Wellness, socialization, and companionship for communities in Boston &amp; Avon, MA.</p>
             <p class="goal">Goal: $25,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="mobile-sauna">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=mobile-sauna" aria-label="Support this project: Mobile Sauna Community Hydrotherapy">Support this project</a>
           </article>
           <article class="card">
@@ -182,7 +182,7 @@
             <h3><a href="projects/health-teachings">Authentic Alternative Health Teachings</a></h3>
             <p>Education on natural healing approaches and holistic wellness, for everyone — in-person teaching in Quincy and across Massachusetts.</p>
             <p class="goal">Goal: $15,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="health-teachings">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=health-teachings" aria-label="Support this project: Authentic Alternative Health Teachings">Support this project</a>
           </article>
           <article class="card">
@@ -190,7 +190,7 @@
             <h3><a href="projects/law-clinic">Pro-Bono Law Clinic &amp; CNAP Program</a></h3>
             <p>Free legal advice, employment services, and citizenship interview preparation for new Americans, across Massachusetts.</p>
             <p class="goal">Goal: $35,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="law-clinic">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=law-clinic" aria-label="Support this project: Pro-Bono Law Clinic and CNAP Program">Support this project</a>
           </article>
           <article class="card">
@@ -198,7 +198,7 @@
             <h3><a href="projects/scholarships">Yanik Memorial Day Student Scholarships</a></h3>
             <p>Educational grants for students in Nahant, MA.</p>
             <p class="goal">Goal: $20,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="scholarships">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=scholarships" aria-label="Support this project: Yanik Memorial Day Student Scholarships">Support this project</a>
           </article>
           <article class="card">
@@ -206,7 +206,7 @@
             <h3><a href="projects/rural-housing">Rural Housing &amp; Home Health Agency Care</a></h3>
             <p>Supportive care for seniors and families on the South Shore, MA.</p>
             <p class="goal">Goal: $30,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="rural-housing">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=rural-housing" aria-label="Support this project: Rural Housing and Home Health Agency Care">Support this project</a>
           </article>
           <article class="card">
@@ -214,7 +214,7 @@
             <h3><a href="projects/hud-housing">HUD Housing Agency &amp; Homeless Prevention</a></h3>
             <p>Group homes, day support, and homeless prevention help in Newtonville, MA.</p>
             <p class="goal">Goal: $25,000</p>
-            <p class="goal-note">Be a founding donor — help us get started.</p>
+            <p class="goal-note" data-cause="hud-housing">Be a founding donor — help us get started.</p>
             <a class="btn green" href="donate?project=hud-housing" aria-label="Support this project: HUD Housing Agency and Homeless Prevention">Support this project</a>
           </article>
         </div>
@@ -409,6 +409,17 @@
         });
       });
     })();
+  </script>
+  <script>
+    // Cause totals (preview): verified raised amounts replace the founding
+    // note only when > $0; at $0 the founding-donor wording stays.
+    fetch('api/donation-totals').then(function(r){return r.json();}).then(function(d){
+      (d.causes||[]).forEach(function(c){
+        if (!c.raised_cents || c.raised_cents <= 0) return;
+        var el=document.querySelector('[data-cause="'+c.code+'"]');
+        if (el) el.textContent='$'+(c.raised_cents/100).toLocaleString('en-US')+' raised of $'+(c.goal_cents/100).toLocaleString('en-US')+' goal';
+      });
+    }).catch(function(){});
   </script>
 </body>
 </html>
