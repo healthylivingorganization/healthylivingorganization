@@ -155,6 +155,7 @@
           <h2>Featured Initiative: Mobile Sauna™ &amp; Hydrotherapy</h2>
           <p>Socialization, companionship, disease prevention &amp; “gym for the lazy.” Our planned mobile sauna will bring wellness and community to Boston &amp; Avon, MA — we are raising founding funds to build it now; it is not running yet.</p>
           <p class="goal">Goal: $25,000 — Be a founding donor. Help us get started.</p>
+          <p class="goal-note" data-cause="mobile-sauna">Be a founding donor — help us get started.</p>
           <p>Tags: Alternative Health Teachings · Mobile Sauna Franchise · Pro-Bono Law Clinic · Youth Scholarships · Homeless Prevention</p>
           <div class="btn-row">
             <a class="btn" href="donate?project=mobile-sauna">Support this Initiative</a>
@@ -410,16 +411,6 @@
       });
     })();
   </script>
-  <script>
-    // Cause totals: verified raised amounts replace the founding
-    // note only when > $0; at $0 the founding-donor wording stays.
-    fetch('api/donation-totals').then(function(r){return r.json();}).then(function(d){
-      (d.causes||[]).forEach(function(c){
-        if (!c.raised_cents || c.raised_cents <= 0) return;
-        var el=document.querySelector('[data-cause="'+c.code+'"]');
-        if (el) el.textContent='$'+(c.raised_cents/100).toLocaleString('en-US')+' raised of $'+(c.goal_cents/100).toLocaleString('en-US')+' goal';
-      });
-    }).catch(function(){});
-  </script>
+  <script src="assets/donation-totals.js?v=2026.12.30.1" defer></script>
 </body>
 </html>
