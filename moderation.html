@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Moderation — Healthy Living Organization (HLO), Quincy, MA</title>
-  <meta name="description" content="Site owner moderation for Healthy Living Organization: approve blog posts and community ads, and manage supporter accounts.">
+  <meta name="description" content="Site owner sign-in for Healthy Living Organization.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://healthylivingorganization.pages.dev/moderation">
   <meta property="og:type" content="website">
@@ -60,14 +60,16 @@
     <section class="hero">
       <div class="wrap">
         <p class="eyebrow">Site owner</p>
-        <h1>Moderation</h1>
-        <p class="lead">Approve blog posts and community ads, read messages and suggestions, manage supporter accounts, and keep the books.</p>
+        <h1 id="mod-title">Site owner sign-in</h1>
+        <p class="lead" id="mod-lead" style="display: none;">Approve blog posts and community ads, read messages and suggestions, manage supporter accounts, and keep the books.</p>
       </div>
     </section>
     <section class="block">
       <div class="wrap">
-        <div class="honest-note" style="margin-bottom: 24px;">
-          Only the site owner — signed in as healthylivingorganization@outlook.com — can use this page.
+        <div id="mod-signed-out">
+          <p>This page is for the Healthy Living Organization site owner only. Please sign in with the owner account to continue.</p>
+        </div>
+        <div class="honest-note" id="mod-operational" style="margin-bottom: 24px; display: none;">
           Approving an item marks it approved in the database; approved posts and ads are then
           published on the site by the owner.
           <br><br>
@@ -77,10 +79,11 @@
           from the org inbox).
           <br><br>
           <strong>About the accounting ledger:</strong> every real dollar in or out is one row
-          in the ledger below, stored in cents. The ledger starts empty — HLO has no recorded
-          donations or expenses yet — and nothing is ever invented here.
+          in the ledger below, stored in cents, and nothing is ever invented here. Record each
+          gift and expense here as it happens, with its date and cause.
         </div>
         <p class="form-msg" id="mod-status" role="status">Checking your session…</p>
+        <p id="mod-signed-out-questions">Questions? Email <a href="mailto:healthylivingorganization@outlook.com">healthylivingorganization@outlook.com</a> or text <a href="sms:+16175449372">(617) 544-9372</a>.</p>
         <div id="mod-content" style="display: none;">
           <h2>Pending blog posts</h2>
           <div id="pending-blog" style="margin-bottom: 32px;"></div>
@@ -126,7 +129,7 @@
           </form>
           <div id="points-result" style="margin-bottom: 32px;"></div>
           <h2>Accounting</h2>
-          <p class="small">Every real dollar in or out is one row in the ledger. Amounts are stored in cents; the ledger starts empty.</p>
+          <p class="small">Every real dollar in or out is one row in the ledger. Amounts are stored in cents, and nothing is ever invented here.</p>
           <div id="ledger-totals" style="margin-bottom: 16px;"></div>
           <form class="site-form" id="ledger-add-form" method="post" style="margin-bottom: 24px;">
             <div class="field">
@@ -921,6 +924,16 @@
         showStatus("Only the site owner can use this page.");
         return;
       }
+      var titleEl = document.getElementById("mod-title");
+      if (titleEl) titleEl.textContent = "Moderation";
+      var leadEl = document.getElementById("mod-lead");
+      if (leadEl) leadEl.style.display = "block";
+      var operationalEl = document.getElementById("mod-operational");
+      if (operationalEl) operationalEl.style.display = "block";
+      var signedOutEl = document.getElementById("mod-signed-out");
+      if (signedOutEl) signedOutEl.style.display = "none";
+      var questionsEl = document.getElementById("mod-signed-out-questions");
+      if (questionsEl) questionsEl.style.display = "none";
       if (contentEl) contentEl.style.display = "block";
       showStatus("Signed in as " + result.body.user.name + " (" + result.body.user.email + ").");
       loadAll();
