@@ -90,8 +90,12 @@
           <p class="small">Approving a fundraiser publishes its campaign page at /fundraise/&lt;slug&gt; right away. The campaign page shows $0 raised until a real donation is recorded.</p>
           <div id="pending-fundraisers" style="margin-bottom: 32px;"></div>
           <h2>Messages</h2>
-          <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Reply by email from the org inbox, then log it in History / Add note with date and outcome.</p>
+          <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Reply by email from the org inbox, then log it in History / Add note with date and outcome. The small 🗑 Trash button moves a message to <strong>Deleted messages</strong> below — nothing is erased: the person’s name, email and message are kept and can be restored anytime.</p>
+          <p><label>Search messages <input id="messages-search" type="search" placeholder="name, email, subject…" style="min-width:260px;"></label></p>
           <div id="messages-list" style="margin-bottom: 32px;"></div>
+          <h2>Deleted messages</h2>
+          <p class="small">Trashed messages kept for recovery, with name and email. Press Restore to move one back to Messages. Every delete and restore is written to that person’s dated History.</p>
+          <div id="deleted-messages-list" style="margin-bottom: 32px;"></div>
           <h2>Volunteer &amp; board interest</h2>
           <p class="small">Submissions from the volunteer / board interest form. Change status here; reply to the person by email from the org inbox. Interest is not a board appointment.</p>
           <p><button class="btn ghost" type="button" id="volunteers-csv">Download CSV</button></p>
@@ -386,24 +390,59 @@
       });
     }
 
-    function renderMessages(messages) {
+    var allMessages = [], allDeletedMessages = [];
+    function messageMatches(msg, q) {
+      if (!q) return true;
+      return ((msg.name || "") + " " + (msg.email || "") + " " + (msg.subject || "") + " " + (msg.message || "")).toLowerCase().indexOf(q) !== -1;
+    }
+    function messageAction(msg, action) {
+      var label = action === "delete"
+        ? "Move this message from " + msg.name + " (" + msg.email + ") to Deleted messages?\n\nNothing is erased — name, email and message are kept below and can be restored."
+        : "Restore this message from " + msg.name + " (" + msg.email + ") back to Messages?";
+      if (!window.confirm(label)) return;
+      api("/api/admin/messages", { method: "POST", body: JSON.stringify({ id: msg.id, action: action }) }).then(function (r) {
+        showStatus(r.body && r.body.ok ? r.body.message : ((r.body && r.body.error) || "Could not update message."));
+        if (r.body && r.body.ok) loadMessages();
+      }).catch(function () { showStatus("Could not update message."); });
+    }
+    function renderMessageBox(msg, deleted) {
+      var box = el("div", null, "give-box");
+      box.style.marginBottom = "16px";
+      box.appendChild(el("h3", msg.subject));
+      box.appendChild(el("p", msg.message));
+      box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at +
+        (deleted ? " · deleted " + msg.deleted_at + (msg.deleted_by ? " by " + msg.deleted_by : "") : ""), "small"));
+      var btn = el("button", deleted ? "↩ Restore" : "🗑 Trash", "btn ghost");
+      btn.type = "button"; btn.style.fontSize = "0.85em"; btn.style.padding = "4px 10px";
+      btn.title = deleted ? "Restore to Messages" : "Move to Deleted messages (kept, restorable)";
+      btn.addEventListener("click", function () { messageAction(msg, deleted ? "restore" : "delete"); });
+      box.appendChild(btn);
+      appendHistory(box, "contact_message", msg.id, msg.email);
+      return box;
+    }
+    function renderMessages() {
+      var q = (document.getElementById("messages-search").value || "").trim().toLowerCase();
       var container = document.getElementById("messages-list");
       container.innerHTML = "";
-      if (!messages.length) {
-        container.appendChild(el("p", "No messages yet.", "small"));
-        return;
-      }
-      messages.forEach(function (msg) {
-        var box = el("div", null, "give-box");
-        box.style.marginBottom = "16px";
-        box.appendChild(el("h3", msg.subject));
-        box.appendChild(el("p", msg.message));
-        box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at, "small"));
-        appendHistory(box, "contact_message", msg.id, msg.email);
-        container.appendChild(box);
-      });
+      var rows = allMessages.filter(function (m) { return messageMatches(m, q); });
+      if (!rows.length) container.appendChild(el("p", q ? "No messages match that search." : "No messages yet.", "small"));
+      rows.forEach(function (msg) { container.appendChild(renderMessageBox(msg, false)); });
+      var del = document.getElementById("deleted-messages-list");
+      del.innerHTML = "";
+      var drows = allDeletedMessages.filter(function (m) { return messageMatches(m, q); });
+      if (!drows.length) del.appendChild(el("p", q ? "No deleted messages match that search." : "No deleted messages. Trashed messages will appear here for recovery.", "small"));
+      drows.forEach(function (msg) { del.appendChild(renderMessageBox(msg, true)); });
     }
-
+    function loadMessages() {
+      api("/api/admin/messages").then(function (result) {
+        if (result.body && result.body.ok) {
+          allMessages = result.body.messages || [];
+          allDeletedMessages = result.body.deleted_messages || [];
+          renderMessages();
+        }
+      }).catch(function () { /* messages list is secondary; pending items matter most */ });
+    }
+    document.getElementById("messages-search").addEventListener("input", renderMessages);
 
     var allLeads=[];
     function renderLeads(leads,counts){
@@ -611,9 +650,7 @@
       api("/api/admin/volunteers").then(function (result) {
         if (result.body && result.body.ok) renderVolunteers(result.body.volunteers || []);
       }).catch(function () { /* volunteer list is secondary */ });
-      api("/api/admin/messages").then(function (result) {
-        if (result.body && result.body.ok) renderMessages(result.body.messages || []);
-      }).catch(function () { /* messages list is secondary; pending items matter most */ });
+      loadMessages();
       loadLedger();
       loadContacts();
     }
