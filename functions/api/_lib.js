@@ -406,3 +406,20 @@ export async function ensureContactsTables(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_comms_entity ON admin_communications(entity_type, entity_id, event_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_comms_email ON admin_communications(entity_email_snapshot, event_at)").run();
 }
+
+// --- Messages trash (2027-01-01) -------------------------------------------
+// Soft-delete only: contact_messages rows are never hard-deleted by the
+// trash button. deleted_at/deleted_by mark a row as trashed; the person's
+// name/email/subject/message stay in the same table (the "second database"
+// view is Messages + Deleted messages), so anything can be restored.
+export async function ensureMessageTrash(db) {
+  const info = await db.prepare("PRAGMA table_info(contact_messages)").all();
+  const cols = (info.results || []).map((r) => r.name);
+  if (!cols.includes("deleted_at")) {
+    await db.prepare("ALTER TABLE contact_messages ADD COLUMN deleted_at TEXT").run();
+  }
+  if (!cols.includes("deleted_by")) {
+    await db.prepare("ALTER TABLE contact_messages ADD COLUMN deleted_by TEXT").run();
+  }
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_contact_messages_deleted ON contact_messages(deleted_at, created_at)").run();
+}
