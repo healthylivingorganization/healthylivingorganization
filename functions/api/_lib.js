@@ -375,3 +375,34 @@ export async function queueContactAutoReply(db, contactMessageId, name, email, s
     return false; // auto-reply queueing must never break the contact form
   }
 }
+
+// --- Backend contacts + dated communications (2027-01-01 preview) ----------
+// Admin-only press/influencer contacts imported from the verified CSV, plus
+// an append-only dated log of notes/communications for every person/contact
+// type. Tables auto-create (additive only); data is never exposed publicly —
+// every endpoint using these must requireAdmin first. No bulk-send exists.
+export async function ensureContactsTables(db) {
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS press_contacts (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, csv_id TEXT UNIQUE, " +
+    "name_department TEXT, outlet TEXT, category TEXT, territory TEXT, " +
+    "language TEXT, email TEXT, phone TEXT, source_url TEXT, " +
+    "verified_status TEXT, priority TEXT, pitch_angle TEXT, " +
+    "reply_status TEXT NOT NULL DEFAULT 'not contacted', " +
+    "loyal_circle_stage TEXT NOT NULL DEFAULT 'prospect', notes TEXT, " +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "updated_at TEXT NOT NULL DEFAULT (datetime('now')))"
+  ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS admin_communications (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT NOT NULL, " +
+    "entity_id TEXT NOT NULL, entity_email_snapshot TEXT, " +
+    "action_type TEXT NOT NULL DEFAULT 'note', subject TEXT, note TEXT, " +
+    "outcome TEXT, next_step TEXT, follow_up_date TEXT, " +
+    "event_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now')), created_by TEXT)"
+  ).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_press_contacts_category ON press_contacts(category, priority)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_comms_entity ON admin_communications(entity_type, entity_id, event_at)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_comms_email ON admin_communications(entity_email_snapshot, event_at)").run();
+}
