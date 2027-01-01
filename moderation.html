@@ -80,6 +80,7 @@
           in the ledger below, stored in cents. The ledger starts empty — HLO has no recorded
           donations or expenses yet — and nothing is ever invented here.
         </div>
+        <div class="honest-note" style="margin-bottom:24px;"><strong>PREVIEW — not live.</strong> New backend contacts + dated notes are on this preview link only. Click <strong>Press &amp; influencer contacts</strong> below, try category buttons and search, then <strong>History / Add note</strong> on any person or contact row.</div>
         <p class="form-msg" id="mod-status" role="status">Checking your session…</p>
         <div id="mod-content" style="display: none;">
           <h2>Pending blog posts</h2>
@@ -90,7 +91,7 @@
           <p class="small">Approving a fundraiser publishes its campaign page at /fundraise/&lt;slug&gt; right away. The campaign page shows $0 raised until a real donation is recorded.</p>
           <div id="pending-fundraisers" style="margin-bottom: 32px;"></div>
           <h2>Messages</h2>
-          <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Read-only — reply to the sender by email from the org inbox.</p>
+          <p class="small">Messages from the Contact page, including website feedback and improvement suggestions (subject “Website feedback / improvement suggestion”). Reply by email from the org inbox, then log it in History / Add note with date and outcome.</p>
           <div id="messages-list" style="margin-bottom: 32px;"></div>
           <h2>Volunteer &amp; board interest</h2>
           <p class="small">Submissions from the volunteer / board interest form. Change status here; reply to the person by email from the org inbox. Interest is not a board appointment.</p>
@@ -102,6 +103,13 @@
           <p><label>Filter by source <select id="leads-filter"><option value="">All sources</option></select></label>
           <button class="btn ghost" type="button" id="leads-csv">Download CSV</button></p>
           <div id="leads-list" style="margin-bottom: 32px; overflow-x:auto;"></div>
+          <h2 id="press-contacts">Press &amp; influencer contacts</h2>
+          <p class="small">277 researched publishers, TV/radio, Russian news/YouTube, influencers and wellness contacts. Admin only. Individual personalized pitches only — there is no bulk-send button here. Re-verify email on the outlet page on send day; log every send, follow-up and answer / not answered in History.</p>
+          <p id="contacts-total" class="small">Loading contacts…</p>
+          <div id="contacts-categories" style="margin-bottom:12px;"></div>
+          <p><label>Search <input id="contacts-search" type="search" placeholder="name, outlet, email, territory…" style="min-width:260px;"></label>
+          <button class="btn ghost" type="button" id="contacts-csv">Download CSV</button></p>
+          <div id="contacts-list" style="margin-bottom: 32px; overflow-x:auto;"></div>
           <h2>Supporters</h2>
           <div id="users-list" style="margin-bottom: 32px;"></div>
           <h2>Smile Points</h2>
@@ -374,6 +382,7 @@
         });
         box.appendChild(input);
         box.appendChild(btn);
+        appendHistory(box, "supporter", user.id, user.email);
         container.appendChild(box);
       });
     }
@@ -391,6 +400,7 @@
         box.appendChild(el("h3", msg.subject));
         box.appendChild(el("p", msg.message));
         box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at, "small"));
+        appendHistory(box, "contact_message", msg.id, msg.email);
         container.appendChild(box);
       });
     }
@@ -414,11 +424,12 @@
       if(!rows.length){ box.appendChild(el("p","No leads for this source yet.","small")); return; }
       var table=document.createElement("table");
       var hr=document.createElement("tr");
-      ["Date","Type","Name","Email","Source","Medium","Campaign/Ref","Referrer","Landing → Form","Detail"].forEach(function(h){hr.appendChild(el("th",h));});
+      ["Date","Type","Name","Email","Source","Medium","Campaign/Ref","Referrer","Landing → Form","Detail","History"].forEach(function(h){hr.appendChild(el("th",h));});
       table.appendChild(hr);
       rows.forEach(function(l){
         var tr=document.createElement("tr");
         [l.created_at,l.lead_type,l.name||"—",l.email||"—",l.source||"direct",l.medium||"—",l.campaign||l.ref||"—",l.referrer_domain||"—",(l.landing_page||"—")+" → "+(l.form_page||"—"),l.detail||"—"].forEach(function(v){tr.appendChild(el("td",v));});
+        var histTd=document.createElement("td"); appendHistory(histTd,"lead",l.id,l.email||""); tr.appendChild(histTd);
         table.appendChild(tr);
       });
       box.appendChild(table);
@@ -456,6 +467,7 @@
           });
         });
         box.appendChild(sel); box.appendChild(document.createTextNode(" ")); box.appendChild(btn);
+        appendHistory(box, "volunteer_interest", v.id, v.email);
         container.appendChild(box);
       });
     }
@@ -464,6 +476,121 @@
       function q(v) { var s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
       var lines = [head.join(",")].concat(allVolunteers.map(function (v) { return head.map(function (h) { return q(v[h]); }).join(","); }));
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "hlo-volunteers.csv"; a.click();
+    });
+
+
+    // --- Dated history / add note (every person & contact row) -------------
+    function appendHistory(box, entityType, entityId, email) {
+      var wrap = el("div"); wrap.style.marginTop = "12px";
+      var btn = el("button", "History / Add note", "btn ghost"); btn.type = "button";
+      var panel = el("div"); panel.style.display = "none"; panel.style.marginTop = "10px";
+      btn.addEventListener("click", function () {
+        if (panel.style.display !== "none") { panel.style.display = "none"; return; }
+        panel.style.display = "block";
+        panel.innerHTML = ""; panel.appendChild(el("p", "Loading dated history…", "small"));
+        var path = "/api/admin/communications?entity_type=" + encodeURIComponent(entityType) +
+          "&entity_id=" + encodeURIComponent(String(entityId)) +
+          (email ? "&email=" + encodeURIComponent(email) : "");
+        api(path).then(function (r) {
+          panel.innerHTML = "";
+          var rows = (r.body && r.body.communications) || [];
+          if (!rows.length) panel.appendChild(el("p", "No dated notes yet. Add the first one below.", "small"));
+          rows.forEach(function (c) {
+            var line = (c.event_at || c.created_at) + " · " + c.action_type +
+              (c.outcome ? " · " + c.outcome : "") + (c.subject ? " · " + c.subject : "");
+            panel.appendChild(el("p", line, "small"));
+            if (c.note) panel.appendChild(el("p", c.note, "small"));
+            if (c.next_step || c.follow_up_date) panel.appendChild(el("p", "Next: " + (c.next_step || "") + (c.follow_up_date ? " · follow up " + c.follow_up_date : ""), "small"));
+          });
+          var form = document.createElement("form"); form.className = "site-form"; form.method = "post";
+          function field(labelText, input) {
+            var d = el("div", null, "field"); d.appendChild(el("label", labelText)); d.appendChild(input); form.appendChild(d); return input;
+          }
+          var actionSel = document.createElement("select");
+          ["note","email_sent","email_received","follow_up","status_change","publication","call","dm"].forEach(function(a){var o=document.createElement("option");o.value=a;o.textContent=a;actionSel.appendChild(o);});
+          field("Action", actionSel);
+          var outcomeSel = document.createElement("select");
+          ["","awaiting_reply","answered","not_answered","published","declined","bounced","done"].forEach(function(a){var o=document.createElement("option");o.value=a;o.textContent=a||"(no outcome)";outcomeSel.appendChild(o);});
+          field("Outcome", outcomeSel);
+          var subj = document.createElement("input"); subj.type = "text"; subj.maxLength = 300; subj.placeholder = "Subject / what happened";
+          field("Subject", subj);
+          var note = document.createElement("textarea"); note.maxLength = 2000; note.rows = 3; note.placeholder = "Dated note: what we did, communication, answer…";
+          field("Note", note);
+          var next = document.createElement("input"); next.type = "text"; next.maxLength = 500; next.placeholder = "Next step";
+          field("Next step", next);
+          var follow = document.createElement("input"); follow.type = "date";
+          field("Follow-up date", follow);
+          var save = el("button", "Add dated note", "btn green"); save.type = "submit"; form.appendChild(save);
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault(); save.disabled = true;
+            api("/api/admin/communications", { method: "POST", body: JSON.stringify({
+              entity_type: entityType, entity_id: String(entityId), email: email || "",
+              action_type: actionSel.value, outcome: outcomeSel.value,
+              subject: subj.value, note: note.value, next_step: next.value,
+              follow_up_date: follow.value
+            })}).then(function (r2) {
+              showStatus(r2.body && r2.body.ok ? "Dated note added." : ((r2.body && r2.body.error) || "Could not add note."));
+              save.disabled = false;
+              if (r2.body && r2.body.ok) { panel.style.display = "none"; btn.click(); }
+            }).catch(function(){ showStatus("Could not add note."); save.disabled = false; });
+          });
+          panel.appendChild(form);
+        }).catch(function(){ panel.innerHTML = ""; panel.appendChild(el("p", "Could not load history.", "small")); });
+      });
+      wrap.appendChild(btn); wrap.appendChild(panel); box.appendChild(wrap);
+    }
+
+    // --- Press & influencer contacts ----------------------------------------
+    var allContacts = [], contactsCategory = "";
+    function loadContacts() {
+      var q = document.getElementById("contacts-search").value.trim();
+      var path = "/api/admin/contacts?category=" + encodeURIComponent(contactsCategory) + "&q=" + encodeURIComponent(q);
+      api(path).then(function (r) {
+        if (!r.body || !r.body.ok) { document.getElementById("contacts-total").textContent = "Could not load contacts."; return; }
+        allContacts = r.body.contacts || [];
+        var t = r.body.total || {};
+        document.getElementById("contacts-total").textContent =
+          (t.n || 0) + " contacts · " + (t.with_email || 0) + " with public email · " +
+          ((t.n || 0) - (t.with_email || 0)) + " contact-only (DM/form/phone). Showing " + allContacts.length + ".";
+        var cats = document.getElementById("contacts-categories"); cats.innerHTML = "";
+        function catBtn(label, value) {
+          var b = el("button", label, value === contactsCategory ? "btn green" : "btn ghost");
+          b.type = "button"; b.style.margin = "0 6px 6px 0";
+          b.addEventListener("click", function(){ contactsCategory = value; loadContacts(); });
+          cats.appendChild(b);
+        }
+        catBtn("All (" + (t.n || 0) + ")", "");
+        (r.body.categories || []).forEach(function(c){ catBtn(c.category + " (" + c.n + ")", c.category); });
+        var box = document.getElementById("contacts-list"); box.innerHTML = "";
+        if (!allContacts.length) { box.appendChild(el("p", "No contacts match.", "small")); return; }
+        var table = document.createElement("table");
+        var hr = document.createElement("tr");
+        ["Name / department","Outlet","Category","Territory","Email","Phone","Priority","Reply","Stage","Source","History"].forEach(function(h){hr.appendChild(el("th",h));});
+        table.appendChild(hr);
+        allContacts.forEach(function (c) {
+          var tr = document.createElement("tr");
+          [c.name_department || "—", c.outlet || "—", c.category || "—", c.territory || "—",
+           c.email || "contact-only", c.phone || "—", c.priority || "—",
+           c.reply_status || "not contacted", c.loyal_circle_stage || "prospect"].forEach(function(v){tr.appendChild(el("td", v));});
+          var srcTd = document.createElement("td");
+          if (c.source_url) { var a = document.createElement("a"); a.href = c.source_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "source"; srcTd.appendChild(a); }
+          else srcTd.textContent = "—";
+          tr.appendChild(srcTd);
+          var histTd = document.createElement("td"); appendHistory(histTd, "press_contact", c.id, c.email || "");
+          tr.appendChild(histTd);
+          table.appendChild(tr);
+        });
+        box.appendChild(table);
+      }).catch(function(){ document.getElementById("contacts-total").textContent = "Could not load contacts."; });
+    }
+    document.getElementById("contacts-search").addEventListener("input", function(){
+      clearTimeout(window.__contactsT); window.__contactsT = setTimeout(loadContacts, 300);
+    });
+    document.getElementById("contacts-csv").addEventListener("click", function(){
+      var head = ["csv_id","name_department","outlet","category","territory","language","email","phone","source_url","verified_status","priority","pitch_angle","reply_status","loyal_circle_stage","notes"];
+      function q(v){var s=String(v==null?"":v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"';}
+      var lines=[head.join(",")].concat(allContacts.map(function(c){return head.map(function(h){return q(c[h]);}).join(",");}));
+      var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})); a.download="hlo-press-contacts.csv"; a.click();
     });
 
     function loadAll() {
@@ -489,6 +616,7 @@
         if (result.body && result.body.ok) renderMessages(result.body.messages || []);
       }).catch(function () { /* messages list is secondary; pending items matter most */ });
       loadLedger();
+      loadContacts();
     }
 
     // --- Smile Points -------------------------------------------------------
