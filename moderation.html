@@ -94,7 +94,7 @@
           <p><label>Search messages <input id="messages-search" type="search" placeholder="name, email, subject…" style="min-width:260px;"></label></p>
           <div id="messages-list" style="margin-bottom: 32px;"></div>
           <h2>Deleted messages</h2>
-          <p class="small">Trashed messages kept for recovery, with name and email. Press Restore to move one back to Messages. Every delete and restore is written to that person’s dated History.</p>
+          <p class="small">Trashed messages kept for recovery, with name and email. Click a heading to open full information, then press Restore to move one back to Messages. Every delete and restore is written to that person’s dated History.</p>
           <div id="deleted-messages-list" style="margin-bottom: 32px;"></div>
           <h2>Volunteer &amp; board interest</h2>
           <p class="small">Submissions from the volunteer / board interest form. Change status here; reply to the person by email from the org inbox. Interest is not a board appointment.</p>
@@ -407,15 +407,41 @@
     }
     function renderMessageBox(msg, deleted) {
       var box = el("div", null, "give-box");
+      if (deleted) {
+        box.style.marginBottom = "6px"; box.style.padding = "8px 12px";
+        var detailsId = "deleted-msg-" + msg.id;
+        var head = el("button", null, "btn ghost");
+        head.type = "button"; head.setAttribute("aria-expanded", "false"); head.setAttribute("aria-controls", detailsId);
+        head.style.cssText = "display:block;width:100%;text-align:left;font-size:0.95em;padding:4px 6px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;";
+        head.textContent = "▸ " + (msg.subject || "(no subject)") + " — " + msg.name + " · " + msg.email + " · " + String(msg.created_at || "").slice(0, 10);
+        head.title = "Click to open full information";
+        var details = el("div"); details.id = detailsId; details.hidden = true; details.style.marginTop = "8px";
+        details.appendChild(el("p", msg.message));
+        details.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at +
+          " · deleted " + msg.deleted_at + (msg.deleted_by ? " by " + msg.deleted_by : ""), "small"));
+        var rbtn = el("button", "↩ Restore", "btn ghost");
+        rbtn.type = "button"; rbtn.style.fontSize = "0.85em"; rbtn.style.padding = "4px 10px";
+        rbtn.title = "Restore to Messages";
+        rbtn.addEventListener("click", function () { messageAction(msg, "restore"); });
+        details.appendChild(rbtn);
+        appendHistory(details, "contact_message", msg.id, msg.email);
+        head.addEventListener("click", function () {
+          var open = details.hidden;
+          details.hidden = !open;
+          head.setAttribute("aria-expanded", open ? "true" : "false");
+          head.textContent = (open ? "▾ " : "▸ ") + (msg.subject || "(no subject)") + " — " + msg.name + " · " + msg.email + " · " + String(msg.created_at || "").slice(0, 10);
+        });
+        box.appendChild(head); box.appendChild(details);
+        return box;
+      }
       box.style.marginBottom = "16px";
       box.appendChild(el("h3", msg.subject));
       box.appendChild(el("p", msg.message));
-      box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at +
-        (deleted ? " · deleted " + msg.deleted_at + (msg.deleted_by ? " by " + msg.deleted_by : "") : ""), "small"));
-      var btn = el("button", deleted ? "↩ Restore" : "🗑 Trash", "btn ghost");
+      box.appendChild(el("p", "From " + msg.name + " (" + msg.email + ") · " + msg.created_at, "small"));
+      var btn = el("button", "🗑 Trash", "btn ghost");
       btn.type = "button"; btn.style.fontSize = "0.85em"; btn.style.padding = "4px 10px";
-      btn.title = deleted ? "Restore to Messages" : "Move to Deleted messages (kept, restorable)";
-      btn.addEventListener("click", function () { messageAction(msg, deleted ? "restore" : "delete"); });
+      btn.title = "Move to Deleted messages (kept, restorable)";
+      btn.addEventListener("click", function () { messageAction(msg, "delete"); });
       box.appendChild(btn);
       appendHistory(box, "contact_message", msg.id, msg.email);
       return box;
