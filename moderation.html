@@ -210,7 +210,7 @@
   </footer>
 
   <script src="assets/site-config.js?v=2026.12.28.4"></script>
-  <script src="assets/main.js?v=2026.12.28.4"></script>
+  <script src="assets/main.js?v=2027.01.01.1"></script>
   <script>
   // Moderation page logic (self-contained; plain vanilla JS).
   // The session token from sign-in lives in localStorage ("hlo-token").
@@ -840,14 +840,18 @@
     if (!token()) {
       showStatus("Please sign in first. ");
       var link = document.createElement("a");
-      link.href = "signin.html";
+      link.href = "signin?next=/moderation";
       link.textContent = "Go to Sign In";
       statusEl.appendChild(link);
       return;
     }
     api("/api/session").then(function (result) {
       if (!result.body || !result.body.ok || !result.body.user) {
-        showStatus("Your session has expired. Please sign in again.");
+        showStatus("Your session has expired. Please sign in again. ");
+        var again = document.createElement("a");
+        again.href = "signin?next=/moderation";
+        again.textContent = "Go to Sign In";
+        statusEl.appendChild(again);
         return;
       }
       if (!result.body.user.is_admin) {
