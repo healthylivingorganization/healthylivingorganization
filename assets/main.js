@@ -587,13 +587,28 @@ document.addEventListener("DOMContentLoaded", function () {
             } catch (e) { /* private mode: the session simply does not persist */ }
             updateSignedInUI();
             // If a page sent the user here with ?next=..., send them back
-            // there now that they are signed in (e.g. /finance/). Only
-            // same-site relative paths are accepted.
+            // there now that they are signed in. Allowlist only (no open
+            // redirect): the moderation page (admin only), Alegra City,
+            // and Finance Tracker pages. Anything else is ignored and
+            // normal sign-in behaviour above is unchanged.
             var next = null;
             try { next = new URLSearchParams(window.location.search).get("next"); } catch (e) {}
-            if (next && next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") === -1) {
-              window.location.href = next;
+            var safeNext = null;
+            if (next && next.indexOf("\\") === -1 && next.indexOf("..") === -1 && !/[\u0000-\u001f\u007f]/.test(next)) {
+              if (/^\/moderation(\.html)?$/.test(next)) {
+                if (result.body.user && result.body.user.is_admin) {
+                  safeNext = "/moderation";
+                } else if (msg) {
+                  msg.appendChild(document.createTextNode(
+                    " The moderation page is for the site owner only."));
+                }
+              } else if (/^\/alegra-city\/?$/.test(next)) {
+                safeNext = "/alegra-city/";
+              } else if (/^\/finance(\/[A-Za-z0-9._~\/-]*)?(\?[A-Za-z0-9._~=&%+-]*)?$/.test(next)) {
+                safeNext = next;
+              }
             }
+            if (safeNext) window.location.href = safeNext;
           }
           form.reset();
         })
